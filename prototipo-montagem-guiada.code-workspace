@@ -1,0 +1,13 @@
+{
+  "folders": [
+    {
+      "name": "Protótipo Montagem Guiada",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.encoding": "utf8",
+    "editor.formatOnSave": true,
+    "explorer.compactFolders": false
+  }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Voltar</title>
+  <circle cx="48" cy="48" r="40" fill="#ffd12a" stroke="#17160f" stroke-width="4"/>
+  <path d="M31 39h25c9 0 15 6 15 14s-6 14-15 14h-9" fill="none" stroke="#17160f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 27 30 39l12 12" fill="none" stroke="#17160f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4bf">
+  <meta name="description" content="Protótipo de aplicativo para acompanhar montagens de robótica em etapas visuais.">
+  <title>Montagem Guiada</title>
+  <link rel="stylesheet" href="styles.css?v=20260903-34">
+</head>
+<body>
+  <main class="tablet" id="app">
+    <div class="brick brick-red brick-a" aria-hidden="true"></div>
+    <div class="brick brick-green brick-b" aria-hidden="true"></div>
+    <div class="brick brick-blue brick-c" aria-hidden="true"></div>
+    <div class="brick brick-yellow brick-d" aria-hidden="true"></div>
+    <div class="brick brick-green brick-e" aria-hidden="true"></div>
+    <div class="brick brick-yellow brick-f" aria-hidden="true"></div>
+    <div class="brick brick-blue brick-g" aria-hidden="true"></div>
+    <div class="brick brick-red brick-h" aria-hidden="true"></div>
+
+    <section class="screen mockup-screen rebuild-home active" data-screen="home" aria-labelledby="home-title">
+      <div class="lego-decor vivid" aria-hidden="true">
+        <span class="tile t1 red"></span><span class="tile t2 green"></span>
+        <span class="tile t3 blue"></span><span class="tile t4 yellow"></span>
+        <span class="tile t5 red"></span><span class="tile t6 green"></span>
+        <span class="tile t7 blue"></span><span class="tile t8 yellow"></span>
+        <span class="tile t9 yellow"></span><span class="tile t10 blue"></span>
+        <span class="tile t11 red"></span><span class="tile t12 green"></span>
+        <span class="tile t13 blue"></span><span class="tile t14 green"></span>
+        <span class="tile t15 yellow"></span><span class="tile t16 red"></span>
+      </div>
+      <h1 class="sr-only" id="home-title">Montagem Guiada</h1>
+      <div class="home-center">
+        <img class="hero-logo-image" src="assets/ilustracoes/logo-robo-hd.png" alt="Robô cercado por peças de quebra-cabeça coloridas">
+        <button class="mock-button start-button" type="button" data-go="years">INICIAR</button>
+      </div>
+    </section>
+
+    <section class="screen mockup-screen rebuild-years" data-screen="years" aria-labelledby="years-title" hidden>
+      <div class="lego-decor pastel" aria-hidden="true">
+        <span class="tile t1 red"></span><span class="tile t2 green"></span>
+        <span class="tile t3 blue"></span><span class="tile t4 yellow"></span>
+        <span class="tile t5 red"></span><span class="tile t6 green"></span>
+        <span class="tile t7 blue"></span><span class="tile t8 yellow"></span>
+        <span class="tile t9 yellow"></span><span class="tile t10 blue"></span>
+        <span class="tile t11 red"></span><span class="tile t12 green"></span>
+        <span class="tile t13 blue"></span><span class="tile t14 green"></span>
+        <span class="tile t15 yellow"></span><span class="tile t16 red"></span>
+      </div>
+      <header class="mock-header">
+        <button class="mock-back" type="button" data-go="home" aria-label="Voltar para o início"><img src="assets/icones/botao-voltar-classico.svg" alt=""></button>
+        <h1 id="years-title">De qual ano você é?</h1>
+        <button class="logo-link" type="button" data-go="home" aria-label="Ir para o início">
+          <img src="assets/ilustracoes/logo-robo-hd.png" alt="">
+        </button>
+      </header>
+      <div class="year-grid rebuilt-grid">
+        <button class="mock-button year-button" type="button" data-year="1">1º ANO</button>
+        <button class="mock-button year-button" type="button" data-year="2">2º ANO</button>
+        <button class="mock-button year-button" type="button" data-year="3">3º ANO</button>
+        <button class="mock-button year-button" type="button" data-year="4">4º ANO</button>
+        <button class="mock-button year-button" type="button" data-year="5">5º ANO</button>
+        <button class="mock-button year-button" type="button" data-year="6">6º ANO</button>
+      </div>
+    </section>
+
+    <section class="screen mockup-screen rebuild-projects" data-screen="projects" aria-labelledby="projects-title" hidden>
+      <div class="lego-decor pastel" aria-hidden="true">
+        <span class="tile t1 red"></span><span class="tile t2 green"></span>
+        <span class="tile t3 blue"></span><span class="tile t4 yellow"></span>
+        <span class="tile t5 red"></span><span class="tile t6 green"></span>
+        <span class="tile t7 blue"></span><span class="tile t8 yellow"></span>
+        <span class="tile t9 yellow"></span><span class="tile t10 blue"></span>
+        <span class="tile t11 red"></span><span class="tile t12 green"></span>
+        <span class="tile t13 blue"></span><span class="tile t14 green"></span>
+        <span class="tile t15 yellow"></span><span class="tile t16 red"></span>
+      </div>
+      <header class="mock-header">
+        <button class="mock-back" type="button" data-go="years" aria-label="Voltar para a escolha do ano"><img src="assets/icones/botao-voltar-classico.svg" alt=""></button>
+        <h1 id="projects-title">Montagens 3º ano</h1>
+        <button class="logo-link" type="button" data-go="home" aria-label="Ir para o início">
+          <img src="assets/ilustracoes/logo-robo-hd.png" alt="">
+        </button>
+      </header>
+      <div class="project-grid rebuilt-grid">
+        <button class="mock-button project-card" type="button" data-project="excavator">
+          <span class="robot-art excavator" aria-hidden="true"></span><strong>Escavadeira</strong>
+        </button>
+        <button class="mock-button project-card" type="button" data-project="harvester" disabled>
+          <span class="robot-art harvester" aria-hidden="true"></span><strong>Colheitadeira</strong>
+        </button>
+        <button class="mock-button project-card" type="button" data-project="transport" disabled>
+          <span class="robot-art transport" aria-hidden="true"></span><strong>Transportando</strong>
+        </button>
+        <button class="mock-button project-card" type="button" data-project="color">
+          <span class="robot-art color-machine" aria-hidden="true"></span><strong>Disco de Newton</strong>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen mockup-screen rebuild-levels" data-screen="levels" aria-labelledby="levels-title" hidden>
+      <div class="lego-decor pastel" aria-hidden="true">
+        <span class="tile t1 red"></span><span class="tile t2 green"></span>
+        <span class="tile t3 blue"></span><span class="tile t4 yellow"></span>
+        <span class="tile t5 red"></span><span class="tile t6 green"></span>
+        <span class="tile t7 blue"></span><span class="tile t8 yellow"></span>
+        <span class="tile t9 yellow"></span><span class="tile t10 blue"></span>
+        <span class="tile t11 red"></span><span class="tile t12 green"></span>
+        <span class="tile t13 blue"></span><span class="tile t14 green"></span>
+        <span class="tile t15 yellow"></span><span class="tile t16 red"></span>
+      </div>
+      <header class="mock-header">
+        <button class="mock-back" type="button" data-go="projects" aria-label="Voltar para as montagens"><img src="assets/icones/botao-voltar-classico.svg" alt=""></button>
+        <h1 id="levels-title">Escavadeira</h1>
+        <button class="logo-link" type="button" data-go="home" aria-label="Ir para o início">
+          <img src="assets/ilustracoes/logo-robo-hd.png" alt="">
+        </button>
+      </header>
+      <div class="level-layout rebuilt-level-layout">
+        <div class="level-robot" id="project-preview" role="img" aria-label="Modelo da escavadeira"></div>
+        <div class="level-list rebuilt-level-list">
+          <button class="mock-button level-button" type="button" data-level="1"><strong>Nível 1</strong><span class="puzzle-set one" aria-hidden="true">🧩</span></button>
+          <button class="mock-button level-button" type="button" data-level="2"><strong>Nível 2</strong><span class="puzzle-set two" aria-hidden="true">🧩🧩</span></button>
+          <button class="mock-button level-button" type="button" data-level="3"><strong>Nível 3</strong><span class="puzzle-set three" aria-hidden="true">🧩🧩🧩</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen guide-screen" data-screen="guide" aria-labelledby="guide-title" hidden>
+      <header class="guide-header">
+        <button class="guide-levels-button" type="button" data-go="levels" aria-label="Voltar para a escolha do nível">
+          <span>NÍVEIS</span>
+          <span class="guide-level-symbol level-1" id="guide-level-symbol" aria-hidden="true">🧩</span>
+        </button>
+        <div class="guide-heading">
+          <h1 id="guide-title">Escavadeira</h1>
+          <p class="sr-only" id="guide-level">Nível 1 · passos maiores</p>
+        </div>
+        <button class="sound-button" id="sound-toggle" type="button" aria-pressed="true" aria-label="Desativar sons">🔊</button>
+      </header>
+
+      <div class="guide-content">
+        <section class="instruction-card" aria-live="polite">
+          <div class="instruction-topbar">
+            <div class="step-badge" id="step-badge">PASSO 1</div>
+            <h2 id="instruction-title">Prepare a base</h2>
+          </div>
+          <aside class="parts-panel" aria-labelledby="parts-title">
+            <p class="sr-only" id="parts-title">Peças necessárias para este passo</p>
+            <div class="parts-list" id="parts-list"></div>
+          </aside>
+          <p class="sr-only" id="instruction-text">Separe as peças mostradas antes de começar.</p>
+          <div class="assembly-stage" id="assembly-stage" role="img" aria-label="Ilustração da etapa de montagem"></div>
+          <div class="visual-hint" id="visual-hint" aria-hidden="true" hidden>↓</div>
+        </section>
+      </div>
+
+      <footer class="guide-footer">
+        <button class="nav-button previous" id="previous-step" type="button" aria-label="Voltar para a etapa anterior">
+          <svg class="navigation-arrow" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 27h28L26 17l7-7 23 22-23 22-7-7 10-10H8z"/></svg>
+        </button>
+        <div class="progress-wrap">
+          <div class="progress-track" role="progressbar" aria-label="Progresso da montagem" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25">
+            <span class="progress-fill" id="progress-fill"></span>
+            <div class="progress-label"><span id="progress-text">PASSO 1 DE 4</span><span id="progress-percent">25%</span></div>
+          </div>
+        </div>
+        <button class="nav-button next" id="next-step" type="button" aria-label="Ir para o próximo passo">
+          <svg class="navigation-arrow" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 27h28L26 17l7-7 23 22-23 22-7-7 10-10H8z"/></svg>
+        </button>
+      </footer>
+      <div class="reward" id="reward" aria-hidden="true">⭐</div>
+    </section>
+
+    <section class="screen complete-screen" data-screen="complete" aria-labelledby="complete-title" hidden>
+      <div class="confetti" aria-hidden="true">✦ &nbsp; ● &nbsp; ★ &nbsp; ● &nbsp; ✦</div>
+      <div class="trophy" aria-hidden="true">🏆</div>
+      <p class="eyebrow">MONTAGEM FINALIZADA</p>
+      <h1 id="complete-title">Parabéns!</h1>
+      <p>Você concluiu a <strong id="complete-project">Escavadeira</strong>.</p>
+      <div class="complete-progress"><span></span></div>
+      <div class="complete-actions">
+        <button class="primary" id="restart-guide" type="button">VER NOVAMENTE</button>
+        <button class="secondary" type="button" data-go="projects">OUTRA MONTAGEM</button>
+      </div>
+    </section>
+
+    <p class="sr-only" id="screen-announcement" aria-live="assertive"></p>
+  </main>
+  <script src="app.js?v=20260903-33"></script>
+</body>
+</html>
