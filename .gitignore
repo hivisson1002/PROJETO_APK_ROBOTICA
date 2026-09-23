@@ -1,0 +1,29 @@
+# Dependências e saídas de build
+node_modules/
+dist/
+
+# Capacitor e Android
+android/.gradle/
+android/.idea/
+android/local.properties
+android/app/build/
+android/build/
+*.jks
+*.keystore
+
+# Testes e ferramentas
+coverage/
+playwright-report/
+test-results/
+.codex-tmp/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# Variáveis locais
+.env
+.env.*
+!.env.example

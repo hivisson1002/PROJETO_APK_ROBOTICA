@@ -2,6 +2,16 @@
 
 Protótipo navegável, criado para tablets em orientação horizontal, de um aplicativo de apoio a estudantes com TEA e TDAH durante aulas de robótica.
 
+## Estado do repositório
+
+- A versão atual do protótipo está preservada pela tag `v1.0.0-prototipo`.
+- A branch `main` deve manter versões estáveis e demonstráveis.
+- O desenvolvimento dos novos requisitos será feito de forma incremental, em branches próprias, sem alterar o marco original.
+- A rastreabilidade dos 22 requisitos está em [`docs/REQUISITOS.md`](docs/REQUISITOS.md).
+- A ordem proposta de implementação está em [`docs/PLANO-DESENVOLVIMENTO.md`](docs/PLANO-DESENVOLVIMENTO.md).
+
+Nesta etapa o projeto continua sendo um protótipo web sem dependências e sem empacotamento Android. A criação do projeto mobile será realizada somente na primeira etapa de desenvolvimento aprovada.
+
 ## Como abrir
 
 1. Abra o arquivo `index.html` em Chrome, Edge, Firefox ou Safari.
