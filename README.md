@@ -1,32 +1,71 @@
 # Projeto APK Robótica
 
-Protótipo navegável de um aplicativo de apoio a estudantes com TEA e TDAH durante atividades de robótica educacional. A interface foi projetada para tablets em orientação horizontal e apresenta montagens em etapas visuais.
+Aplicativo de apoio a estudantes com TEA e TDAH durante atividades de robótica educacional. A interface é projetada para tablets Android em orientação horizontal e apresenta montagens em etapas visuais.
 
 ## Estado atual
 
-O repositório contém a versão web validada do protótipo. Ela não exige instalação de dependências nem conexão com a internet.
+O protótipo está sendo migrado para React e TypeScript. A interface original permanece preservada pela tag `v1.0.0-prototipo`.
 
-A versão original está preservada pela tag `v1.0.0-prototipo`. O desenvolvimento do aplicativo Android será iniciado posteriormente na branch `develop`, em etapas separadas.
+Tecnologias configuradas:
 
-## Executar no computador
+- React;
+- TypeScript;
+- Vite;
+- Android Studio e Android SDK;
+- Capacitor será integrado na próxima etapa da preparação Android.
 
-Abra `index.html` em Chrome, Edge, Firefox ou Safari.
+## Requisitos do ambiente
 
-Para utilizar um servidor local, execute na pasta do projeto:
+- Node.js 22 ou superior;
+- npm;
+- Git;
+- Android Studio e Android SDK para a futura geração do APK.
+
+## Instalar as dependências
+
+No PowerShell:
 
 ```powershell
-py -m http.server 5500 --bind 0.0.0.0
+npm.cmd install
 ```
 
-Depois, acesse `http://localhost:5500`.
+No Prompt de Comando ou Git Bash, também é possível utilizar `npm install`.
 
-## Testar em um tablet
+## Executar no navegador
 
-1. Conecte o computador e o tablet à mesma rede Wi-Fi.
-2. Inicie o servidor local com o comando apresentado acima.
-3. Execute `ipconfig` e identifique o endereço IPv4 do computador.
-4. No tablet, abra `http://IP-DO-COMPUTADOR:5500`.
-5. Se necessário, autorize o Python no Firewall do Windows.
+```powershell
+npm.cmd run dev
+```
+
+Depois, acesse:
+
+```text
+http://localhost:5173
+```
+
+O Vite atualiza a página automaticamente durante o desenvolvimento.
+
+## Verificações
+
+Executar os testes automatizados:
+
+```powershell
+npm.cmd run test
+```
+
+Validar os tipos:
+
+```powershell
+npm.cmd run typecheck
+```
+
+Gerar a versão de produção:
+
+```powershell
+npm.cmd run build
+```
+
+O resultado é criado em `dist/`, que não é enviado ao Git.
 
 ## Fluxo disponível
 
@@ -56,16 +95,26 @@ Fluxo demonstrativo utilizado para validar a interface. As imagens e instruçõe
 ## Estrutura principal
 
 ```text
-index.html   Estrutura das telas
-styles.css   Aparência e adaptação para tablets
-app.js       Navegação, dados e interações
-assets/      Imagens e ícones utilizados pelo protótipo
+index.html              Entrada utilizada pelo Vite
+src/
+  App.tsx               Estado e navegação do aplicativo
+  main.tsx              Inicialização do React
+  components/           Componentes reutilizáveis
+  screens/              Telas do fluxo
+  data/                 Projetos, níveis e etapas
+  domain/               Regras puras, como o cálculo de progresso
+  hooks/                Navegação, fluxo, teclado e feedback
+  services/             Integrações substituíveis, como áudio
+  types.ts              Tipos do domínio
+  styles.css            Aparência e adaptação para tablets
+public/assets/          Imagens e ícones
 ```
 
 ## Versionamento
 
 - `main`: versão estável e demonstrável;
-- `develop`: base para o desenvolvimento das próximas etapas;
+- `develop`: integração das etapas de desenvolvimento;
+- `feature/preparar-react-capacitor`: preparação React, TypeScript, Vite e Capacitor;
 - `v1.0.0-prototipo`: marco original preservado.
 
-As próximas alterações funcionais devem ser desenvolvidas em branches próprias e integradas primeiro em `develop`.
+As alterações são validadas na branch de funcionalidade antes de serem integradas em `develop` e `main`.

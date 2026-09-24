@@ -27,6 +27,13 @@ body {
   font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
 }
 
+#root {
+  width: 100%;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
 button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 
 button:focus-visible {

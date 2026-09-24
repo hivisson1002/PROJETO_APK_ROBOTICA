@@ -1,0 +1,94 @@
+import { DecorativeBricks } from "./components/Decorations";
+import { useAssemblyFlow } from "./hooks/useAssemblyFlow";
+import { useGuideKeyboard } from "./hooks/useGuideKeyboard";
+import { useScreenNavigation } from "./hooks/useScreenNavigation";
+import { useSoundFeedback } from "./hooks/useSoundFeedback";
+import { CompleteScreen } from "./screens/CompleteScreen";
+import { GuideScreen } from "./screens/GuideScreen";
+import { HomeScreen } from "./screens/HomeScreen";
+import { LevelsScreen } from "./screens/LevelsScreen";
+import { ProjectsScreen } from "./screens/ProjectsScreen";
+import { YearsScreen } from "./screens/YearsScreen";
+
+export default function App() {
+  const navigation = useScreenNavigation();
+  const sound = useSoundFeedback();
+  const flow = useAssemblyFlow({
+    navigate: navigation.navigate,
+    playPositiveFeedback: sound.play,
+  });
+
+  const currentStep = flow.steps[flow.stepIndex];
+
+  useGuideKeyboard({
+    enabled: navigation.screen === "guide" && navigation.active,
+    canGoPrevious: flow.stepIndex > 0 && !currentStep.isPreview,
+    onNext: flow.nextStep,
+    onPrevious: flow.previousStep,
+  });
+
+  return (
+    <main className="tablet" id="app">
+      <DecorativeBricks />
+
+      <HomeScreen
+        active={navigation.isActive("home")}
+        hidden={navigation.isHidden("home")}
+        onStart={() => navigation.navigate("years")}
+      />
+
+      <YearsScreen
+        active={navigation.isActive("years")}
+        hidden={navigation.isHidden("years")}
+        onBack={() => navigation.navigate("home")}
+        onHome={() => navigation.navigate("home")}
+        onSelectYear={flow.selectYear}
+      />
+
+      <ProjectsScreen
+        active={navigation.isActive("projects")}
+        hidden={navigation.isHidden("projects")}
+        year={flow.year}
+        onBack={() => navigation.navigate("years")}
+        onHome={() => navigation.navigate("home")}
+        onSelectProject={flow.selectProject}
+      />
+
+      <LevelsScreen
+        active={navigation.isActive("levels")}
+        hidden={navigation.isHidden("levels")}
+        project={flow.project}
+        onBack={() => navigation.navigate("projects")}
+        onHome={() => navigation.navigate("home")}
+        onSelectLevel={flow.selectLevel}
+      />
+
+      <GuideScreen
+        active={navigation.isActive("guide")}
+        hidden={navigation.isHidden("guide")}
+        project={flow.project}
+        level={flow.level}
+        stepIndex={flow.stepIndex}
+        steps={flow.steps}
+        soundEnabled={sound.enabled}
+        rewardVersion={flow.rewardVersion}
+        onBackToLevels={() => navigation.navigate("levels")}
+        onPrevious={flow.previousStep}
+        onNext={flow.nextStep}
+        onToggleSound={sound.toggle}
+      />
+
+      <CompleteScreen
+        active={navigation.isActive("complete")}
+        hidden={navigation.isHidden("complete")}
+        projectName={flow.project.name}
+        onRestart={flow.restartGuide}
+        onChooseProject={() => navigation.navigate("projects")}
+      />
+
+      <p className="sr-only" aria-live="assertive">
+        {navigation.announcement}
+      </p>
+    </main>
+  );
+}
