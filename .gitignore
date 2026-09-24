@@ -1,6 +1,7 @@
 # Dependências e saídas de build
 node_modules/
 dist/
+.vite/
 
 # Capacitor e Android
 android/.gradle/
@@ -8,6 +9,8 @@ android/.idea/
 android/local.properties
 android/app/build/
 android/build/
+*.apk
+*.aab
 *.jks
 *.keystore
 
@@ -18,6 +21,8 @@ test-results/
 .codex-tmp/
 
 # Sistema e editores
+.idea/
+*.iml
 .DS_Store
 Thumbs.db
 .vscode/
@@ -29,3 +34,4 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+*.local

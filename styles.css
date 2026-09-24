@@ -65,7 +65,7 @@ button:focus-visible {
 .mockup-screen {
   padding: 0;
   overflow: hidden;
-  background: #fff5c0 url("assets/ilustracoes/fundo-inicial-hd.png") center / 100% 100% no-repeat;
+  background: #fff5c0 url("/assets/ilustracoes/fundo-inicial-hd.png") center / 100% 100% no-repeat;
 }
 .mockup-screen .lego-decor { display: none; }
 
@@ -78,7 +78,7 @@ button:focus-visible {
   position: absolute;
   z-index: 0;
   inset: -8px;
-  background: url("assets/ilustracoes/fundo-inicial-hd.png") center / 100% 100% no-repeat;
+  background: url("/assets/ilustracoes/fundo-inicial-hd.png") center / 100% 100% no-repeat;
   filter: blur(2px) saturate(.48);
   opacity: .52;
   transform: scale(1.018);
@@ -158,7 +158,7 @@ button:focus-visible {
 .rebuild-home {
   align-items: center;
   justify-content: center;
-  background: #fff5c0 url("assets/ilustracoes/fundo-inicial-hd.png") center / 100% 100% no-repeat;
+  background: #fff5c0 url("/assets/ilustracoes/fundo-inicial-hd.png") center / 100% 100% no-repeat;
 }
 .rebuild-home .lego-decor { display: none; }
 .home-center {
@@ -339,7 +339,7 @@ button:focus-visible {
 .robot-art,
 .level-robot {
   display: block;
-  background-image: url("assets/ilustracoes/modelos-robotica-hd.png");
+  background-image: url("/assets/ilustracoes/modelos-robotica-hd.png");
   background-repeat: no-repeat;
   background-size: 200% 200%;
   filter: drop-shadow(0 5px 3px rgba(50, 35, 0, .18));
@@ -652,7 +652,7 @@ h1 {
   position: absolute;
   z-index: 0;
   inset: -8px;
-  background: url("assets/ilustracoes/fundo-inicial-hd.png") center / 100% 100% no-repeat;
+  background: url("/assets/ilustracoes/fundo-inicial-hd.png") center / 100% 100% no-repeat;
   filter: blur(2px) saturate(.48);
   opacity: .52;
   transform: scale(1.018);
