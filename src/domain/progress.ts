@@ -13,6 +13,10 @@ export interface StepProgress {
 
 const isAssemblyStep = (step: Step) => !step.isPreview && !step.isPreparation;
 
+export function countAssemblySteps(steps: Step[]): number {
+  return steps.filter(isAssemblyStep).length;
+}
+
 export function calculateStepProgress(
   steps: Step[],
   stepIndex: number,
@@ -21,7 +25,7 @@ export function calculateStepProgress(
   const isPreview = Boolean(step.isPreview);
   const isPreparation = Boolean(step.isPreparation);
   const isIntro = isPreview || isPreparation;
-  const assemblyTotal = steps.filter(isAssemblyStep).length;
+  const assemblyTotal = countAssemblySteps(steps);
   const currentAssemblyStep = steps
     .slice(0, stepIndex + 1)
     .filter(isAssemblyStep).length;

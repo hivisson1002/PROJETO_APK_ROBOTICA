@@ -1,4 +1,6 @@
-import type { Level, Project, ProjectCard, ProjectId, Step } from "../types";
+import { MODE_DETAILS, MODE_ORDER } from "../domain/modes";
+import { countAssemblySteps } from "../domain/progress";
+import type { Mode, ModeOption, Project, ProjectCard, ProjectId, Step } from "../types";
 
 export const PROJECT_DATA: Record<ProjectId, Project> = {
   excavator: { name: "Escavadeira", icon: "🏗️", previewPosition: "0 0" },
@@ -14,14 +16,8 @@ export const PROJECT_CARDS: readonly ProjectCard[] = [
   { id: "color", artClass: "color-machine", enabled: true },
 ];
 
-export const LEVEL_LABELS: Record<Level, string> = {
-  1: "passos maiores",
-  2: "passos guiados",
-  3: "microetapas",
-};
-
-const stepsByLevel: Record<Level, Step[]> = {
-  1: [
+const stepsByMode: Record<Mode, Step[]> = {
+  3: [
     {
       title: "Monte a base",
       text: "Una as duas vigas azuis e coloque os quatro conectores.",
@@ -84,7 +80,7 @@ const stepsByLevel: Record<Level, Step[]> = {
       hint: true,
     },
   ],
-  3: [
+  1: [
     {
       title: "Pegue uma viga azul",
       text: "Coloque a primeira viga na horizontal, como na imagem.",
@@ -131,16 +127,16 @@ const stepsByLevel: Record<Level, Step[]> = {
 };
 
 const colorAssets = "/assets/montagens/o-que-e-cor/nivel-2";
-const colorLevel1Assets = "/assets/montagens/o-que-e-cor/nivel-1";
-const colorLevel3Assets = "/assets/montagens/o-que-e-cor/nivel-3";
+const colorConciseAssets = "/assets/montagens/o-que-e-cor/nivel-1";
+const colorDetailedAssets = "/assets/montagens/o-que-e-cor/nivel-3";
 const colorAssetRevision = "20260903-33";
 
 const colorAsset = (fileName: string) =>
   `${colorAssets}/otimizadas/${fileName}?v=${colorAssetRevision}`;
-const colorLevel1Asset = (fileName: string) =>
-  `${colorLevel1Assets}/${fileName}?v=${colorAssetRevision}`;
-const colorLevel3Asset = (fileName: string) =>
-  `${colorLevel3Assets}/${fileName}?v=${colorAssetRevision}`;
+const colorConciseAsset = (fileName: string) =>
+  `${colorConciseAssets}/${fileName}?v=${colorAssetRevision}`;
+const colorDetailedAsset = (fileName: string) =>
+  `${colorDetailedAssets}/${fileName}?v=${colorAssetRevision}`;
 
 const colorStepsWithSizeReference = new Set([1, 2, 3, 5, 6, 12]);
 
@@ -222,7 +218,7 @@ const colorAssemblyStepDefinitions: Step[] = [
   },
 ];
 
-const colorAssemblyStepsLevel2: Step[] = colorAssemblyStepDefinitions.map((step, index) => {
+const colorAssemblySteps: Step[] = colorAssemblyStepDefinitions.map((step, index) => {
   const number = String(index + 1).padStart(2, "0");
   // Os passos 2 e 6 usam as mesmas peças e a mesma referência de tamanho.
   const referenceNumber = index === 5 ? "02" : number;
@@ -237,7 +233,7 @@ const colorAssemblyStepsLevel2: Step[] = colorAssemblyStepDefinitions.map((step,
   };
 });
 
-const colorStepsLevel2: Step[] = [
+const colorGuidedSteps: Step[] = [
   {
     title: "Conheça a montagem pronta",
     text: "Observe como a montagem ficará antes de começar.",
@@ -254,78 +250,86 @@ const colorStepsLevel2: Step[] = [
     imageAlt: "Todas as peças utilizadas na montagem Disco de Newton",
     isPreparation: true,
   },
-  ...colorAssemblyStepsLevel2,
+  ...colorAssemblySteps,
 ];
 
-const colorStepsLevel1: Step[] = [
-  { ...colorStepsLevel2[0] },
-  ...colorAssemblyStepsLevel2.slice(0, 12),
+const colorConciseSteps: Step[] = [
+  { ...colorGuidedSteps[0] },
+  ...colorAssemblySteps.slice(0, 12),
   {
-    ...colorAssemblyStepsLevel2[14],
+    ...colorAssemblySteps[14],
     title: "Finalize a montagem",
     text: "Encaixe a estrutura na unidade e conecte o módulo e o motor.",
     parts: [],
-    partsImage: colorLevel1Asset("passo-13-pecas-finais.png"),
+    partsImage: colorConciseAsset("passo-13-pecas-finais.png"),
     sizeImage: "",
     image: colorAsset("passo-15-montagem.png"),
     imageAlt: "Montagem final do Disco de Newton com a unidade, o módulo e o motor",
   },
 ];
 
-const colorStepsLevel3: Step[] = [
-  { ...colorStepsLevel2[0] },
-  { ...colorStepsLevel2[1] },
-  ...colorAssemblyStepsLevel2.slice(0, 3),
+const colorDetailedSteps: Step[] = [
+  { ...colorGuidedSteps[0] },
+  { ...colorGuidedSteps[1] },
+  ...colorAssemblySteps.slice(0, 3),
   {
     title: "Monte o eixo da engrenagem",
     text: "Passe o eixo preto pelo centro da engrenagem, seguindo a ordem 1 e 2.",
     parts: [],
     sizeImage: colorAsset("passo-05-tamanho.png"),
-    image: colorLevel3Asset("passo-04-monte-eixo-engrenagem.png"),
+    image: colorDetailedAsset("passo-04-monte-eixo-engrenagem.png"),
     imageAlt: "Microetapa para encaixar o eixo preto no centro da engrenagem",
     isMicroStep: true,
   },
-  colorAssemblyStepsLevel2[3],
+  colorAssemblySteps[3],
   {
-    ...colorAssemblyStepsLevel2[4],
+    ...colorAssemblySteps[4],
     title: "Encaixe o conjunto da engrenagem",
     text: "Encaixe o conjunto preparado e coloque a peça cinza mostrada acima.",
     parts: [],
-    partsImage: colorLevel3Asset("passo-06-peca-encaixe.png"),
+    partsImage: colorDetailedAsset("passo-06-peca-encaixe.png"),
     sizeImage: "",
   },
-  ...colorAssemblyStepsLevel2.slice(5, 11),
+  ...colorAssemblySteps.slice(5, 11),
   {
     title: "Prepare os quatro braços",
     text: "Coloque um pino vermelho em cada braço azul, seguindo a ordem 1 e 2.",
     parts: [],
     partsImage: colorAsset("passo-12-pecas.png"),
     sizeImage: colorAsset("passo-12-tamanho.png"),
-    image: colorLevel3Asset("passo-13-prepare-quatro-bracos.png"),
+    image: colorDetailedAsset("passo-13-prepare-quatro-bracos.png"),
     imageAlt: "Microetapa para colocar um pino vermelho em cada braço azul",
     isMicroStep: true,
   },
   {
-    ...colorAssemblyStepsLevel2[11],
+    ...colorAssemblySteps[11],
     title: "Encaixe os quatro braços",
     text: "Encaixe os quatro braços preparados ao redor do eixo central.",
     parts: [],
     partsImage: "",
     sizeImage: "",
-    image: colorLevel3Asset("passo-14-encaixe-quatro-bracos.png"),
+    image: colorDetailedAsset("passo-14-encaixe-quatro-bracos.png"),
     imageAlt: "Encaixe dos quatro braços azuis ao redor do eixo central",
   },
-  ...colorAssemblyStepsLevel2.slice(12),
+  ...colorAssemblySteps.slice(12),
 ];
 
-const projectSteps: Partial<Record<ProjectId, Record<Level, Step[]>>> = {
+const projectSteps: Partial<Record<ProjectId, Record<Mode, Step[]>>> = {
   color: {
-    1: colorStepsLevel1,
-    2: colorStepsLevel2,
-    3: colorStepsLevel3,
+    1: colorDetailedSteps,
+    2: colorGuidedSteps,
+    3: colorConciseSteps,
   },
 };
 
-export function getSteps(project: ProjectId, level: Level): Step[] {
-  return projectSteps[project]?.[level] ?? stepsByLevel[level];
+export function getSteps(project: ProjectId, mode: Mode): Step[] {
+  return projectSteps[project]?.[mode] ?? stepsByMode[mode];
+}
+
+export function getModeOptions(project: ProjectId): ModeOption[] {
+  return MODE_ORDER.map((mode) => ({
+    mode,
+    ...MODE_DETAILS[mode],
+    stepCount: countAssemblySteps(getSteps(project, mode)),
+  }));
 }

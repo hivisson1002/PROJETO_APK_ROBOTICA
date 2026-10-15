@@ -6,7 +6,7 @@ import { useSoundFeedback } from "./hooks/useSoundFeedback";
 import { CompleteScreen } from "./screens/CompleteScreen";
 import { GuideScreen } from "./screens/GuideScreen";
 import { HomeScreen } from "./screens/HomeScreen";
-import { LevelsScreen } from "./screens/LevelsScreen";
+import { ModesScreen } from "./screens/ModesScreen";
 import { ProjectsScreen } from "./screens/ProjectsScreen";
 import { YearsScreen } from "./screens/YearsScreen";
 
@@ -54,25 +54,26 @@ export default function App() {
         onSelectProject={flow.selectProject}
       />
 
-      <LevelsScreen
-        active={navigation.isActive("levels")}
-        hidden={navigation.isHidden("levels")}
+      <ModesScreen
+        active={navigation.isActive("modes")}
+        hidden={navigation.isHidden("modes")}
         project={flow.project}
+        options={flow.modeOptions}
         onBack={() => navigation.navigate("projects")}
         onHome={() => navigation.navigate("home")}
-        onSelectLevel={flow.selectLevel}
+        onSelectMode={flow.selectMode}
       />
 
       <GuideScreen
         active={navigation.isActive("guide")}
         hidden={navigation.isHidden("guide")}
         project={flow.project}
-        level={flow.level}
+        mode={flow.mode}
         stepIndex={flow.stepIndex}
         steps={flow.steps}
         soundEnabled={sound.enabled}
         rewardVersion={flow.rewardVersion}
-        onBackToLevels={() => navigation.navigate("levels")}
+        onBackToModes={() => navigation.navigate("modes")}
         onPrevious={flow.previousStep}
         onNext={flow.nextStep}
         onToggleSound={sound.toggle}

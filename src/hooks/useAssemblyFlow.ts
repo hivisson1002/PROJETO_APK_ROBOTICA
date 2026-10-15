@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
-import { getSteps, PROJECT_DATA } from "../data/projects";
-import type { Level, ProjectId, ScreenName } from "../types";
+import { getModeOptions, getSteps, PROJECT_DATA } from "../data/projects";
+import type { Mode, ProjectId, ScreenName } from "../types";
 
 type AssemblyFlowOptions = {
   navigate: (screen: ScreenName) => void;
@@ -13,12 +13,13 @@ export function useAssemblyFlow({
 }: AssemblyFlowOptions) {
   const [year, setYear] = useState(3);
   const [projectId, setProjectId] = useState<ProjectId>("excavator");
-  const [level, setLevel] = useState<Level>(1);
+  const [mode, setMode] = useState<Mode>(1);
   const [stepIndex, setStepIndex] = useState(0);
   const [rewardVersion, setRewardVersion] = useState(0);
 
   const project = PROJECT_DATA[projectId];
-  const steps = useMemo(() => getSteps(projectId, level), [projectId, level]);
+  const modeOptions = useMemo(() => getModeOptions(projectId), [projectId]);
+  const steps = useMemo(() => getSteps(projectId, mode), [projectId, mode]);
 
   const selectYear = useCallback(
     (selectedYear: number) => {
@@ -31,14 +32,14 @@ export function useAssemblyFlow({
   const selectProject = useCallback(
     (selectedProject: ProjectId) => {
       setProjectId(selectedProject);
-      navigate("levels");
+      navigate("modes");
     },
     [navigate],
   );
 
-  const selectLevel = useCallback(
-    (selectedLevel: Level) => {
-      setLevel(selectedLevel);
+  const selectMode = useCallback(
+    (selectedMode: Mode) => {
+      setMode(selectedMode);
       setStepIndex(0);
       setRewardVersion(0);
       navigate("guide");
@@ -76,13 +77,14 @@ export function useAssemblyFlow({
     year,
     projectId,
     project,
-    level,
+    modeOptions,
+    mode,
     stepIndex,
     steps,
     rewardVersion,
     selectYear,
     selectProject,
-    selectLevel,
+    selectMode,
     previousStep,
     nextStep,
     restartGuide,

@@ -1,0 +1,76 @@
+import { LegoDecor } from "../components/Decorations";
+import { ScreenHeader } from "../components/ScreenHeader";
+import type { Mode, ModeOption, Project, ScreenVisibilityProps } from "../types";
+
+type ModesScreenProps = ScreenVisibilityProps & {
+  project: Project;
+  options: readonly ModeOption[];
+  onBack: () => void;
+  onHome: () => void;
+  onSelectMode: (mode: Mode) => void;
+};
+
+const puzzleClasses = {
+  1: "one",
+  2: "two",
+  3: "three",
+};
+
+export function ModesScreen({
+  active,
+  hidden,
+  project,
+  options,
+  onBack,
+  onHome,
+  onSelectMode,
+}: ModesScreenProps) {
+  return (
+    <section
+      className={`screen mockup-screen rebuild-modes ${active ? "active" : ""}`}
+      data-screen="modes"
+      aria-labelledby="modes-title"
+      hidden={hidden}
+    >
+      <LegoDecor variant="pastel" />
+      <ScreenHeader
+        title={project.name}
+        titleId="modes-title"
+        backLabel="Voltar para as montagens"
+        onBack={onBack}
+        onHome={onHome}
+      />
+      <div className="mode-layout rebuilt-mode-layout">
+        <div
+          className="mode-robot"
+          role="img"
+          aria-label={`Modelo da montagem ${project.name}`}
+          style={{ backgroundPosition: project.previewPosition }}
+        />
+        <div className="mode-list rebuilt-mode-list">
+          {options.map(({ mode, label, description, supportSymbols, stepCount }) => (
+            <button
+              key={mode}
+              className="mock-button mode-button"
+              type="button"
+              onClick={() => onSelectMode(mode)}
+            >
+              <span className="mode-button-copy">
+                <strong>{label}</strong>
+                <span className="mode-step-count">
+                  {stepCount} {stepCount === 1 ? "PASSO" : "PASSOS"}
+                </span>
+              </span>
+              <span className="mode-support">
+                <span className={`puzzle-set ${puzzleClasses[mode]}`} aria-hidden="true">
+                  {"🧩".repeat(supportSymbols)}
+                </span>
+                <span className="mode-support-label">{description}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,8 +1,16 @@
-export type ScreenName = "home" | "years" | "projects" | "levels" | "guide" | "complete";
+export type ScreenName = "home" | "years" | "projects" | "modes" | "guide" | "complete";
 
 export type ProjectId = "excavator" | "harvester" | "transport" | "color";
 
-export type Level = 1 | 2 | 3;
+export type Mode = 1 | 2 | 3;
+
+export interface ModeOption {
+  mode: Mode;
+  label: string;
+  description: string;
+  supportSymbols: number;
+  stepCount: number;
+}
 
 export type Part = [label: string, color: string, round?: boolean];
 

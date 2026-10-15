@@ -1,33 +1,30 @@
 import { describe, expect, it } from "vitest";
 import { getSteps } from "../data/projects";
-import type { Level, Step } from "../types";
-import { calculateStepProgress } from "./progress";
-
-const countAssemblySteps = (steps: Step[]) =>
-  steps.filter((step) => !step.isPreview && !step.isPreparation).length;
+import type { Mode, Step } from "../types";
+import { calculateStepProgress, countAssemblySteps } from "./progress";
 
 describe("seleção de etapas", () => {
   it.each([
-    [1, 13],
+    [1, 17],
     [2, 15],
-    [3, 17],
+    [3, 13],
   ] as const)(
-    "nível %i do Disco de Newton possui %i etapas de montagem",
-    (level, expectedTotal) => {
-      expect(countAssemblySteps(getSteps("color", level as Level))).toBe(
+    "modo %i do Disco de Newton possui %i etapas de montagem",
+    (mode, expectedTotal) => {
+      expect(countAssemblySteps(getSteps("color", mode as Mode))).toBe(
         expectedTotal,
       );
     },
   );
 
   it.each([
-    [1, 4],
+    [1, 6],
     [2, 5],
-    [3, 6],
+    [3, 4],
   ] as const)(
-    "nível %i da Escavadeira possui %i etapas demonstrativas",
-    (level, expectedTotal) => {
-      expect(countAssemblySteps(getSteps("excavator", level as Level))).toBe(
+    "modo %i da Escavadeira possui %i etapas demonstrativas",
+    (mode, expectedTotal) => {
+      expect(countAssemblySteps(getSteps("excavator", mode as Mode))).toBe(
         expectedTotal,
       );
     },
@@ -63,7 +60,7 @@ describe("cálculo do progresso", () => {
   });
 
   it("encerra o último passo em cem por cento", () => {
-    const steps = getSteps("color", 3);
+    const steps = getSteps("color", 1);
     const progress = calculateStepProgress(steps, steps.length - 1);
 
     expect(progress).toMatchObject({
@@ -72,6 +69,23 @@ describe("cálculo do progresso", () => {
       percent: 100,
       isLastStep: true,
       progressText: "PASSO 17 DE 17",
+    });
+  });
+});
+
+describe("contagem de passos", () => {
+  it("conta uma sequência de 53 passos sem incluir prévia e preparação", () => {
+    const assemblyStep: Step = { title: "Encaixe a peça", text: "Siga a imagem.", parts: [] };
+    const steps: Step[] = [
+      { ...assemblyStep, isPreview: true },
+      { ...assemblyStep, isPreparation: true },
+      ...Array.from({ length: 53 }, () => ({ ...assemblyStep })),
+    ];
+
+    expect(countAssemblySteps(steps)).toBe(53);
+    expect(calculateStepProgress(steps, steps.length - 1)).toMatchObject({
+      assemblyTotal: 53,
+      percent: 100,
     });
   });
 });

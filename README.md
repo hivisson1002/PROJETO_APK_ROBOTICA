@@ -139,7 +139,8 @@ Em Linux/macOS, depois de sincronizar, compile com `cd android` e `./gradlew ass
 - tela inicial sem autenticação;
 - seleção do ano escolar;
 - seleção da montagem;
-- três níveis de detalhamento;
+- três modos de orientação, do maior para o menor suporte;
+- quantidade de passos de montagem calculada e exibida em cada botão de modo;
 - apresentação prévia do modelo;
 - passo a passo visual com peças necessárias;
 - navegação entre etapas;
@@ -150,10 +151,15 @@ Em Linux/macOS, depois de sincronizar, compile com `cd android` e `./gradlew ass
 
 ### Disco de Newton
 
-- Nível 1: 13 passos objetivos;
-- Nível 2: 15 passos guiados;
-- Nível 3: 17 passos com microetapas;
+- Modo 1: maior orientação e segmentação, com 17 passos atuais;
+- Modo 2: orientação intermediária, com 15 passos atuais;
+- Modo 3: menor orientação, com 13 passos atuais;
 - imagens de peças, tamanhos e encaixes correspondentes a cada etapa.
+
+A prévia do modelo e a separação das peças não entram no total de passos de
+montagem. Os totais dos botões e do progresso usam a mesma regra de contagem.
+A nova sequência de aproximadamente 53 passos será incorporada posteriormente;
+os números exibidos serão recalculados a partir do conteúdo inserido.
 
 ### Escavadeira
 
@@ -170,8 +176,8 @@ src/
   main.tsx              Inicialização do React
   components/           Componentes reutilizáveis
   screens/              Telas do fluxo
-  data/                 Projetos, níveis e etapas
-  domain/               Regras puras, como o cálculo de progresso
+  data/                 Projetos e sequências de montagem por modo
+  domain/               Definições dos modos e regras de contagem e progresso
   hooks/                Navegação, fluxo, teclado e feedback
   services/             Integrações substituíveis, como áudio
   types.ts              Tipos do domínio

@@ -1,17 +1,17 @@
-import type { Level, Step } from "../types";
+import type { Mode, Step } from "../types";
 import { AssemblyIllustration } from "./AssemblyIllustration";
 
 type AssemblyStageProps = {
   step: Step;
   currentAssemblyStep: number;
-  level: Level;
+  mode: Mode;
   projectIcon: string;
 };
 
 export function AssemblyStage({
   step,
   currentAssemblyStep,
-  level,
+  mode,
   projectIcon,
 }: AssemblyStageProps) {
   const className = [
@@ -40,7 +40,7 @@ export function AssemblyStage({
       ) : (
         <AssemblyIllustration
           stage={step.stage ?? 0}
-          hint={Boolean(step.hint && level > 1)}
+          hint={Boolean(step.hint && mode < 3)}
           projectIcon={projectIcon}
         />
       )}

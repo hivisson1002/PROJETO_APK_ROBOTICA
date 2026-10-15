@@ -1,10 +1,10 @@
 import { AssemblyStage } from "../components/AssemblyStage";
 import { NavigationArrow } from "../components/NavigationArrow";
 import { PartsPanel } from "../components/PartsPanel";
-import { LEVEL_LABELS } from "../data/projects";
+import { MODE_DETAILS } from "../domain/modes";
 import { calculateStepProgress } from "../domain/progress";
 import type {
-  Level,
+  Mode,
   Project,
   ScreenVisibilityProps,
   Step,
@@ -12,12 +12,12 @@ import type {
 
 type GuideScreenProps = ScreenVisibilityProps & {
   project: Project;
-  level: Level;
+  mode: Mode;
   stepIndex: number;
   steps: Step[];
   soundEnabled: boolean;
   rewardVersion: number;
-  onBackToLevels: () => void;
+  onBackToModes: () => void;
   onPrevious: () => void;
   onNext: () => void;
   onToggleSound: () => void;
@@ -27,12 +27,12 @@ export function GuideScreen({
   active,
   hidden,
   project,
-  level,
+  mode,
   stepIndex,
   steps,
   soundEnabled,
   rewardVersion,
-  onBackToLevels,
+  onBackToModes,
   onPrevious,
   onNext,
   onToggleSound,
@@ -53,7 +53,7 @@ export function GuideScreen({
       className={[
         "screen",
         "guide-screen",
-        level === 3 ? "level-3-guide" : "",
+        mode === 1 ? "mode-1-guide" : "",
         active ? "active" : "",
       ]
         .filter(Boolean)
@@ -64,21 +64,21 @@ export function GuideScreen({
     >
       <header className="guide-header">
         <button
-          className="guide-levels-button"
+          className="guide-modes-button"
           type="button"
-          onClick={onBackToLevels}
-          aria-label={`Voltar para a escolha dos níveis. Nível ${level} selecionado`}
+          onClick={onBackToModes}
+          aria-label={`Voltar para a escolha dos modos. Modo ${mode} selecionado`}
         >
-          <span>NÍVEIS</span>
-          <span className={`guide-level-symbol level-${level}`} aria-hidden="true">
-            {"🧩".repeat(level)}
+          <span>MODO {mode}</span>
+          <span className={`guide-mode-symbol mode-${mode}`} aria-hidden="true">
+            {"🧩".repeat(MODE_DETAILS[mode].supportSymbols)}
           </span>
         </button>
 
         <div className="guide-heading">
           <h1 id="guide-title">{project.name}</h1>
           <p className="sr-only">
-            Nível {level} · {LEVEL_LABELS[level]}
+            Modo {mode} · {MODE_DETAILS[mode].description}
           </p>
         </div>
 
@@ -99,7 +99,7 @@ export function GuideScreen({
             <div className="step-badge">
               {isPreview ? "PRÉ-PASSO" : isPreparation ? "PEÇAS" : `PASSO ${currentAssemblyStep}`}
             </div>
-            <h2 hidden={level === 1}>{step.title}</h2>
+            <h2 hidden={mode === 3}>{step.title}</h2>
           </div>
 
           <PartsPanel step={step} />
@@ -109,7 +109,7 @@ export function GuideScreen({
           <AssemblyStage
             step={step}
             currentAssemblyStep={currentAssemblyStep}
-            level={level}
+            mode={mode}
             projectIcon={project.icon}
           />
 
