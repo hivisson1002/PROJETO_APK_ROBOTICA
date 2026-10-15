@@ -1,6 +1,7 @@
 import { MODE_DETAILS, MODE_ORDER } from "../domain/modes";
 import { countAssemblySteps } from "../domain/progress";
 import type { Mode, ModeOption, Project, ProjectCard, ProjectId, Step } from "../types";
+import { COLOR_PREPARATION_PARTS } from "./preparationParts";
 
 export const PROJECT_DATA: Record<ProjectId, Project> = {
   excavator: { name: "Escavadeira", icon: "🏗️", previewPosition: "0 0" },
@@ -243,12 +244,13 @@ const colorGuidedSteps: Step[] = [
     isPreview: true,
   },
   {
-    title: "Separe todas as peças",
-    text: "Confira todas as peças que serão utilizadas antes de iniciar a montagem.",
+    title: "SEPARE AS PEÇAS",
+    text: "Localize as peças do grupo e marque cada unidade que encontrou antes de continuar.",
     parts: [],
     image: colorAsset("inventario-completo-transparente.png"),
     imageAlt: "Todas as peças utilizadas na montagem Disco de Newton",
     isPreparation: true,
+    preparationParts: COLOR_PREPARATION_PARTS,
   },
   ...colorAssemblySteps,
 ];

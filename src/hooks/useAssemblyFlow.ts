@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { getModeOptions, getSteps, PROJECT_DATA } from "../data/projects";
 import type { Mode, ProjectId, ScreenName } from "../types";
+import { usePreparationChecklist } from "./usePreparationChecklist";
 
 type AssemblyFlowOptions = {
   navigate: (screen: ScreenName) => void;
@@ -20,6 +21,17 @@ export function useAssemblyFlow({
   const project = PROJECT_DATA[projectId];
   const modeOptions = useMemo(() => getModeOptions(projectId), [projectId]);
   const steps = useMemo(() => getSteps(projectId, mode), [projectId, mode]);
+  const preparationParts = useMemo(
+    () => steps.find((step) => step.isPreparation)?.preparationParts ?? [],
+    [steps],
+  );
+  const celebratePreparationGroup = useCallback(() => {
+    setRewardVersion((currentVersion) => currentVersion + 1);
+    playPositiveFeedback();
+  }, [playPositiveFeedback]);
+  const preparation = usePreparationChecklist(preparationParts, celebratePreparationGroup);
+  const isPreparing = Boolean(steps[stepIndex]?.isPreparation && mode < 3 && preparation.groupCount > 0);
+  const canAdvance = !isPreparing || preparation.groupComplete;
 
   const selectYear = useCallback(
     (selectedYear: number) => {
@@ -31,27 +43,42 @@ export function useAssemblyFlow({
 
   const selectProject = useCallback(
     (selectedProject: ProjectId) => {
+      preparation.reset();
       setProjectId(selectedProject);
+      setStepIndex(0);
+      setRewardVersion(0);
       navigate("modes");
     },
-    [navigate],
+    [navigate, preparation.reset],
   );
 
   const selectMode = useCallback(
     (selectedMode: Mode) => {
+      preparation.reset();
       setMode(selectedMode);
       setStepIndex(0);
       setRewardVersion(0);
       navigate("guide");
     },
-    [navigate],
+    [navigate, preparation.reset],
   );
 
   const previousStep = useCallback(() => {
+    if (isPreparing && preparation.groupIndex > 0) {
+      preparation.previousGroup();
+      return;
+    }
     setStepIndex((currentStep) => Math.max(0, currentStep - 1));
-  }, []);
+  }, [isPreparing, preparation.groupIndex, preparation.previousGroup]);
 
   const nextStep = useCallback(() => {
+    if (isPreparing) {
+      if (!preparation.groupComplete) return;
+      if (!preparation.isLastGroup) {
+        preparation.nextGroup();
+        return;
+      }
+    }
     if (stepIndex < steps.length - 1) {
       const completedStep = steps[stepIndex];
       setStepIndex((currentStep) => currentStep + 1);
@@ -65,13 +92,14 @@ export function useAssemblyFlow({
 
     playPositiveFeedback();
     navigate("complete");
-  }, [navigate, playPositiveFeedback, stepIndex, steps]);
+  }, [isPreparing, navigate, playPositiveFeedback, preparation.groupComplete, preparation.isLastGroup, preparation.nextGroup, stepIndex, steps]);
 
   const restartGuide = useCallback(() => {
+    preparation.reset();
     setStepIndex(0);
     setRewardVersion(0);
     navigate("guide");
-  }, [navigate]);
+  }, [navigate, preparation.reset]);
 
   return {
     year,
@@ -81,6 +109,8 @@ export function useAssemblyFlow({
     mode,
     stepIndex,
     steps,
+    preparationChecklist: isPreparing ? preparation : undefined,
+    canAdvance,
     rewardVersion,
     selectYear,
     selectProject,

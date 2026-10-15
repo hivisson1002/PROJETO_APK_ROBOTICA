@@ -142,6 +142,7 @@ Em Linux/macOS, depois de sincronizar, compile com `cd android` e `./gradlew ass
 - três modos de orientação, do maior para o menor suporte;
 - quantidade de passos de montagem calculada e exibida em cada botão de modo;
 - apresentação prévia do modelo;
+- separação gradual de peças com confirmação por unidade nos Modos 1 e 2 do Disco de Newton;
 - passo a passo visual com peças necessárias;
 - navegação entre etapas;
 - barra de progresso e reforço visual ou sonoro;
@@ -160,6 +161,48 @@ A prévia do modelo e a separação das peças não entram no total de passos de
 montagem. Os totais dos botões e do progresso usam a mesma regra de contagem.
 A nova sequência de aproximadamente 53 passos será incorporada posteriormente;
 os números exibidos serão recalculados a partir do conteúdo inserido.
+
+Na preparação dos Modos 1 e 2, o inventário atual é apresentado em quatro grupos
+por semelhança: vigas; eixos e engrenagens; conectores e buchas; componentes
+principais. As unidades de cada tipo permanecem lado a lado e cada imagem tem
+uma checkbox ao lado. Todos os conjuntos mostram o nome da peça e, quando
+necessário, a referência de tamanho: por exemplo, `9 FUROS` ou `TAMANHO 4`,
+sem usar "unidades" para indicar comprimento. As vigas brancas possuem números
+sobre cada furo e a bucha amarela é identificada como `BUCHA 1/2`.
+O botão `AA`, ao lado do som, mostra ou oculta as legendas em todo o guia:
+títulos da prévia e dos passos, nomes dos grupos, nomes das peças e medidas.
+A mesma preferência é mantida ao navegar entre etapas e modos durante a sessão,
+sem apagar as confirmações; os números dos furos e as descrições de
+acessibilidade permanecem. Os cartões não usam um fundo branco adicional.
+Os textos visíveis da interface são apresentados em maiúsculas, preservando os
+acentos e sem modificar os nomes dos arquivos ou os dados da montagem.
+Ao confirmar a última unidade do grupo, aparece a estrela de reforço positivo,
+com som conforme a preferência selecionada. O aviso possui volume reforçado e
+entrada/saída suaves; o botão de som continua permitindo silenciá-lo. Isso não
+modifica o volume do dispositivo. As setas percorrem os grupos, liberando o avanço quando
+as unidades do grupo estão confirmadas. Voltar preserva as marcações; escolher
+outro projeto/modo ou reiniciar a montagem limpa a checklist. O estado é mantido
+somente durante a sessão, sem persistência após fechar o aplicativo.
+
+As fotos individuais estão em `public/assets/montagens/o-que-e-cor/pecas/`,
+organizadas por tipo. São cópias transparentes de 640 × 640 pixels, com proporção
+preservada e sem as margens vazias dos originais. Para atualizar essas cópias no
+Windows, execute:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/import-preparation-images.ps1 -SourceDirectory 'D:\IMAGENS'
+```
+
+A liberação de execução acima vale apenas para esse processo, sem alterar a
+política permanente do Windows. Os arquivos originais não são modificados.
+Os números dos arquivos indicam tamanho, não quantidade: as quantidades são
+definidas separadamente em `src/data/preparationParts.ts`. Todos os tipos da
+checklist possuem imagem individual, incluindo o eixo preto de tamanho 4.
+Para importar apenas uma imagem cadastrada, acrescente `-FileName 'EIXO 4X.png'`
+ao comando acima. As legendas dos passos ficam sobre o fundo da tela, sem faixa branca.
+
+A seleção por ano/turma permanece para os testes na instituição; a troca por
+categorias (RF12) está temporariamente adiada.
 
 ### Escavadeira
 

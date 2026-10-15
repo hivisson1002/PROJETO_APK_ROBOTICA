@@ -50,6 +50,8 @@ button:focus-visible {
 }
 
 .tablet {
+  /* Padroniza a apresentação, sem alterar dados, caminhos ou descrições acessíveis. */
+  text-transform: uppercase;
   position: relative;
   width: min(var(--app-width), calc(var(--app-height) * 468 / 263));
   height: min(var(--app-height), calc(var(--app-width) * 263 / 468));
@@ -534,7 +536,7 @@ h1 {
   letter-spacing: .01em;
 }
 
-.icon-button, .mini-logo, .sound-button {
+.icon-button, .mini-logo, .sound-button, .captions-button {
   width: clamp(52px, 6vw, 68px);
   height: clamp(52px, 6vw, 68px);
   display: grid;
@@ -548,7 +550,7 @@ h1 {
   font-weight: 900;
 }
 
-.icon-button:active, .mini-logo:active, .sound-button:active,
+.icon-button:active, .mini-logo:active, .sound-button:active, .captions-button:active,
 .choice:active, .primary:active, .secondary:active, .nav-button:active {
   transform: translateY(3px);
   box-shadow: 0 2px 0 rgba(65,48,0,.25);
@@ -773,35 +775,34 @@ h1 {
 }
 
 .guide-modes-button {
-  min-height: clamp(48px, 6vw, 62px);
+  justify-self: start;
+  min-height: clamp(52px, 6vw, 68px);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(6px, 1vw, 10px);
-  padding: 7px clamp(12px, 1.7vw, 20px);
-  border: 2px solid rgba(23, 22, 15, .76);
-  border-radius: 999px;
-  background: rgba(255, 249, 220, .94);
-  box-shadow: 0 4px 0 rgba(65, 48, 0, .18);
+  gap: clamp(8px, 1vw, 12px);
+  padding: 8px clamp(12px, 1.4vw, 18px);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--yellow);
+  box-shadow: 0 4px 0 rgba(65, 48, 0, .22);
   cursor: pointer;
   font-family: var(--readable-font);
-  font-size: clamp(11px, 1.25vw, 16px);
+  font-size: clamp(14px, 1.5vw, 18px);
   font-weight: 800;
   letter-spacing: .02em;
-}
-
-.guide-mode-symbol {
-  min-width: 28px;
-  display: inline-block;
-  font-size: clamp(19px, 2.4vw, 29px);
-  letter-spacing: -.42em;
   white-space: nowrap;
+  transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
 }
-.guide-mode-symbol.mode-1 { filter: hue-rotate(295deg) saturate(1.8); }
-.guide-mode-symbol.mode-2 { filter: hue-rotate(160deg) saturate(1.5); }
-.guide-mode-symbol.mode-3 { filter: hue-rotate(80deg) saturate(1.5); }
 
-.guide-modes-button:hover { background: #fffdf0; transform: scale(1.02); }
+.guide-modes-button .navigation-arrow {
+  flex: 0 0 auto;
+  width: clamp(22px, 2.4vw, 28px);
+  height: clamp(22px, 2.4vw, 28px);
+  transform: rotate(180deg);
+}
+
+.guide-modes-button:hover { background: #ffd342; }
 .guide-modes-button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(65, 48, 0, .16); }
 
 .guide-heading h1 {
@@ -823,12 +824,29 @@ h1 {
   text-align: center;
 }
 .guide-heading p { margin: 3px 0 0; text-align: center; color: var(--muted); font-size: clamp(14px, 1.7vw, 20px); font-weight: 800; }
-.sound-button {
+.guide-controls {
   grid-column: 3;
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sound-button,
+.captions-button {
   border-radius: 12px;
   background: rgba(255, 249, 220, .94);
   font-size: clamp(20px, 2.4vw, 28px);
+}
+.captions-button { font-family: var(--readable-font); }
+.captions-off { position: relative; }
+.captions-off::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -10%;
+  width: 120%;
+  border-top: 3px solid currentColor;
+  transform: rotate(-35deg);
 }
 
 .guide-content {
@@ -952,6 +970,145 @@ h1 {
   text-align: center;
 }
 
+.instruction-card.preparation-card {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.preparation-checklist {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(6px, 1vh, 10px);
+  font-family: var(--readable-font);
+}
+.preparation-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(11px, 1.2vw, 16px);
+  font-weight: 700;
+}
+.preparation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(112px, 1fr);
+  gap: clamp(8px, 1vw, 14px);
+  min-height: 0;
+  overflow-y: auto;
+  padding: 3px;
+}
+.preparation-grid.single-units {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.preparation-grid:not(.single-units):not(.many-types) .preparation-part:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.preparation-grid.many-types {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.preparation-grid.many-types .has-many-units {
+  grid-column: span 2;
+}
+.preparation-part {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(4px, .7vh, 8px);
+  padding: clamp(6px, .8vw, 10px);
+  border: 1px solid rgba(23, 22, 15, .2);
+  border-radius: 12px;
+  background: transparent;
+}
+.preparation-units {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(4px, .6vw, 8px);
+}
+.preparation-unit {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+}
+.preparation-unit.is-checked {
+  border-color: #328329;
+  background: rgba(72, 150, 49, .12);
+}
+.preparation-unit svg,
+.preparation-unit img {
+  width: 100%;
+  height: 100%;
+  min-height: 68px;
+  max-height: 280px;
+  display: block;
+  object-fit: contain;
+  overflow: hidden;
+}
+.preparation-unit input {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  accent-color: #328329;
+  cursor: pointer;
+}
+.preparation-unit input:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.beam-hole-number {
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-family: var(--readable-font);
+  font-size: 44px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.preparation-caption {
+  display: grid;
+  gap: 3px;
+}
+.preparation-name {
+  margin: 0;
+  font-size: clamp(12px, 1.3vw, 17px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.preparation-size {
+  margin: 0;
+  font-size: clamp(12px, 1.2vw, 16px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.preparation-footer-note {
+  margin: 0;
+  font-family: var(--readable-font);
+  font-size: clamp(11px, 1.3vw, 17px);
+  font-weight: 800;
+  text-align: center;
+}
+.nav-button:disabled {
+  cursor: not-allowed;
+  opacity: .4;
+  filter: grayscale(.7);
+}
+
 .instruction-topbar {
   position: relative;
   width: 100%;
@@ -966,9 +1123,8 @@ h1 {
   justify-self: center;
   margin: 0 0 clamp(7px, 1.2vh, 11px);
   padding: 6px clamp(14px, 2vw, 24px);
-  border-radius: 999px;
   color: var(--ink);
-  background: rgba(255, 255, 255, .76);
+  background: transparent;
   font-family: var(--readable-font);
   font-size: clamp(15px, 1.8vw, 22px);
   font-weight: 800;
@@ -1192,7 +1348,7 @@ h1 {
   .project-preview { display: none; }
   .guide-header { grid-template-columns: auto 1fr auto; }
   .guide-heading { grid-column: 1 / -1; grid-row: 2; }
-  .sound-button { grid-column: 3; grid-row: 1; }
+  .guide-controls { grid-column: 3; grid-row: 1; }
   .guide-content { grid-template-columns: 1fr; }
   .parts-panel { max-width: min(68%, 360px); }
   .progress-wrap { margin: 0 clamp(64px, 18vw, 92px); }

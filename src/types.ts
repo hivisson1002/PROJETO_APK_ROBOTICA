@@ -14,6 +14,29 @@ export interface ModeOption {
 
 export type Part = [label: string, color: string, round?: boolean];
 
+export interface PreparationPart {
+  id: string;
+  name: string;
+  family: string;
+  quantity: number;
+  sizeLabel?: string;
+  image: {
+    src: string;
+    width: number;
+    height: number;
+    crop?: readonly [x: number, y: number, width: number, height: number];
+    holeCenters?: readonly (readonly [x: number, y: number])[];
+  };
+}
+
+export interface PreparationChecklistModel {
+  group: readonly PreparationPart[];
+  groupIndex: number;
+  groupCount: number;
+  checkedUnitIds: ReadonlySet<string>;
+  onToggleUnit: (unitId: string) => void;
+}
+
 export interface Project {
   name: string;
   icon: string;
@@ -38,6 +61,7 @@ export interface Step {
   imageAlt?: string;
   isPreview?: boolean;
   isPreparation?: boolean;
+  preparationParts?: readonly PreparationPart[];
   isMicroStep?: boolean;
 }
 

@@ -17,7 +17,8 @@ export const browserPositiveSoundPlayer: SoundPlayer = {
 
       const context = new AudioContextConstructor();
       const gain = context.createGain();
-      gain.gain.setValueAtTime(0.055, context.currentTime);
+      gain.gain.setValueAtTime(0.001, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.11, context.currentTime + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.25);
       gain.connect(context.destination);
 

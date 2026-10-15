@@ -1,10 +1,12 @@
 import { AssemblyStage } from "../components/AssemblyStage";
 import { NavigationArrow } from "../components/NavigationArrow";
 import { PartsPanel } from "../components/PartsPanel";
+import { PreparationChecklist } from "../components/PreparationChecklist";
 import { MODE_DETAILS } from "../domain/modes";
 import { calculateStepProgress } from "../domain/progress";
 import type {
   Mode,
+  PreparationChecklistModel,
   Project,
   ScreenVisibilityProps,
   Step,
@@ -15,12 +17,16 @@ type GuideScreenProps = ScreenVisibilityProps & {
   mode: Mode;
   stepIndex: number;
   steps: Step[];
+  preparation?: PreparationChecklistModel;
+  canAdvance: boolean;
   soundEnabled: boolean;
+  captionsVisible: boolean;
   rewardVersion: number;
   onBackToModes: () => void;
   onPrevious: () => void;
   onNext: () => void;
   onToggleSound: () => void;
+  onToggleCaptions: () => void;
 };
 
 export function GuideScreen({
@@ -30,12 +36,16 @@ export function GuideScreen({
   mode,
   stepIndex,
   steps,
+  preparation,
+  canAdvance,
   soundEnabled,
+  captionsVisible,
   rewardVersion,
   onBackToModes,
   onPrevious,
   onNext,
   onToggleSound,
+  onToggleCaptions,
 }: GuideScreenProps) {
   const step = steps[stepIndex];
   const {
@@ -47,6 +57,13 @@ export function GuideScreen({
     progressText,
     progressValueText,
   } = calculateStepProgress(steps, stepIndex);
+  const showPreparation = Boolean(isPreparation && mode < 3 && preparation);
+  const caption = showPreparation ? preparation?.group[0]?.family ?? "" : step.title;
+  const toggleCaptionsLabel = captionsVisible ? "OCULTAR LEGENDAS" : "MOSTRAR LEGENDAS";
+  const isLastGroup = preparation ? preparation.groupIndex === preparation.groupCount - 1 : false;
+  const nextLabel = showPreparation
+    ? isLastGroup ? "Iniciar montagem" : "Ir para o próximo grupo de peças"
+    : isLastStep ? "Concluir montagem" : "Ir para o próximo passo";
 
   return (
     <section
@@ -68,11 +85,10 @@ export function GuideScreen({
           type="button"
           onClick={onBackToModes}
           aria-label={`Voltar para a escolha dos modos. Modo ${mode} selecionado`}
+          title="VOLTAR À ESCOLHA DO MODO"
         >
+          <NavigationArrow />
           <span>MODO {mode}</span>
-          <span className={`guide-mode-symbol mode-${mode}`} aria-hidden="true">
-            {"🧩".repeat(MODE_DETAILS[mode].supportSymbols)}
-          </span>
         </button>
 
         <div className="guide-heading">
@@ -82,36 +98,55 @@ export function GuideScreen({
           </p>
         </div>
 
-        <button
-          className="sound-button"
-          type="button"
-          aria-pressed={soundEnabled}
-          aria-label={soundEnabled ? "Desativar sons" : "Ativar sons"}
-          onClick={onToggleSound}
-        >
-          {soundEnabled ? "🔊" : "🔇"}
-        </button>
+        <div className="guide-controls">
+          <button
+            className="captions-button"
+            type="button"
+            aria-pressed={captionsVisible}
+            aria-label={toggleCaptionsLabel}
+            title={toggleCaptionsLabel}
+            aria-controls={showPreparation ? "guide-step-caption preparation-checklist" : "guide-step-caption"}
+            onClick={onToggleCaptions}
+          >
+            <span aria-hidden="true" className={captionsVisible ? "" : "captions-off"}>AA</span>
+          </button>
+          <button
+            className="sound-button"
+            type="button"
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? "Desativar sons" : "Ativar sons"}
+            onClick={onToggleSound}
+          >
+            {soundEnabled ? "🔊" : "🔇"}
+          </button>
+        </div>
       </header>
 
       <div className="guide-content">
-        <section className="instruction-card" aria-live="polite">
+        <section className={`instruction-card ${showPreparation ? "preparation-card" : ""}`} aria-live="polite">
           <div className="instruction-topbar">
             <div className="step-badge">
-              {isPreview ? "PRÉ-PASSO" : isPreparation ? "PEÇAS" : `PASSO ${currentAssemblyStep}`}
+              {showPreparation && preparation
+                ? `GRUPO ${preparation.groupIndex + 1} DE ${preparation.groupCount}`
+                : isPreview ? "PRÉ-PASSO" : isPreparation ? "PEÇAS" : `PASSO ${currentAssemblyStep}`}
             </div>
-            <h2 hidden={mode === 3}>{step.title}</h2>
+            <h2 id="guide-step-caption" hidden={!captionsVisible}>{caption.toLocaleUpperCase("pt-BR")}</h2>
           </div>
 
-          <PartsPanel step={step} />
-
           <p className="sr-only">{step.text}</p>
-
-          <AssemblyStage
-            step={step}
-            currentAssemblyStep={currentAssemblyStep}
-            mode={mode}
-            projectIcon={project.icon}
-          />
+          {showPreparation && preparation ? (
+            <PreparationChecklist {...preparation} captionsVisible={captionsVisible} />
+          ) : (
+            <>
+              <PartsPanel step={step} />
+              <AssemblyStage
+                step={step}
+                currentAssemblyStep={currentAssemblyStep}
+                mode={mode}
+                projectIcon={project.icon}
+              />
+            </>
+          )}
 
           <div className="visual-hint" aria-hidden="true" hidden>
             ↓
@@ -132,7 +167,13 @@ export function GuideScreen({
         </button>
 
         <div className="progress-wrap">
-          <div
+          {showPreparation ? (
+            <p className="preparation-footer-note" role="status">
+              {canAdvance
+                ? isLastGroup ? "PEÇAS SEPARADAS. VAMOS MONTAR!" : "GRUPO CONCLUÍDO. PODE CONTINUAR!"
+                : "MARQUE AS PEÇAS QUE JÁ ENCONTROU"}
+            </p>
+          ) : <div
             className="progress-track"
             role="progressbar"
             aria-label="Progresso da montagem"
@@ -146,13 +187,14 @@ export function GuideScreen({
               <span>{progressText}</span>
               <span>{percent}%</span>
             </div>
-          </div>
+          </div>}
         </div>
 
         <button
           className="nav-button next"
           type="button"
-          aria-label={isLastStep ? "Concluir montagem" : "Ir para o próximo passo"}
+          aria-label={nextLabel}
+          disabled={!canAdvance}
           onClick={onNext}
         >
           <NavigationArrow />

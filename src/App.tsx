@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { DecorativeBricks } from "./components/Decorations";
 import { useAssemblyFlow } from "./hooks/useAssemblyFlow";
 import { useGuideKeyboard } from "./hooks/useGuideKeyboard";
@@ -13,6 +14,7 @@ import { YearsScreen } from "./screens/YearsScreen";
 export default function App() {
   const navigation = useScreenNavigation();
   const sound = useSoundFeedback();
+  const [captionsVisible, setCaptionsVisible] = useState(true);
   const flow = useAssemblyFlow({
     navigate: navigation.navigate,
     playPositiveFeedback: sound.play,
@@ -71,12 +73,16 @@ export default function App() {
         mode={flow.mode}
         stepIndex={flow.stepIndex}
         steps={flow.steps}
+        preparation={flow.preparationChecklist}
+        canAdvance={flow.canAdvance}
         soundEnabled={sound.enabled}
+        captionsVisible={captionsVisible}
         rewardVersion={flow.rewardVersion}
         onBackToModes={() => navigation.navigate("modes")}
         onPrevious={flow.previousStep}
         onNext={flow.nextStep}
         onToggleSound={sound.toggle}
+        onToggleCaptions={() => setCaptionsVisible((visible) => !visible)}
       />
 
       <CompleteScreen
