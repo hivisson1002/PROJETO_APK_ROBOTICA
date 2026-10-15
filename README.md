@@ -4,7 +4,7 @@ Aplicativo de apoio a estudantes com TEA e TDAH durante atividades de robótica 
 
 ## Estado atual
 
-O protótipo está sendo migrado para React e TypeScript. A interface original permanece preservada pela tag `v1.0.0-prototipo`.
+O protótipo utiliza React e TypeScript, com integração Android pelo Capacitor. A interface original permanece preservada pela tag `v1.0.0-prototipo`.
 
 Tecnologias configuradas:
 
@@ -12,24 +12,27 @@ Tecnologias configuradas:
 - TypeScript;
 - Vite;
 - Android Studio e Android SDK;
-- Capacitor será integrado na próxima etapa da preparação Android.
+- Capacitor 8 para empacotar a interface como aplicativo Android.
 
 ## Requisitos do ambiente
 
 - Node.js 22 ou superior;
 - npm;
 - Git;
-- Android Studio e Android SDK para a futura geração do APK.
+- Android Studio 2025.2.1 ou superior;
+- Android SDK Platform 36 e Build-Tools 35.0.0 (solicitado pelo Gradle desta versão);
+- JDK 21 para compilar o projeto Android.
 
 ## Instalar as dependências
 
 No PowerShell:
 
 ```powershell
-npm.cmd install
+npm.cmd ci
 ```
 
-No Prompt de Comando ou Git Bash, também é possível utilizar `npm install`.
+No Prompt de Comando ou Git Bash, utilize `npm ci`. Esse comando instala as
+versões registradas no `package-lock.json`.
 
 ## Executar no navegador
 
@@ -67,6 +70,70 @@ npm.cmd run build
 
 O resultado é criado em `dist/`, que não é enviado ao Git.
 
+## Gerar e testar o APK Android
+
+O aplicativo se chama **Montagem Guiada** e usa o identificador
+`br.com.hivisson.montagemguiada`. O conteúdo de `dist/` é empacotado no APK;
+não é necessário manter o servidor Vite ligado para executá-lo.
+
+Configure o SDK e o JDK no terminal. Neste computador, os caminhos são:
+
+```powershell
+$env:ANDROID_HOME = 'D:\Android\Sdk'
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
+```
+
+Essas definições valem apenas para o terminal atual. Em outro computador,
+ajuste os caminhos para as instalações locais. No Android Studio, selecione
+também o JDK 21 em **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**.
+
+Para gerar um APK de depuração no Windows:
+
+```powershell
+npm.cmd run android:apk
+```
+
+Esse comando compila a interface, sincroniza os arquivos com o Android e
+executa o Gradle. A primeira compilação baixa as dependências Android e pode
+demorar. O arquivo resultante fica em:
+
+```text
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+O APK de depuração serve para testes; a publicação exige uma compilação
+de distribuição assinada com uma chave própria.
+
+Para abrir o projeto no Android Studio:
+
+```powershell
+npm.cmd run android:sync
+npm.cmd run android:open
+```
+
+Conecte um tablet com depuração USB habilitada e autorize o computador na
+tela do dispositivo, ou inicie um emulador pelo Device Manager. Em seguida,
+selecione o dispositivo no Android Studio e clique em **Run**. Também é possível usar:
+
+```powershell
+npm.cmd run android:run
+```
+
+Neste computador, o tablet virtual `AMA_Tablet_API_36` (Android 16) já está
+configurado no Device Manager. Seus dados ficam em `D:\Android\avd`, fora do
+repositório. Inicie-o pelo botão **▶** antes de executar o aplicativo.
+
+É necessário um dispositivo ou emulador para executar o aplicativo, mas não
+para gerar o APK. A configuração Android usa API mínima 24 (Android 7).
+A compatibilidade visual e de interação deve ser validada nos tablets da instituição.
+O projeto solicita orientação horizontal e reserva espaço para as barras do
+sistema. Em tablets com versões recentes do Android, o sistema pode permitir
+outras orientações; esse comportamento também precisa ser testado no dispositivo.
+
+Após alterar o código React, execute novamente `android:sync` antes de usar
+**Run** no Android Studio. Os comandos `android:apk` e `android:run` já fazem isso.
+Em Linux/macOS, depois de sincronizar, compile com `cd android` e `./gradlew assembleDebug`.
+
 ## Fluxo disponível
 
 - tela inicial sem autenticação;
@@ -96,6 +163,8 @@ Fluxo demonstrativo utilizado para validar a interface. As imagens e instruçõe
 
 ```text
 index.html              Entrada utilizada pelo Vite
+capacitor.config.json   Nome, identificador e saída web do aplicativo
+android/                Projeto nativo Android e Gradle Wrapper
 src/
   App.tsx               Estado e navegação do aplicativo
   main.tsx              Inicialização do React
@@ -114,7 +183,7 @@ public/assets/          Imagens e ícones
 
 - `main`: versão estável e demonstrável;
 - `develop`: integração das etapas de desenvolvimento;
-- `feature/preparar-react-capacitor`: preparação React, TypeScript, Vite e Capacitor;
+- `feature/*`: branches temporárias para cada etapa, criadas a partir de `develop`;
 - `v1.0.0-prototipo`: marco original preservado.
 
 As alterações são validadas na branch de funcionalidade antes de serem integradas em `develop` e `main`.

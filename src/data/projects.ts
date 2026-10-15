@@ -224,11 +224,13 @@ const colorAssemblyStepDefinitions: Step[] = [
 
 const colorAssemblyStepsLevel2: Step[] = colorAssemblyStepDefinitions.map((step, index) => {
   const number = String(index + 1).padStart(2, "0");
+  // Os passos 2 e 6 usam as mesmas peças e a mesma referência de tamanho.
+  const referenceNumber = index === 5 ? "02" : number;
   return {
     ...step,
-    partsImage: colorAsset(`passo-${number}-pecas.png`),
+    partsImage: colorAsset(`passo-${referenceNumber}-pecas.png`),
     sizeImage: colorStepsWithSizeReference.has(index + 1)
-      ? colorAsset(`passo-${number}-tamanho.png`)
+      ? colorAsset(`passo-${referenceNumber}-tamanho.png`)
       : "",
     image: colorAsset(`passo-${number}-montagem.png`),
     imageAlt: `Ilustração da montagem Disco de Newton no passo ${index + 1}`,
