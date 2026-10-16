@@ -6,6 +6,13 @@ Aplicativo de apoio a estudantes com TEA e TDAH durante atividades de robótica 
 
 O protótipo utiliza React e TypeScript, com integração Android pelo Capacitor. A interface original permanece preservada pela tag `v1.0.0-prototipo`.
 
+Versão estável de referência: **1.1.0**, identificada pela tag `v1.1.0`.
+É a base validada para continuar o desenvolvimento e os testes na instituição,
+não uma declaração de que todos os requisitos foram implementados. O Modo 1
+do Disco de Newton possui 55 passos; os Modos 2 e 3 ainda usam as sequências
+anteriores. O avanço da checklist permanece liberado, sem o aviso de testes.
+As transições lentas e o desfoque experimental não fazem parte desta versão.
+
 Tecnologias configuradas:
 
 - React;
@@ -152,15 +159,66 @@ Em Linux/macOS, depois de sincronizar, compile com `cd android` e `./gradlew ass
 
 ### Disco de Newton
 
-- Modo 1: maior orientação e segmentação, com 17 passos atuais;
+- Modo 1: nova sequência com maior orientação e segmentação, com 55 etapas (53 imagens e 2 demonstrações de virada por imagens);
 - Modo 2: orientação intermediária, com 15 passos atuais;
 - Modo 3: menor orientação, com 13 passos atuais;
 - imagens de peças, tamanhos e encaixes correspondentes a cada etapa.
 
 A prévia do modelo e a separação das peças não entram no total de passos de
 montagem. Os totais dos botões e do progresso usam a mesma regra de contagem.
-A nova sequência de aproximadamente 53 passos será incorporada posteriormente;
-os números exibidos serão recalculados a partir do conteúdo inserido.
+A sequência atualizada foi incorporada primeiro ao Modo 1. Os Modos 2 e 3
+mantêm temporariamente as sequências anteriores, até a validação do novo
+conteúdo e sua adaptação para suporte intermediário e reduzido.
+Os totais dos botões e do progresso são recalculados a partir dos dados.
+
+As 53 imagens numeradas são usadas na ordem dos arquivos, sem inventar o número
+14 ausente. Os auxiliares `20-1`, `32-1`, `45_1` e `48_1` entram logo após seus
+respectivos arquivos principais. As imagens extras com `x` são desconsideradas.
+A etapa originalmente fornecida como `19.mp4` usa duas imagens nítidas para
+demonstrar a mudança de orientação. O conjunto gira 180° no plano da tela durante
+aproximadamente três segundos, com espaço para não cortar as peças. Ao terminar
+o giro, a imagem é ajustada para a vista final, que fica na posição correta.
+As legendas permanecem paradas e não giram com o conjunto. A sequência aguarda
+as duas imagens carregarem e inicia automaticamente, acontece uma vez e mantém a vista
+final, sem avançar sozinha. O botão `↻` repete a demonstração. Ao sair da etapa,
+a animação é desmontada; ao retornar, começa novamente. O controle `AA` também
+oculta suas legendas. Não há vídeo nem dependência de internet nessa etapa.
+Com a preferência de movimento reduzido do sistema, as duas vistas aparecem
+estáticas lado a lado. É um giro ilustrativo das imagens, não a reconstrução das
+faces de um modelo 3D. A vista final deriva do passo 20 sem a engrenagem e a seta de encaixe,
+que pertencem à etapa seguinte. O arquivo original de vídeo não é modificado.
+Entre os antigos passos 38 e 39 do aplicativo foi inserido um giro horizontal
+ilustrativo (novo passo 39), antes de encaixar os primeiros eixos vermelhos
+(agora passo 40). Reutiliza a imagem do arquivo `37.png`, sem novas peças:
+a rotação horizontal espelha a vista, sem reconstruir as faces do modelo 3D.
+Não cria uma imagem duplicada nem modifica os arquivos originais. As legendas
+dessa virada são próprias, sem indicar que o eixo deve apontar para baixo.
+Os desenhos preparados estão em `public/assets/montagens/o-que-e-cor/passos-atualizados/`.
+Os quadros de peças e a numeração antiga embutidos nos originais são retirados
+das cópias para não aparecerem novamente na área de encaixe. O fundo externo
+fica transparente, preservando o branco interno das vigas e as indicações de
+encaixe. A numeração dos furos é uma camada separada do desenho.
+As peças solicitadas em cada etapa reutilizam o catálogo individual da checklist;
+as conferências não solicitam novamente peças já separadas.
+
+Para preparar novamente os arquivos no Windows, sem modificar os originais:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/import-assembly-step-images.ps1 -SourceDirectory 'C:\Users\heber\Documents\IFAL\TCC\PASSO A PASSO\PASSOS ATUALIZADO'
+```
+
+Durante a montagem, a área de trabalho é dividida em dois painéis: peças do
+passo atual sobre cinza claro à esquerda (25% da largura), com espaçamentos
+internos compactos, e encaixe esperado daquele passo sobre bege à direita (75%). As referências de
+tamanho ficam abaixo das peças. Os títulos `PEÇAS` e `ENCAIXE` acompanham o
+controle de legendas `AA`; as imagens mantêm suas proporções.
+Quando há apenas uma unidade no passo, a peça fica centralizada no painel,
+com nome e tamanho logo abaixo. Passos com mais peças mantêm a organização atual.
+A imagem de encaixe também fica centralizada no próprio painel, preservando
+as proporções e respeitando os limites da área disponível.
+A prévia e a checklist permanecem sem essa divisão. Quando não há peças nem
+referência de tamanho, o encaixe ocupa a largura inteira. Na orientação
+vertical, os painéis ficam empilhados, com peças acima do encaixe.
 
 Na preparação dos Modos 1 e 2, o inventário atual é apresentado em quatro grupos
 por semelhança: vigas; eixos e engrenagens; conectores e buchas; componentes
@@ -179,8 +237,12 @@ acentos e sem modificar os nomes dos arquivos ou os dados da montagem.
 Ao confirmar a última unidade do grupo, aparece a estrela de reforço positivo,
 com som conforme a preferência selecionada. O aviso possui volume reforçado e
 entrada/saída suaves; o botão de som continua permitindo silenciá-lo. Isso não
-modifica o volume do dispositivo. As setas percorrem os grupos, liberando o avanço quando
-as unidades do grupo estão confirmadas. Voltar preserva as marcações; escolher
+modifica o volume do dispositivo. Para facilitar os testes de interface, o avanço
+está temporariamente liberado mesmo sem confirmar todas as peças, sem aviso
+adicional na interface. Pular um grupo não dispara a estrela nem o marca como
+concluído. A exigência pode ser restaurada definindo
+`REQUIRE_PREPARATION_CONFIRMATION = true` em `src/domain/preparation.ts`.
+Voltar preserva as marcações; escolher
 outro projeto/modo ou reiniciar a montagem limpa a checklist. O estado é mantido
 somente durante a sessão, sem persistência após fechar o aplicativo.
 
@@ -228,11 +290,19 @@ src/
 public/assets/          Imagens e ícones
 ```
 
+As regras de checklist e progresso ficam separadas da interface. Imagens e
+numeração compartilham `DiagramImage`; a preparação e os passos reutilizam o
+mesmo catálogo de peças. Os giros usam um componente próprio, configurado pelos
+dados de cada etapa. O áudio é acessado pela interface substituível `SoundPlayer`.
+Essa separação mantém responsabilidades pequenas sem criar camadas adicionais
+apenas para aplicar SOLID.
+
 ## Versionamento
 
 - `main`: versão estável e demonstrável;
 - `develop`: integração das etapas de desenvolvimento;
 - `feature/*`: branches temporárias para cada etapa, criadas a partir de `develop`;
 - `v1.0.0-prototipo`: marco original preservado.
+- `v1.1.0`: base estável com painéis de peças/encaixe e a sequência atualizada do Modo 1.
 
 As alterações são validadas na branch de funcionalidade antes de serem integradas em `develop` e `main`.

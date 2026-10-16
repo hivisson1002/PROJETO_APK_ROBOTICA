@@ -110,10 +110,30 @@ describe("confirmação das unidades", () => {
     expect(isPreparationGroupComplete([], new Set())).toBe(false);
   });
 
-  it("impede avançar com grupo incompleto e ignora unidades de outros grupos", () => {
+  it("permite avançar com grupo incompleto para testes e ignora unidades de outros grupos", () => {
     const state = createPreparationState();
-    expect(updatePreparationState(state, { type: "next" }, groups)).toBe(state);
+    expect(updatePreparationState(state, { type: "next" }, groups).groupIndex).toBe(1);
     expect(updatePreparationState(state, { type: "toggle", unitId: "motor:0" }, groups)).toBe(state);
+  });
+
+  it("percorre todos os grupos sem marcar peças e sem disparar a estrela", () => {
+    let state = createPreparationState();
+    for (let index = 0; index < groups.length; index++) {
+      state = updatePreparationState(state, { type: "next" }, groups);
+      expect(state.groupIndex).toBe(Math.min(index + 1, groups.length - 1));
+    }
+    expect(state.checkedUnitIds.size).toBe(0);
+    expect(state.completionVersion).toBe(0);
+    expect(updatePreparationState(createPreparationState(), { type: "next" }, [])).toEqual(createPreparationState());
+  });
+
+  it("preserva uma seleção parcial ao avançar e voltar", () => {
+    const unitId = getGroupUnitIds(groups[0])[0];
+    let state = updatePreparationState(createPreparationState(), { type: "toggle", unitId }, groups);
+    state = updatePreparationState(state, { type: "next" }, groups);
+    state = updatePreparationState(state, { type: "previous" }, groups);
+    expect([...state.checkedUnitIds]).toEqual([unitId]);
+    expect(state.completionVersion).toBe(0);
   });
 
   it("preserva confirmações ao avançar e voltar e permite desmarcar uma unidade", () => {

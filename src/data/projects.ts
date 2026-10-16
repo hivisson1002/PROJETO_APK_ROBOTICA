@@ -2,6 +2,7 @@ import { MODE_DETAILS, MODE_ORDER } from "../domain/modes";
 import { countAssemblySteps } from "../domain/progress";
 import type { Mode, ModeOption, Project, ProjectCard, ProjectId, Step } from "../types";
 import { COLOR_PREPARATION_PARTS } from "./preparationParts";
+import { COLOR_UPDATED_ASSEMBLY_STEPS, UPDATED_COLOR_PREVIEW } from "./colorUpdatedSteps";
 
 export const PROJECT_DATA: Record<ProjectId, Project> = {
   excavator: { name: "Escavadeira", icon: "🏗️", previewPosition: "0 0" },
@@ -129,15 +130,12 @@ const stepsByMode: Record<Mode, Step[]> = {
 
 const colorAssets = "/assets/montagens/o-que-e-cor/nivel-2";
 const colorConciseAssets = "/assets/montagens/o-que-e-cor/nivel-1";
-const colorDetailedAssets = "/assets/montagens/o-que-e-cor/nivel-3";
 const colorAssetRevision = "20260903-33";
 
 const colorAsset = (fileName: string) =>
   `${colorAssets}/otimizadas/${fileName}?v=${colorAssetRevision}`;
 const colorConciseAsset = (fileName: string) =>
   `${colorConciseAssets}/${fileName}?v=${colorAssetRevision}`;
-const colorDetailedAsset = (fileName: string) =>
-  `${colorDetailedAssets}/${fileName}?v=${colorAssetRevision}`;
 
 const colorStepsWithSizeReference = new Set([1, 2, 3, 5, 6, 12]);
 
@@ -247,8 +245,6 @@ const colorGuidedSteps: Step[] = [
     title: "SEPARE AS PEÇAS",
     text: "Localize as peças do grupo e marque cada unidade que encontrou antes de continuar.",
     parts: [],
-    image: colorAsset("inventario-completo-transparente.png"),
-    imageAlt: "Todas as peças utilizadas na montagem Disco de Newton",
     isPreparation: true,
     preparationParts: COLOR_PREPARATION_PARTS,
   },
@@ -271,49 +267,9 @@ const colorConciseSteps: Step[] = [
 ];
 
 const colorDetailedSteps: Step[] = [
-  { ...colorGuidedSteps[0] },
+  { ...colorGuidedSteps[0], image: UPDATED_COLOR_PREVIEW },
   { ...colorGuidedSteps[1] },
-  ...colorAssemblySteps.slice(0, 3),
-  {
-    title: "Monte o eixo da engrenagem",
-    text: "Passe o eixo preto pelo centro da engrenagem, seguindo a ordem 1 e 2.",
-    parts: [],
-    sizeImage: colorAsset("passo-05-tamanho.png"),
-    image: colorDetailedAsset("passo-04-monte-eixo-engrenagem.png"),
-    imageAlt: "Microetapa para encaixar o eixo preto no centro da engrenagem",
-    isMicroStep: true,
-  },
-  colorAssemblySteps[3],
-  {
-    ...colorAssemblySteps[4],
-    title: "Encaixe o conjunto da engrenagem",
-    text: "Encaixe o conjunto preparado e coloque a peça cinza mostrada acima.",
-    parts: [],
-    partsImage: colorDetailedAsset("passo-06-peca-encaixe.png"),
-    sizeImage: "",
-  },
-  ...colorAssemblySteps.slice(5, 11),
-  {
-    title: "Prepare os quatro braços",
-    text: "Coloque um pino vermelho em cada braço azul, seguindo a ordem 1 e 2.",
-    parts: [],
-    partsImage: colorAsset("passo-12-pecas.png"),
-    sizeImage: colorAsset("passo-12-tamanho.png"),
-    image: colorDetailedAsset("passo-13-prepare-quatro-bracos.png"),
-    imageAlt: "Microetapa para colocar um pino vermelho em cada braço azul",
-    isMicroStep: true,
-  },
-  {
-    ...colorAssemblySteps[11],
-    title: "Encaixe os quatro braços",
-    text: "Encaixe os quatro braços preparados ao redor do eixo central.",
-    parts: [],
-    partsImage: "",
-    sizeImage: "",
-    image: colorDetailedAsset("passo-14-encaixe-quatro-bracos.png"),
-    imageAlt: "Encaixe dos quatro braços azuis ao redor do eixo central",
-  },
-  ...colorAssemblySteps.slice(12),
+  ...COLOR_UPDATED_ASSEMBLY_STEPS,
 ];
 
 const projectSteps: Partial<Record<ProjectId, Record<Mode, Step[]>>> = {

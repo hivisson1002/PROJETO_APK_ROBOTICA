@@ -5,7 +5,7 @@ import { calculateStepProgress, countAssemblySteps } from "./progress";
 
 describe("seleção de etapas", () => {
   it.each([
-    [1, 17],
+    [1, 55],
     [2, 15],
     [3, 13],
   ] as const)(
@@ -64,12 +64,23 @@ describe("cálculo do progresso", () => {
     const progress = calculateStepProgress(steps, steps.length - 1);
 
     expect(progress).toMatchObject({
-      currentAssemblyStep: 17,
-      assemblyTotal: 17,
+      currentAssemblyStep: 55,
+      assemblyTotal: 55,
       percent: 100,
       isLastStep: true,
-      progressText: "PASSO 17 DE 17",
+      progressText: "PASSO 55 DE 55",
     });
+  });
+});
+
+describe("progresso da virada intermediária", () => {
+  it("conta o giro como passo 39 antes do encaixe dos primeiros eixos vermelhos", () => {
+    const steps = getSteps("color", 1);
+    const index = steps.findIndex((step) => step.orientationDemo?.rotation === "flip");
+    expect(calculateStepProgress(steps, index)).toMatchObject({
+      currentAssemblyStep: 39, assemblyTotal: 55, progressText: "PASSO 39 DE 55", isLastStep: false,
+    });
+    expect(calculateStepProgress(steps, index + 1).currentAssemblyStep).toBe(40);
   });
 });
 

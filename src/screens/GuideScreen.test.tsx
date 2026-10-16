@@ -65,7 +65,7 @@ describe("legendas em todo o guia", () => {
   });
 
   it("associa o botão somente a regiões existentes no passo atual", () => {
-    expect(renderGuide(1, 0, true)).toContain('aria-controls="guide-step-caption"');
+    expect(renderGuide(1, 0, true)).toContain('aria-controls="guide-step-caption assembly-step-layout"');
     expect(renderGuide(1, 1, true)).toContain('aria-controls="guide-step-caption preparation-checklist"');
     expect(renderGuide(1, 1, false)).not.toContain('class="preparation-caption"');
   });

@@ -1,0 +1,44 @@
+import { useState } from "react";
+import type { OrientationDemonstration } from "../types";
+
+type OrientationDemoProps = {
+  demonstration: OrientationDemonstration;
+  active: boolean;
+  captionsVisible: boolean;
+};
+
+// Giros ilustrativos: no plano da tela ou na horizontal, sem reconstruir faces 3D.
+// As legendas ficam paradas; somente o conjunto gira e termina na vista final.
+export function OrientationDemo({ demonstration, active, captionsVisible }: OrientationDemoProps) {
+  const [replay, setReplay] = useState(0);
+  const [loadedImages, setLoadedImages] = useState(0);
+  const ready = loadedImages === 3;
+  if (!active) return null;
+
+  return (
+    <div className="orientation-demo" aria-busy={!ready}>
+      <div key={replay} className={`orientation-demo-frames ${ready ? "is-ready" : "is-loading"}`}>
+        <div className="orientation-captions" hidden={!captionsVisible} aria-hidden="true">
+          <span className="orientation-caption-before">{demonstration.beforeCaption}</span>
+          <span className="orientation-caption-turn">GIRE O CONJUNTO</span>
+          <span className="orientation-caption-after">{demonstration.afterCaption}</span>
+        </div>
+        <div className="orientation-rotation-area">
+          <div className={`orientation-rotor${demonstration.rotation === "flip" ? " orientation-flip" : ""}`}>
+            <img className="orientation-image-before" src={demonstration.before}
+              alt={demonstration.beforeAlt} draggable={false}
+              onLoad={() => setLoadedImages((images) => images | 1)} />
+            <img className="orientation-image-after" src={demonstration.after}
+              alt={demonstration.afterAlt} draggable={false}
+              onLoad={() => setLoadedImages((images) => images | 2)} />
+          </div>
+        </div>
+      </div>
+      <button className="orientation-replay" type="button" onClick={() => setReplay((value) => value + 1)}
+        disabled={!ready}
+        aria-label="REPETIR A DEMONSTRAÇÃO DA VIRADA" title="REPETIR A DEMONSTRAÇÃO DA VIRADA">
+        <span aria-hidden="true">↻</span>
+      </button>
+    </div>
+  );
+}

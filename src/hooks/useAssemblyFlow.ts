@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { getModeOptions, getSteps, PROJECT_DATA } from "../data/projects";
+import { REQUIRE_PREPARATION_CONFIRMATION } from "../domain/preparation";
 import type { Mode, ProjectId, ScreenName } from "../types";
 import { usePreparationChecklist } from "./usePreparationChecklist";
 
@@ -31,7 +32,7 @@ export function useAssemblyFlow({
   }, [playPositiveFeedback]);
   const preparation = usePreparationChecklist(preparationParts, celebratePreparationGroup);
   const isPreparing = Boolean(steps[stepIndex]?.isPreparation && mode < 3 && preparation.groupCount > 0);
-  const canAdvance = !isPreparing || preparation.groupComplete;
+  const canAdvance = !REQUIRE_PREPARATION_CONFIRMATION || !isPreparing || preparation.groupComplete;
 
   const selectYear = useCallback(
     (selectedYear: number) => {
@@ -72,8 +73,8 @@ export function useAssemblyFlow({
   }, [isPreparing, preparation.groupIndex, preparation.previousGroup]);
 
   const nextStep = useCallback(() => {
+    if (!canAdvance) return;
     if (isPreparing) {
-      if (!preparation.groupComplete) return;
       if (!preparation.isLastGroup) {
         preparation.nextGroup();
         return;
@@ -92,7 +93,7 @@ export function useAssemblyFlow({
 
     playPositiveFeedback();
     navigate("complete");
-  }, [isPreparing, navigate, playPositiveFeedback, preparation.groupComplete, preparation.isLastGroup, preparation.nextGroup, stepIndex, steps]);
+  }, [canAdvance, isPreparing, navigate, playPositiveFeedback, preparation.isLastGroup, preparation.nextGroup, stepIndex, steps]);
 
   const restartGuide = useCallback(() => {
     preparation.reset();

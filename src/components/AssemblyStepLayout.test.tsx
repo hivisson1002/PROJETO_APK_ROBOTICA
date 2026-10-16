@@ -1,0 +1,98 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { getSteps } from "../data/projects";
+import type { Mode, Step } from "../types";
+import { AssemblyStepLayout } from "./AssemblyStepLayout";
+
+const exampleStep: Step = {
+  title: "ENCAIXE A VIGA",
+  text: "ENCAIXE COMO NA IMAGEM.",
+  parts: [],
+  partsImage: "/pecas.png",
+  sizeImage: "/tamanho.png",
+  image: "/encaixe.png",
+  imageAlt: "ENCAIXE DESTE PASSO",
+};
+
+function renderLayout(step: Step, captionsVisible = true, mode: Mode = 1) {
+  return renderToStaticMarkup(<AssemblyStepLayout
+    step={step} currentAssemblyStep={1} mode={mode} projectIcon="🎨" captionsVisible={captionsVisible}
+  />);
+}
+
+describe("divisão entre peças e encaixe", () => {
+  it("mostra peças e tamanho à esquerda, antes do resultado do mesmo passo", () => {
+    const html = renderLayout(exampleStep);
+    expect(html).toContain('class="assembly-step-layout has-parts"');
+    expect(html).toContain('class="parts-panel"');
+    expect(html).toContain('class="assembly-result"');
+    expect(html).toContain('src="/pecas.png"');
+    expect(html).toContain('src="/tamanho.png"');
+    expect(html).toContain('src="/encaixe.png"');
+    expect(html).toContain('aria-label="ENCAIXE DESTE PASSO"');
+    expect(html.indexOf('src="/pecas.png"')).toBeLessThan(html.indexOf('src="/tamanho.png"'));
+    expect(html.indexOf('class="parts-panel"')).toBeLessThan(html.indexOf('class="assembly-result"'));
+    expect(html.match(/class="assembly-stage/g)).toHaveLength(1);
+  });
+
+  it("oculta os títulos dos painéis, mas mantém as imagens e os nomes acessíveis", () => {
+    const html = renderLayout(exampleStep, false);
+    expect(html).toContain('<h3 class="assembly-panel-title" hidden="">PEÇAS</h3>');
+    expect(html).toContain('<h3 class="assembly-panel-title" hidden="">ENCAIXE</h3>');
+    expect(html).toContain('aria-label="PEÇAS NECESSÁRIAS PARA ESTE PASSO"');
+    expect(html).toContain('src="/pecas.png"');
+    expect(html).toContain('src="/encaixe.png"');
+  });
+
+  it("aproveita a largura inteira quando não há peças ou referência de tamanho", () => {
+    const html = renderLayout({ ...exampleStep, partsImage: undefined, sizeImage: undefined });
+    expect(html).not.toContain('has-parts');
+    expect(html).not.toContain('class="parts-panel"');
+    expect(html).not.toContain('class="assembly-result"');
+    expect(html).toContain('src="/encaixe.png"');
+  });
+
+  it("encaminha o controle de legendas e a visibilidade para a demonstração da virada", () => {
+    const step = getSteps("color", 1).find((item) => item.orientationDemo)!;
+    const html = renderLayout(step, false);
+    expect(html).toContain('class="orientation-captions" hidden=""');
+    expect(html).not.toContain('class="parts-panel"');
+    const inactive = renderToStaticMarkup(<AssemblyStepLayout step={step} currentAssemblyStep={18}
+      mode={1} projectIcon="🎨" captionsVisible active={false} />);
+    expect(inactive).not.toContain("orientation-demo-frames");
+  });
+
+  it.each(["isPreview", "isPreparation"] as const)("não divide a etapa introdutória %s", (flag) => {
+    const html = renderLayout({ ...exampleStep, [flag]: true });
+    expect(html).not.toContain('has-parts');
+    expect(html).not.toContain('class="parts-panel"');
+    expect(html).toContain('src="/encaixe.png"');
+  });
+
+  it("aceita uma etapa com somente referência de tamanho", () => {
+    const html = renderLayout({ ...exampleStep, partsImage: undefined });
+    expect(html).toContain('has-parts');
+    expect(html).toContain('src="/tamanho.png"');
+    expect(html).not.toContain('src="/pecas.png"');
+  });
+
+  it("preserva as quantidades das peças ilustradas quando não há foto", () => {
+    const html = renderLayout({
+      ...exampleStep, partsImage: undefined, sizeImage: undefined,
+      parts: [["3 PINOS AZUIS", "#176dcc", true]],
+    });
+    expect(html).toContain('has-parts');
+    expect(html).toContain('aria-label="3 PINOS AZUIS"');
+    expect(html).toContain('3×');
+  });
+
+  it.each([1, 2, 3] as const)("aplica a mesma divisão aos passos de montagem do modo %i", (mode) => {
+    const step = getSteps("color", mode).find((item) => !item.isPreview && !item.isPreparation)!;
+    const html = renderLayout(step, true, mode);
+    expect(html).toContain('has-parts');
+    expect(html).toContain('>PEÇAS</h3>');
+    expect(html).toContain('>ENCAIXE</h3>');
+    expect(html).toContain(step.image!.split("?")[0]);
+    expect(html).not.toContain("pre-passo-montagem-pronta.png");
+  });
+});

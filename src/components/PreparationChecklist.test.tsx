@@ -39,6 +39,24 @@ describe("tela de separação", () => {
     expect(html).toContain("8 DE 8 PEÇAS LOCALIZADAS");
   });
 
+  it.each([0, groups.length - 1])("libera o avanço no grupo %i sem simular sua conclusão", (groupIndex) => {
+    const html = renderToStaticMarkup(
+      <GuideScreen
+        active hidden={false} project={PROJECT_DATA.color} mode={1}
+        steps={getSteps("color", 1)} stepIndex={1}
+        preparation={{ ...checklist, group: groups[groupIndex], groupIndex }} canAdvance
+        soundEnabled={false} captionsVisible rewardVersion={0}
+        onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}} onToggleSound={() => {}} onToggleCaptions={() => {}}
+      />,
+    );
+    expect(html).not.toMatch(/class="nav-button next"[^>]*disabled/);
+    expect(html).not.toContain("AVANÇO LIVRE PARA TESTES");
+    expect(html).not.toContain('class="preparation-footer-note"');
+    expect(html).not.toContain("GRUPO CONCLUÍDO. PODE CONTINUAR!");
+    expect(html).not.toContain("PEÇAS SEPARADAS. VAMOS MONTAR!");
+    expect(html).toContain(groupIndex === groups.length - 1 ? "Iniciar montagem" : "Ir para o próximo grupo de peças");
+  });
+
   it.each([1, 2] as const)("integra a preparação ao modo %i, sem exibir o inventário inteiro", (mode) => {
     const html = renderToStaticMarkup(
       <GuideScreen
@@ -54,6 +72,20 @@ describe("tela de separação", () => {
     expect(html).toContain("Ir para o próximo grupo de peças");
     expect(html).toMatch(/class="nav-button next"[^>]*disabled=""/);
     expect(html).not.toContain("assembly-reference-image");
+    expect(html).toContain("MARQUE AS PEÇAS QUE JÁ ENCONTROU");
+  });
+
+  it.each([0, groups.length - 1])("preserva a confirmação real do grupo %i após retirar o aviso de testes", (groupIndex) => {
+    const group = groups[groupIndex];
+    const html = renderToStaticMarkup(<GuideScreen
+      active hidden={false} project={PROJECT_DATA.color} mode={1}
+      steps={getSteps("color", 1)} stepIndex={1}
+      preparation={{ ...checklist, group, groupIndex, checkedUnitIds: new Set(getGroupUnitIds(group)) }} canAdvance
+      soundEnabled={false} captionsVisible rewardVersion={0}
+      onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}} onToggleSound={() => {}} onToggleCaptions={() => {}}
+    />);
+    expect(html).toContain(groupIndex === groups.length - 1 ? "PEÇAS SEPARADAS. VAMOS MONTAR!" : "GRUPO CONCLUÍDO. PODE CONTINUAR!");
+    expect(html).not.toContain("AVANÇO LIVRE PARA TESTES");
   });
 
   it("repete os conectores e exibe os nomes de todos os tipos, incluindo a bucha 1/2", () => {

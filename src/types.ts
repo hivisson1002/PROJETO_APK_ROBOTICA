@@ -14,19 +14,35 @@ export interface ModeOption {
 
 export type Part = [label: string, color: string, round?: boolean];
 
-export interface PreparationPart {
+export interface DiagramImage {
+  src: string;
+  width: number;
+  height: number;
+  crop?: readonly [x: number, y: number, width: number, height: number];
+  holeCenters?: readonly (readonly [x: number, y: number])[];
+  holeMarkers?: readonly { x: number; y: number; number: number }[];
+}
+
+export interface IllustratedPart {
   id: string;
   name: string;
-  family: string;
   quantity: number;
   sizeLabel?: string;
-  image: {
-    src: string;
-    width: number;
-    height: number;
-    crop?: readonly [x: number, y: number, width: number, height: number];
-    holeCenters?: readonly (readonly [x: number, y: number])[];
-  };
+  image: DiagramImage;
+}
+
+export interface PreparationPart extends IllustratedPart {
+  family: string;
+}
+
+export interface OrientationDemonstration {
+  before: string;
+  after: string;
+  rotation: "spin" | "flip";
+  beforeCaption: string;
+  afterCaption: string;
+  beforeAlt: string;
+  afterAlt: string;
 }
 
 export interface PreparationChecklistModel {
@@ -59,6 +75,10 @@ export interface Step {
   sizeImage?: string;
   image?: string;
   imageAlt?: string;
+  imageGuide?: Omit<DiagramImage, "src">;
+  requiredParts?: readonly IllustratedPart[];
+  sourceFile?: string;
+  orientationDemo?: OrientationDemonstration;
   isPreview?: boolean;
   isPreparation?: boolean;
   preparationParts?: readonly PreparationPart[];

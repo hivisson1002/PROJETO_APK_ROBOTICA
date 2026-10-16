@@ -1,6 +1,6 @@
 import { getGroupUnitIds, getPreparationUnitId } from "../domain/preparation";
 import type { PreparationChecklistModel } from "../types";
-import { PreparationPartImage } from "./PreparationPartImage";
+import { DiagramImage } from "./DiagramImage";
 
 type PreparationChecklistProps = PreparationChecklistModel & { captionsVisible?: boolean };
 
@@ -23,7 +23,7 @@ export function PreparationChecklist({ group, checkedUnitIds, onToggleUnit, capt
                 const checked = checkedUnitIds.has(unitId);
                 return (
                   <label className={`preparation-unit ${checked ? "is-checked" : ""}`} key={unitId}>
-                    <PreparationPartImage image={part.image} />
+                    <DiagramImage image={part.image} />
                     <input
                       type="checkbox"
                       checked={checked}

@@ -5,7 +5,7 @@ import { ModesScreen } from "./ModesScreen";
 
 describe("seleção dos modos", () => {
   it.each([
-    ["color", [17, 15, 13]],
+    ["color", [55, 15, 13]],
     ["excavator", [6, 5, 4]],
   ] as const)("mostra os totais corretos nos botões de %s", (projectId, totals) => {
     const html = renderToStaticMarkup(

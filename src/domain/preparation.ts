@@ -1,5 +1,9 @@
 import type { PreparationPart } from "../types";
 
+// Temporariamente desativado para percorrer as telas durante os testes.
+// Altere para true para voltar a exigir a confirmação de todas as peças.
+export const REQUIRE_PREPARATION_CONFIRMATION: boolean = false;
+
 export interface PreparationState {
   groupIndex: number;
   checkedUnitIds: ReadonlySet<string>;
@@ -75,7 +79,8 @@ export function updatePreparationState(
       };
     }
     case "next":
-      if (!isPreparationGroupComplete(group, state.checkedUnitIds)) return state;
+      if (group.length === 0) return state;
+      if (REQUIRE_PREPARATION_CONFIRMATION && !isPreparationGroupComplete(group, state.checkedUnitIds)) return state;
       return { ...state, groupIndex: Math.min(state.groupIndex + 1, groups.length - 1) };
     case "previous":
       return { ...state, groupIndex: Math.max(0, state.groupIndex - 1) };

@@ -1,8 +1,8 @@
-import { AssemblyStage } from "../components/AssemblyStage";
+import { AssemblyStepLayout } from "../components/AssemblyStepLayout";
 import { NavigationArrow } from "../components/NavigationArrow";
-import { PartsPanel } from "../components/PartsPanel";
 import { PreparationChecklist } from "../components/PreparationChecklist";
 import { MODE_DETAILS } from "../domain/modes";
+import { isPreparationGroupComplete } from "../domain/preparation";
 import { calculateStepProgress } from "../domain/progress";
 import type {
   Mode,
@@ -61,6 +61,12 @@ export function GuideScreen({
   const caption = showPreparation ? preparation?.group[0]?.family ?? "" : step.title;
   const toggleCaptionsLabel = captionsVisible ? "OCULTAR LEGENDAS" : "MOSTRAR LEGENDAS";
   const isLastGroup = preparation ? preparation.groupIndex === preparation.groupCount - 1 : false;
+  const groupComplete = preparation
+    ? isPreparationGroupComplete(preparation.group, preparation.checkedUnitIds)
+    : false;
+  const preparationNotice = groupComplete
+    ? isLastGroup ? "PEÇAS SEPARADAS. VAMOS MONTAR!" : "GRUPO CONCLUÍDO. PODE CONTINUAR!"
+    : !canAdvance ? "MARQUE AS PEÇAS QUE JÁ ENCONTROU" : undefined;
   const nextLabel = showPreparation
     ? isLastGroup ? "Iniciar montagem" : "Ir para o próximo grupo de peças"
     : isLastStep ? "Concluir montagem" : "Ir para o próximo passo";
@@ -105,7 +111,7 @@ export function GuideScreen({
             aria-pressed={captionsVisible}
             aria-label={toggleCaptionsLabel}
             title={toggleCaptionsLabel}
-            aria-controls={showPreparation ? "guide-step-caption preparation-checklist" : "guide-step-caption"}
+            aria-controls={showPreparation ? "guide-step-caption preparation-checklist" : "guide-step-caption assembly-step-layout"}
             onClick={onToggleCaptions}
           >
             <span aria-hidden="true" className={captionsVisible ? "" : "captions-off"}>AA</span>
@@ -137,20 +143,16 @@ export function GuideScreen({
           {showPreparation && preparation ? (
             <PreparationChecklist {...preparation} captionsVisible={captionsVisible} />
           ) : (
-            <>
-              <PartsPanel step={step} />
-              <AssemblyStage
-                step={step}
-                currentAssemblyStep={currentAssemblyStep}
-                mode={mode}
-                projectIcon={project.icon}
-              />
-            </>
+            <AssemblyStepLayout
+              active={active && !hidden}
+              step={step}
+              currentAssemblyStep={currentAssemblyStep}
+              mode={mode}
+              projectIcon={project.icon}
+              captionsVisible={captionsVisible}
+            />
           )}
 
-          <div className="visual-hint" aria-hidden="true" hidden>
-            ↓
-          </div>
         </section>
       </div>
 
@@ -167,11 +169,9 @@ export function GuideScreen({
         </button>
 
         <div className="progress-wrap">
-          {showPreparation ? (
+          {showPreparation ? preparationNotice && (
             <p className="preparation-footer-note" role="status">
-              {canAdvance
-                ? isLastGroup ? "PEÇAS SEPARADAS. VAMOS MONTAR!" : "GRUPO CONCLUÍDO. PODE CONTINUAR!"
-                : "MARQUE AS PEÇAS QUE JÁ ENCONTROU"}
+              {preparationNotice}
             </p>
           ) : <div
             className="progress-track"

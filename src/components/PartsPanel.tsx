@@ -1,28 +1,17 @@
 import type { CSSProperties } from "react";
 import type { Step } from "../types";
+import { RequiredPartsList } from "./RequiredPartsList";
 
 type PartsPanelProps = {
   step: Step;
+  captionsVisible: boolean;
 };
 
-export function PartsPanel({ step }: PartsPanelProps) {
-  const hasVisualReference = Boolean(step.partsImage || step.sizeImage);
-  const hasParts = hasVisualReference || step.parts.length > 0;
-  const panelClassName = hasVisualReference ? "parts-panel has-reference" : "parts-panel";
-  const listClassName = [
-    "parts-list",
-    hasVisualReference ? "has-reference" : "",
-    step.sizeImage ? "has-size-reference" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
+export function PartsPanel({ step, captionsVisible }: PartsPanelProps) {
   return (
-    <aside className={panelClassName} aria-labelledby="parts-title" hidden={!hasParts}>
-      <p className="sr-only" id="parts-title">
-        Peças necessárias para este passo
-      </p>
-      <div className={listClassName}>
+    <aside className="parts-panel" aria-label="PEÇAS NECESSÁRIAS PARA ESTE PASSO">
+      <h3 className="assembly-panel-title" hidden={!captionsVisible}>PEÇAS</h3>
+      {step.requiredParts?.length ? <RequiredPartsList parts={step.requiredParts} captionsVisible={captionsVisible} /> : <div className="parts-list">
         {step.partsImage && (
           <img
             className="parts-reference"
@@ -57,7 +46,7 @@ export function PartsPanel({ step }: PartsPanelProps) {
               </div>
             );
           })}
-      </div>
+      </div>}
     </aside>
   );
 }
