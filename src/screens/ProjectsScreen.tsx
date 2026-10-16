@@ -1,7 +1,8 @@
 import { LegoDecor } from "../components/Decorations";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { PROJECT_CARDS, PROJECT_DATA } from "../data/projects";
-import type { ProjectId, ScreenVisibilityProps } from "../types";
+import type { ProjectId } from "../domain/models";
+import type { ScreenVisibilityProps } from "../presentation/types";
 
 type ProjectsScreenProps = ScreenVisibilityProps & {
   year: number;

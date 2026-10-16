@@ -1,5 +1,5 @@
 import { LegoDecor } from "../components/Decorations";
-import type { ScreenVisibilityProps } from "../types";
+import type { ScreenVisibilityProps } from "../presentation/types";
 
 type HomeScreenProps = ScreenVisibilityProps & {
   onStart: () => void;

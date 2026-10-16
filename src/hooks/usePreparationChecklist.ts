@@ -7,15 +7,17 @@ import {
   type PreparationAction,
   type PreparationState,
 } from "../domain/preparation";
-import type { PreparationPart } from "../types";
+import type { PreparationPart } from "../presentation/types";
 
 export function usePreparationChecklist(
   parts: readonly PreparationPart[],
   onGroupComplete: () => void,
+  requireConfirmation: boolean,
 ) {
   const groups = useMemo(() => groupPreparationParts(parts), [parts]);
   const [{ groupIndex, checkedUnitIds, completionVersion = 0 }, dispatch] = useReducer(
-    (state: PreparationState, action: PreparationAction) => updatePreparationState(state, action, groups),
+    (state: PreparationState, action: PreparationAction) =>
+      updatePreparationState(state, action, groups, requireConfirmation),
     undefined,
     createPreparationState,
   );
@@ -52,7 +54,6 @@ export function usePreparationChecklist(
     checkedUnitIds,
     onToggleUnit,
     groupComplete,
-    isLastGroup: groupIndex === groups.length - 1,
     nextGroup,
     previousGroup,
     reset,

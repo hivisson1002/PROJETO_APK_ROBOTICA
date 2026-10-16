@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { getSteps } from "../data/projects";
-import type { Mode, Step } from "../types";
+import type { Mode } from "../domain/models";
+import type { Step } from "../presentation/types";
 import { AssemblyStepLayout } from "./AssemblyStepLayout";
 
 const exampleStep: Step = {

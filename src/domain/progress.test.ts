@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getSteps } from "../data/projects";
-import type { Mode, Step } from "../types";
+import type { Mode, Step } from "./models";
 import { calculateStepProgress, countAssemblySteps } from "./progress";
 
 describe("seleção de etapas", () => {
@@ -86,7 +86,7 @@ describe("progresso da virada intermediária", () => {
 
 describe("contagem de passos", () => {
   it("conta uma sequência de 53 passos sem incluir prévia e preparação", () => {
-    const assemblyStep: Step = { title: "Encaixe a peça", text: "Siga a imagem.", parts: [] };
+    const assemblyStep: Step = { title: "Encaixe a peça", text: "Siga a imagem." };
     const steps: Step[] = [
       { ...assemblyStep, isPreview: true },
       { ...assemblyStep, isPreparation: true },

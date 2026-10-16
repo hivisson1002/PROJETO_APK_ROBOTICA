@@ -1,6 +1,6 @@
 import { LegoDecor } from "../components/Decorations";
 import { ScreenHeader } from "../components/ScreenHeader";
-import type { ScreenVisibilityProps } from "../types";
+import type { ScreenVisibilityProps } from "../presentation/types";
 
 type YearsScreenProps = ScreenVisibilityProps & {
   onBack: () => void;

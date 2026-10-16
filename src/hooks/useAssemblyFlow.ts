@@ -1,7 +1,12 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useReducer, useState } from "react";
+import {
+  createAssemblyProgress, decideNextStep, decidePreviousStep,
+  getAssemblyFlowStatus, updateAssemblyProgress, type AssemblyFlowContext,
+} from "../application/assemblyFlow";
 import { getModeOptions, getSteps, PROJECT_DATA } from "../data/projects";
-import { REQUIRE_PREPARATION_CONFIRMATION } from "../domain/preparation";
-import type { Mode, ProjectId, ScreenName } from "../types";
+import { REQUIRE_PREPARATION_CONFIRMATION } from "../config/preparation";
+import type { Mode, ProjectId } from "../domain/models";
+import type { ScreenName } from "../presentation/types";
 import { usePreparationChecklist } from "./usePreparationChecklist";
 
 type AssemblyFlowOptions = {
@@ -16,8 +21,9 @@ export function useAssemblyFlow({
   const [year, setYear] = useState(3);
   const [projectId, setProjectId] = useState<ProjectId>("excavator");
   const [mode, setMode] = useState<Mode>(1);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [rewardVersion, setRewardVersion] = useState(0);
+  const [{ stepIndex, rewardVersion }, dispatchProgress] = useReducer(
+    updateAssemblyProgress, undefined, createAssemblyProgress,
+  );
 
   const project = PROJECT_DATA[projectId];
   const modeOptions = useMemo(() => getModeOptions(projectId), [projectId]);
@@ -27,12 +33,22 @@ export function useAssemblyFlow({
     [steps],
   );
   const celebratePreparationGroup = useCallback(() => {
-    setRewardVersion((currentVersion) => currentVersion + 1);
+    dispatchProgress({ type: "reward" });
     playPositiveFeedback();
   }, [playPositiveFeedback]);
-  const preparation = usePreparationChecklist(preparationParts, celebratePreparationGroup);
-  const isPreparing = Boolean(steps[stepIndex]?.isPreparation && mode < 3 && preparation.groupCount > 0);
-  const canAdvance = !REQUIRE_PREPARATION_CONFIRMATION || !isPreparing || preparation.groupComplete;
+  const preparation = usePreparationChecklist(
+    preparationParts, celebratePreparationGroup, REQUIRE_PREPARATION_CONFIRMATION,
+  );
+  const flowContext = useMemo<AssemblyFlowContext>(() => ({
+    steps, stepIndex, mode,
+    preparation: {
+      groupIndex: preparation.groupIndex,
+      groupCount: preparation.groupCount,
+      groupComplete: preparation.groupComplete,
+    },
+    requirePreparationConfirmation: REQUIRE_PREPARATION_CONFIRMATION,
+  }), [steps, stepIndex, mode, preparation.groupIndex, preparation.groupCount, preparation.groupComplete]);
+  const { isPreparing, canAdvance } = getAssemblyFlowStatus(flowContext);
 
   const selectYear = useCallback(
     (selectedYear: number) => {
@@ -46,8 +62,7 @@ export function useAssemblyFlow({
     (selectedProject: ProjectId) => {
       preparation.reset();
       setProjectId(selectedProject);
-      setStepIndex(0);
-      setRewardVersion(0);
+      dispatchProgress({ type: "restart" });
       navigate("modes");
     },
     [navigate, preparation.reset],
@@ -57,48 +72,41 @@ export function useAssemblyFlow({
     (selectedMode: Mode) => {
       preparation.reset();
       setMode(selectedMode);
-      setStepIndex(0);
-      setRewardVersion(0);
+      dispatchProgress({ type: "restart" });
       navigate("guide");
     },
     [navigate, preparation.reset],
   );
 
   const previousStep = useCallback(() => {
-    if (isPreparing && preparation.groupIndex > 0) {
+    if (decidePreviousStep(flowContext).type === "previous-group") {
       preparation.previousGroup();
       return;
     }
-    setStepIndex((currentStep) => Math.max(0, currentStep - 1));
-  }, [isPreparing, preparation.groupIndex, preparation.previousGroup]);
+    dispatchProgress({ type: "previous" });
+  }, [flowContext, preparation.previousGroup]);
 
   const nextStep = useCallback(() => {
-    if (!canAdvance) return;
-    if (isPreparing) {
-      if (!preparation.isLastGroup) {
+    const decision = decideNextStep(flowContext);
+    switch (decision.type) {
+      case "blocked":
+        return;
+      case "next-group":
         preparation.nextGroup();
         return;
-      }
-    }
-    if (stepIndex < steps.length - 1) {
-      const completedStep = steps[stepIndex];
-      setStepIndex((currentStep) => currentStep + 1);
-
-      if (!completedStep.isPreview && !completedStep.isPreparation) {
-        setRewardVersion((currentVersion) => currentVersion + 1);
+      case "advance":
+        dispatchProgress(decision);
+        if (decision.reward) playPositiveFeedback();
+        return;
+      case "complete":
         playPositiveFeedback();
-      }
-      return;
+        navigate("complete");
     }
-
-    playPositiveFeedback();
-    navigate("complete");
-  }, [canAdvance, isPreparing, navigate, playPositiveFeedback, preparation.isLastGroup, preparation.nextGroup, stepIndex, steps]);
+  }, [flowContext, navigate, playPositiveFeedback, preparation.nextGroup]);
 
   const restartGuide = useCallback(() => {
     preparation.reset();
-    setStepIndex(0);
-    setRewardVersion(0);
+    dispatchProgress({ type: "restart" });
     navigate("guide");
   }, [navigate, preparation.reset]);
 

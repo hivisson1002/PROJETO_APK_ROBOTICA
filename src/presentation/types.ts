@@ -1,8 +1,10 @@
+import type {
+  Mode, Part as DomainPart, PreparationPart as DomainPreparationPart,
+  Project as DomainProject, ProjectId, Step as DomainStep,
+} from "../domain/models";
+
+// Dados de apresentação: acrescentam imagens e controles aos modelos do domínio.
 export type ScreenName = "home" | "years" | "projects" | "modes" | "guide" | "complete";
-
-export type ProjectId = "excavator" | "harvester" | "transport" | "color";
-
-export type Mode = 1 | 2 | 3;
 
 export interface ModeOption {
   mode: Mode;
@@ -12,7 +14,7 @@ export interface ModeOption {
   stepCount: number;
 }
 
-export type Part = [label: string, color: string, round?: boolean];
+export type PartSwatch = [label: string, color: string, round?: boolean];
 
 export interface DiagramImage {
   src: string;
@@ -23,17 +25,12 @@ export interface DiagramImage {
   holeMarkers?: readonly { x: number; y: number; number: number }[];
 }
 
-export interface IllustratedPart {
-  id: string;
-  name: string;
-  quantity: number;
+export interface IllustratedPart extends DomainPart {
   sizeLabel?: string;
   image: DiagramImage;
 }
 
-export interface PreparationPart extends IllustratedPart {
-  family: string;
-}
+export interface PreparationPart extends DomainPreparationPart, IllustratedPart {}
 
 export interface OrientationDemonstration {
   before: string;
@@ -53,8 +50,7 @@ export interface PreparationChecklistModel {
   onToggleUnit: (unitId: string) => void;
 }
 
-export interface Project {
-  name: string;
+export interface Project extends DomainProject {
   icon: string;
   previewPosition: string;
 }
@@ -65,10 +61,8 @@ export interface ProjectCard {
   enabled: boolean;
 }
 
-export interface Step {
-  title: string;
-  text: string;
-  parts: Part[];
+export interface Step extends DomainStep {
+  parts: PartSwatch[];
   stage?: number;
   hint?: boolean;
   partsImage?: string;
@@ -79,8 +73,6 @@ export interface Step {
   requiredParts?: readonly IllustratedPart[];
   sourceFile?: string;
   orientationDemo?: OrientationDemonstration;
-  isPreview?: boolean;
-  isPreparation?: boolean;
   preparationParts?: readonly PreparationPart[];
   isMicroStep?: boolean;
 }

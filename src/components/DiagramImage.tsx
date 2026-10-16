@@ -1,4 +1,4 @@
-import type { DiagramImage as DiagramImageModel } from "../types";
+import type { DiagramImage as DiagramImageModel } from "../presentation/types";
 
 type DiagramImageProps = { image: DiagramImageModel; className?: string };
 

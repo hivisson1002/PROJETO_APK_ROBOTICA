@@ -1,6 +1,7 @@
 import { LegoDecor } from "../components/Decorations";
 import { ScreenHeader } from "../components/ScreenHeader";
-import type { Mode, ModeOption, Project, ScreenVisibilityProps } from "../types";
+import type { Mode } from "../domain/models";
+import type { ModeOption, Project, ScreenVisibilityProps } from "../presentation/types";
 
 type ModesScreenProps = ScreenVisibilityProps & {
   project: Project;

@@ -1,4 +1,4 @@
-import type { Mode } from "../types";
+import type { Mode } from "./models";
 
 export const MODE_ORDER: readonly Mode[] = [1, 2, 3];
 

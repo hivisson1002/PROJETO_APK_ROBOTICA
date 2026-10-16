@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { OrientationDemonstration } from "../types";
+import type { OrientationDemonstration } from "../presentation/types";
 
 type OrientationDemoProps = {
   demonstration: OrientationDemonstration;

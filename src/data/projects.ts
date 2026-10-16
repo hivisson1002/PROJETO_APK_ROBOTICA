@@ -1,6 +1,7 @@
 import { MODE_DETAILS, MODE_ORDER } from "../domain/modes";
 import { countAssemblySteps } from "../domain/progress";
-import type { Mode, ModeOption, Project, ProjectCard, ProjectId, Step } from "../types";
+import type { Mode, ProjectId } from "../domain/models";
+import type { ModeOption, Project, ProjectCard, Step } from "../presentation/types";
 import { COLOR_PREPARATION_PARTS } from "./preparationParts";
 import { COLOR_UPDATED_ASSEMBLY_STEPS, UPDATED_COLOR_PREVIEW } from "./colorUpdatedSteps";
 

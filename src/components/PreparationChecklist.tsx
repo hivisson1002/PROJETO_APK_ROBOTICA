@@ -1,5 +1,5 @@
 import { getGroupUnitIds, getPreparationUnitId } from "../domain/preparation";
-import type { PreparationChecklistModel } from "../types";
+import type { PreparationChecklistModel } from "../presentation/types";
 import { DiagramImage } from "./DiagramImage";
 
 type PreparationChecklistProps = PreparationChecklistModel & { captionsVisible?: boolean };

@@ -1,4 +1,4 @@
-import type { ScreenVisibilityProps } from "../types";
+import type { ScreenVisibilityProps } from "../presentation/types";
 
 type CompleteScreenProps = ScreenVisibilityProps & {
   projectName: string;

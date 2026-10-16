@@ -1,4 +1,4 @@
-import type { PreparationPart } from "../types";
+import type { PreparationPart } from "../presentation/types";
 
 // Cópias leves, transparentes e sem as margens vazias das imagens originais.
 const pieceImage = (

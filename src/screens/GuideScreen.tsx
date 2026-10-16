@@ -4,13 +4,13 @@ import { PreparationChecklist } from "../components/PreparationChecklist";
 import { MODE_DETAILS } from "../domain/modes";
 import { isPreparationGroupComplete } from "../domain/preparation";
 import { calculateStepProgress } from "../domain/progress";
+import type { Mode } from "../domain/models";
 import type {
-  Mode,
   PreparationChecklistModel,
   Project,
   ScreenVisibilityProps,
   Step,
-} from "../types";
+} from "../presentation/types";
 
 type GuideScreenProps = ScreenVisibilityProps & {
   project: Project;

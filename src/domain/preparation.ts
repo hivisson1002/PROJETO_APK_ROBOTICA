@@ -1,8 +1,4 @@
-import type { PreparationPart } from "../types";
-
-// Temporariamente desativado para percorrer as telas durante os testes.
-// Altere para true para voltar a exigir a confirmação de todas as peças.
-export const REQUIRE_PREPARATION_CONFIRMATION: boolean = false;
+import type { PreparationPart } from "./models";
 
 export interface PreparationState {
   groupIndex: number;
@@ -20,10 +16,10 @@ export function createPreparationState(): PreparationState {
   return { groupIndex: 0, checkedUnitIds: new Set(), completionVersion: 0 };
 }
 
-export function groupPreparationParts(
-  parts: readonly PreparationPart[],
-): PreparationPart[][] {
-  const families = new Map<string, PreparationPart[]>();
+export function groupPreparationParts<TPart extends PreparationPart>(
+  parts: readonly TPart[],
+): TPart[][] {
+  const families = new Map<string, TPart[]>();
   const partIds = new Set<string>();
   for (const part of parts) {
     if (!Number.isInteger(part.quantity) || part.quantity < 1) {
@@ -61,6 +57,7 @@ export function updatePreparationState(
   state: PreparationState,
   action: PreparationAction,
   groups: readonly (readonly PreparationPart[])[],
+  requireConfirmation: boolean,
 ): PreparationState {
   const group = groups[state.groupIndex] ?? [];
 
@@ -80,7 +77,7 @@ export function updatePreparationState(
     }
     case "next":
       if (group.length === 0) return state;
-      if (REQUIRE_PREPARATION_CONFIRMATION && !isPreparationGroupComplete(group, state.checkedUnitIds)) return state;
+      if (requireConfirmation && !isPreparationGroupComplete(group, state.checkedUnitIds)) return state;
       return { ...state, groupIndex: Math.min(state.groupIndex + 1, groups.length - 1) };
     case "previous":
       return { ...state, groupIndex: Math.max(0, state.groupIndex - 1) };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COLOR_PREPARATION_PARTS } from "../data/preparationParts";
 import { getSteps } from "../data/projects";
+import type { PreparationPart } from "./models";
 import {
   createPreparationState,
   getGroupUnitIds,
@@ -12,6 +13,25 @@ import {
 const groups = groupPreparationParts(COLOR_PREPARATION_PARTS);
 
 describe("preparação por grupos", () => {
+  it("aplica as regras somente com dados do domínio, sem imagens ou controles da tela", () => {
+    const part: PreparationPart = { id: "beam", name: "VIGA", family: "VIGAS", quantity: 2 };
+    const domainGroups = groupPreparationParts([part]);
+    let state = createPreparationState();
+    for (const unitId of getGroupUnitIds(domainGroups[0])) {
+      state = updatePreparationState(state, { type: "toggle", unitId }, domainGroups, false);
+    }
+    expect(isPreparationGroupComplete(domainGroups[0], state.checkedUnitIds)).toBe(true);
+    expect(state.completionVersion).toBe(1);
+  });
+
+  it("preserva metadados adicionais sem fazer o domínio depender deles", () => {
+    const part = { id: "beam", name: "VIGA", family: "VIGAS", quantity: 1, reference: "VIGA-9" };
+    const grouped = groupPreparationParts([part]);
+    const reference: string = grouped[0][0].reference;
+    expect(reference).toBe("VIGA-9");
+    expect(grouped[0][0]).toBe(part);
+  });
+
   it("separa por semelhança em quatro grupos, preservando as quantidades", () => {
     expect(groups).toHaveLength(4);
     expect(groups.map((group) => group[0].family)).toEqual([
@@ -112,26 +132,26 @@ describe("confirmação das unidades", () => {
 
   it("permite avançar com grupo incompleto para testes e ignora unidades de outros grupos", () => {
     const state = createPreparationState();
-    expect(updatePreparationState(state, { type: "next" }, groups).groupIndex).toBe(1);
-    expect(updatePreparationState(state, { type: "toggle", unitId: "motor:0" }, groups)).toBe(state);
+    expect(updatePreparationState(state, { type: "next" }, groups, false).groupIndex).toBe(1);
+    expect(updatePreparationState(state, { type: "toggle", unitId: "motor:0" }, groups, false)).toBe(state);
   });
 
   it("percorre todos os grupos sem marcar peças e sem disparar a estrela", () => {
     let state = createPreparationState();
     for (let index = 0; index < groups.length; index++) {
-      state = updatePreparationState(state, { type: "next" }, groups);
+      state = updatePreparationState(state, { type: "next" }, groups, false);
       expect(state.groupIndex).toBe(Math.min(index + 1, groups.length - 1));
     }
     expect(state.checkedUnitIds.size).toBe(0);
     expect(state.completionVersion).toBe(0);
-    expect(updatePreparationState(createPreparationState(), { type: "next" }, [])).toEqual(createPreparationState());
+    expect(updatePreparationState(createPreparationState(), { type: "next" }, [], false)).toEqual(createPreparationState());
   });
 
   it("preserva uma seleção parcial ao avançar e voltar", () => {
     const unitId = getGroupUnitIds(groups[0])[0];
-    let state = updatePreparationState(createPreparationState(), { type: "toggle", unitId }, groups);
-    state = updatePreparationState(state, { type: "next" }, groups);
-    state = updatePreparationState(state, { type: "previous" }, groups);
+    let state = updatePreparationState(createPreparationState(), { type: "toggle", unitId }, groups, false);
+    state = updatePreparationState(state, { type: "next" }, groups, false);
+    state = updatePreparationState(state, { type: "previous" }, groups, false);
     expect([...state.checkedUnitIds]).toEqual([unitId]);
     expect(state.completionVersion).toBe(0);
   });
@@ -139,48 +159,97 @@ describe("confirmação das unidades", () => {
   it("preserva confirmações ao avançar e voltar e permite desmarcar uma unidade", () => {
     let state = createPreparationState();
     for (const unitId of getGroupUnitIds(groups[0])) {
-      state = updatePreparationState(state, { type: "toggle", unitId }, groups);
+      state = updatePreparationState(state, { type: "toggle", unitId }, groups, false);
     }
-    state = updatePreparationState(state, { type: "next" }, groups);
+    state = updatePreparationState(state, { type: "next" }, groups, false);
     expect(state.groupIndex).toBe(1);
-    state = updatePreparationState(state, { type: "previous" }, groups);
+    state = updatePreparationState(state, { type: "previous" }, groups, false);
     expect(isPreparationGroupComplete(groups[0], state.checkedUnitIds)).toBe(true);
-    state = updatePreparationState(state, { type: "toggle", unitId: "white-beam-3:0" }, groups);
+    state = updatePreparationState(state, { type: "toggle", unitId: "white-beam-3:0" }, groups, false);
     expect(state.checkedUnitIds.has("white-beam-3:0")).toBe(false);
     expect(state.checkedUnitIds.has("white-beam-3:1")).toBe(true);
     expect(isPreparationGroupComplete(groups[0], state.checkedUnitIds)).toBe(false);
   });
 
   it("mantém a navegação dentro dos grupos e limpa o estado ao reiniciar", () => {
-    let state = updatePreparationState(createPreparationState(), { type: "previous" }, groups);
+    let state = updatePreparationState(createPreparationState(), { type: "previous" }, groups, false);
     expect(state.groupIndex).toBe(0);
     for (const group of groups) {
       for (const unitId of getGroupUnitIds(group)) {
-        state = updatePreparationState(state, { type: "toggle", unitId }, groups);
+        state = updatePreparationState(state, { type: "toggle", unitId }, groups, false);
       }
-      state = updatePreparationState(state, { type: "next" }, groups);
+      state = updatePreparationState(state, { type: "next" }, groups, false);
     }
     expect(state.groupIndex).toBe(groups.length - 1);
     expect(state.checkedUnitIds.size).toBe(31);
     expect(state.completionVersion).toBe(groups.length);
-    expect(updatePreparationState(state, { type: "reset" }, groups)).toEqual(createPreparationState());
+    expect(updatePreparationState(state, { type: "reset" }, groups, false)).toEqual(createPreparationState());
   });
 
   it("dispara a celebração ao confirmar a última unidade, sem repetir ao navegar", () => {
     let state = createPreparationState();
     const unitIds = getGroupUnitIds(groups[0]);
     for (const unitId of unitIds.slice(0, -1)) {
-      state = updatePreparationState(state, { type: "toggle", unitId }, groups);
+      state = updatePreparationState(state, { type: "toggle", unitId }, groups, false);
     }
     expect(state.completionVersion).toBe(0);
-    state = updatePreparationState(state, { type: "toggle", unitId: unitIds.at(-1)! }, groups);
+    state = updatePreparationState(state, { type: "toggle", unitId: unitIds.at(-1)! }, groups, false);
     expect(state.completionVersion).toBe(1);
-    state = updatePreparationState(state, { type: "next" }, groups);
-    state = updatePreparationState(state, { type: "previous" }, groups);
+    state = updatePreparationState(state, { type: "next" }, groups, false);
+    state = updatePreparationState(state, { type: "previous" }, groups, false);
     expect(state.completionVersion).toBe(1);
-    state = updatePreparationState(state, { type: "toggle", unitId: unitIds[0] }, groups);
+    state = updatePreparationState(state, { type: "toggle", unitId: unitIds[0] }, groups, false);
     expect(state.completionVersion).toBe(1);
-    state = updatePreparationState(state, { type: "toggle", unitId: unitIds[0] }, groups);
+    state = updatePreparationState(state, { type: "toggle", unitId: unitIds[0] }, groups, false);
     expect(state.completionVersion).toBe(2);
+  });
+});
+
+describe("exigência de confirmação recebida por parâmetro", () => {
+  it("bloqueia um grupo parcialmente confirmado sem alterar suas marcações", () => {
+    const unitId = getGroupUnitIds(groups[0])[0];
+    const state = updatePreparationState(createPreparationState(), { type: "toggle", unitId }, groups, true);
+    expect(updatePreparationState(state, { type: "next" }, groups, true)).toBe(state);
+    expect([...state.checkedUnitIds]).toEqual([unitId]);
+    expect(state.completionVersion).toBe(0);
+  });
+
+  it("permite aplicar as duas políticas ao mesmo estado, sem configuração global", () => {
+    const state = createPreparationState();
+    const freeAdvance = updatePreparationState(state, { type: "next" }, groups, false);
+    expect(freeAdvance.groupIndex).toBe(1);
+    expect(freeAdvance.checkedUnitIds.size).toBe(0);
+    expect(freeAdvance.completionVersion).toBe(0);
+    expect(updatePreparationState(state, { type: "next" }, groups, true)).toBe(state);
+    expect(state.groupIndex).toBe(0);
+  });
+
+  it("libera o próximo grupo após confirmar todas as unidades, sem repetir a celebração ao navegar", () => {
+    let state = createPreparationState();
+    for (const unitId of getGroupUnitIds(groups[0])) {
+      state = updatePreparationState(state, { type: "toggle", unitId }, groups, true);
+    }
+    expect(state.completionVersion).toBe(1);
+    const checkedUnitIds = state.checkedUnitIds;
+    state = updatePreparationState(state, { type: "next" }, groups, true);
+    expect(state.groupIndex).toBe(1);
+    state = updatePreparationState(state, { type: "previous" }, groups, true);
+    expect(state.groupIndex).toBe(0);
+    expect(state.checkedUnitIds).toBe(checkedUnitIds);
+    expect(state.completionVersion).toBe(1);
+  });
+
+  it.each([false, true])("respeita os limites e o reinício com exigência de confirmação = %s", (requireConfirmation) => {
+    const initial = createPreparationState();
+    expect(updatePreparationState(initial, { type: "next" }, [], requireConfirmation)).toBe(initial);
+    expect(updatePreparationState(initial, { type: "previous" }, groups, requireConfirmation).groupIndex).toBe(0);
+    const lastGroupIndex = groups.length - 1;
+    const state = {
+      groupIndex: lastGroupIndex,
+      checkedUnitIds: new Set(getGroupUnitIds(groups[lastGroupIndex])),
+      completionVersion: 1,
+    };
+    expect(updatePreparationState(state, { type: "next" }, groups, requireConfirmation)).toEqual(state);
+    expect(updatePreparationState(state, { type: "reset" }, groups, requireConfirmation)).toEqual(initial);
   });
 });

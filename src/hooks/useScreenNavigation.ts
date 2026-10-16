@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ScreenName } from "../types";
+import type { ScreenName } from "../presentation/types";
 
 const transitionDuration = 180;
 

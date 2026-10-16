@@ -12,6 +12,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "typecheck:domain": "tsc --project tsconfig.domain.json",
+    "typecheck:application": "tsc --project tsconfig.application.json",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "android:run": "npm run android:sync && cap run android --no-sync",

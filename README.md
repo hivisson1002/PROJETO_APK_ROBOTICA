@@ -69,6 +69,18 @@ Validar os tipos:
 npm.cmd run typecheck
 ```
 
+Verificar o domínio isoladamente, sem os tipos de React e do navegador:
+
+```powershell
+npm.cmd run typecheck:domain
+```
+
+Verificar as decisões do fluxo sem depender de React ou do navegador:
+
+```powershell
+npm.cmd run typecheck:application
+```
+
 Gerar a versão de produção:
 
 ```powershell
@@ -241,7 +253,7 @@ modifica o volume do dispositivo. Para facilitar os testes de interface, o avan�
 está temporariamente liberado mesmo sem confirmar todas as peças, sem aviso
 adicional na interface. Pular um grupo não dispara a estrela nem o marca como
 concluído. A exigência pode ser restaurada definindo
-`REQUIRE_PREPARATION_CONFIRMATION = true` em `src/domain/preparation.ts`.
+`REQUIRE_PREPARATION_CONFIRMATION = true` em `src/config/preparation.ts`.
 Voltar preserva as marcações; escolher
 outro projeto/modo ou reiniciar a montagem limpa a checklist. O estado é mantido
 somente durante a sessão, sem persistência após fechar o aplicativo.
@@ -282,10 +294,15 @@ src/
   components/           Componentes reutilizáveis
   screens/              Telas do fluxo
   data/                 Projetos e sequências de montagem por modo
-  domain/               Definições dos modos e regras de contagem e progresso
+  config/               Configuração de execução, sem regras de negócio
+  domain/               Modelos e regras independentes da interface
+    models.ts           Projetos, modos, peças e etapas sem detalhes visuais
+  application/
+    assemblyFlow.ts     Decisões de avanço, retorno, conclusão e reinício
+  presentation/
+    types.ts            Imagens, modelos de tela e propriedades de apresentação
   hooks/                Navegação, fluxo, teclado e feedback
   services/             Integrações substituíveis, como áudio
-  types.ts              Tipos do domínio
   styles.css            Aparência e adaptação para tablets
 public/assets/          Imagens e ícones
 ```
@@ -296,6 +313,32 @@ mesmo catálogo de peças. Os giros usam um componente próprio, configurado pel
 dados de cada etapa. O áudio é acessado pela interface substituível `SoundPlayer`.
 Essa separação mantém responsabilidades pequenas sem criar camadas adicionais
 apenas para aplicar SOLID.
+
+Na primeira etapa da melhoria de arquitetura, os tipos comuns foram separados
+entre `domain/models.ts` e `presentation/types.ts`. A apresentação acrescenta
+imagens, legendas e callbacks aos modelos de domínio; o domínio não importa
+esses detalhes. O antigo `src/types.ts` foi substituído, sem manter cópias ou
+um arquivo que reexporte indiscriminadamente todos os tipos.
+`tsconfig.domain.json` permite verificar as regras isoladamente.
+
+Na segunda etapa, `application/assemblyFlow.ts` concentra as decisões de avanço,
+retorno e conclusão, além da atualização do passo e dos reforços positivos.
+Essas funções recebem dados e devolvem decisões, sem importar React, telas,
+catálogos ou serviços de áudio. O hook `useAssemblyFlow` conecta essas decisões
+ao estado do React, à checklist, à navegação e ao som. A confirmação de um grupo
+continua sendo responsabilidade das regras de preparação; navegar não confirma
+peças nem dispara sua celebração.
+`tsconfig.application.json` verifica essa independência de React e do navegador.
+Os componentes e as telas permanecem nas pastas atuais.
+
+Na terceira etapa, a configuração `REQUIRE_PREPARATION_CONFIRMATION` foi movida
+para `config/preparation.ts`. O hook `useAssemblyFlow` fornece o mesmo valor ao
+fluxo e à checklist. As regras recebem a exigência de confirmação por parâmetro,
+sem importar a configuração de execução. Os testes verificam os dois comportamentos
+independentemente do valor escolhido para o aplicativo. O valor atual continua
+`false`, preservando o avanço livre para testes. Não há configuração automática
+por ambiente: para exigir a confirmação no APK, altere o valor para `true` e
+gere novamente o aplicativo.
 
 ## Versionamento
 

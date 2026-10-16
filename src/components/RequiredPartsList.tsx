@@ -1,4 +1,4 @@
-import type { IllustratedPart } from "../types";
+import type { IllustratedPart } from "../presentation/types";
 import { DiagramImage } from "./DiagramImage";
 
 type RequiredPartsListProps = { parts: readonly IllustratedPart[]; captionsVisible: boolean };

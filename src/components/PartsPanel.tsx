@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { Step } from "../types";
+import type { Step } from "../presentation/types";
 import { RequiredPartsList } from "./RequiredPartsList";
 
 type PartsPanelProps = {

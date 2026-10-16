@@ -1,4 +1,4 @@
-import type { DiagramImage } from "../types";
+import type { DiagramImage } from "../presentation/types";
 
 type HoleMarker = NonNullable<DiagramImage["holeMarkers"]>[number];
 type Guide = Omit<DiagramImage, "src">;

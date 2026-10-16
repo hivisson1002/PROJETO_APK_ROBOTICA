@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { COLOR_PREPARATION_PARTS } from "../data/preparationParts";
 import { getSteps, PROJECT_DATA } from "../data/projects";
 import { groupPreparationParts } from "../domain/preparation";
-import type { Mode } from "../types";
+import type { Mode } from "../domain/models";
 import { GuideScreen } from "./GuideScreen";
 
 const groups = groupPreparationParts(COLOR_PREPARATION_PARTS);

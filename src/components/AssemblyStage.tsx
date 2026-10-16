@@ -1,4 +1,5 @@
-import type { Mode, Step } from "../types";
+import type { Mode } from "../domain/models";
+import type { Step } from "../presentation/types";
 import { AssemblyIllustration } from "./AssemblyIllustration";
 import { DiagramImage } from "./DiagramImage";
 import { OrientationDemo } from "./OrientationDemo";

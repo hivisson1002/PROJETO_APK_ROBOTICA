@@ -1,4 +1,4 @@
-import type { IllustratedPart, OrientationDemonstration, Step } from "../types";
+import type { IllustratedPart, OrientationDemonstration, Step } from "../presentation/types";
 import { COLOR_PREPARATION_PARTS } from "./preparationParts";
 import { getColorStepGuide } from "./colorStepGuides";
 
