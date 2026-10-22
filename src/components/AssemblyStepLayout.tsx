@@ -2,6 +2,7 @@ import type { Mode } from "../domain/models";
 import type { Step } from "../presentation/types";
 import { AssemblyStage } from "./AssemblyStage";
 import { PartsPanel } from "./PartsPanel";
+import { ZoomableAssembly } from "./ZoomableAssembly";
 
 type AssemblyStepLayoutProps = {
   step: Step;
@@ -18,10 +19,14 @@ export function AssemblyStepLayout({
 }: AssemblyStepLayoutProps) {
   const showParts = !step.isPreview && !step.isPreparation
     && Boolean(step.requiredParts?.length || step.partsImage || step.sizeImage || step.parts.length);
-  const stage = <AssemblyStage
-    step={step} currentAssemblyStep={currentAssemblyStep} mode={mode} projectIcon={projectIcon}
-    active={active} captionsVisible={captionsVisible}
-  />;
+  const stage = <ZoomableAssembly key={`${mode}:${currentAssemblyStep}:${step.title}`} active={active}
+    showGestureHint={currentAssemblyStep === 1 && !step.isPreview && !step.isPreparation}
+    captionsVisible={captionsVisible}>
+    <AssemblyStage
+      step={step} currentAssemblyStep={currentAssemblyStep} mode={mode} projectIcon={projectIcon}
+      active={active} captionsVisible={captionsVisible}
+    />
+  </ZoomableAssembly>;
 
   return (
     <div id="assembly-step-layout" className={`assembly-step-layout ${showParts ? "has-parts" : ""}`}>

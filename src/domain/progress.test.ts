@@ -6,8 +6,8 @@ import { calculateStepProgress, countAssemblySteps } from "./progress";
 describe("seleção de etapas", () => {
   it.each([
     [1, 55],
-    [2, 15],
-    [3, 13],
+    [2, 29],
+    [3, 16],
   ] as const)(
     "modo %i do Disco de Newton possui %i etapas de montagem",
     (mode, expectedTotal) => {
@@ -52,10 +52,10 @@ describe("cálculo do progresso", () => {
 
     expect(progress).toMatchObject({
       currentAssemblyStep: 1,
-      assemblyTotal: 15,
-      percent: 7,
+      assemblyTotal: 29,
+      percent: 3,
       isLastStep: false,
-      progressText: "PASSO 1 DE 15",
+      progressText: "PASSO 1 DE 29",
     });
   });
 
@@ -74,7 +74,7 @@ describe("cálculo do progresso", () => {
 });
 
 describe("progresso da virada intermediária", () => {
-  it("conta o giro como passo 39 antes do encaixe dos primeiros eixos vermelhos", () => {
+  it("conta a indicação do giro como passo 39 antes do encaixe dos primeiros eixos vermelhos", () => {
     const steps = getSteps("color", 1);
     const index = steps.findIndex((step) => step.orientationDemo?.rotation === "flip");
     expect(calculateStepProgress(steps, index)).toMatchObject({

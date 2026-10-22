@@ -53,6 +53,7 @@ export interface PreparationChecklistModel {
 export interface Project extends DomainProject {
   icon: string;
   previewPosition: string;
+  previewImage?: string;
 }
 
 export interface ProjectCard {
@@ -73,6 +74,9 @@ export interface Step extends DomainStep {
   requiredParts?: readonly IllustratedPart[];
   sourceFile?: string;
   orientationDemo?: OrientationDemonstration;
+  // Giro antes do encaixe, sem substituir a imagem final nem criar outro passo.
+  orientationTransition?: OrientationDemonstration;
+  orientationChanged?: boolean;
   preparationParts?: readonly PreparationPart[];
   isMicroStep?: boolean;
 }

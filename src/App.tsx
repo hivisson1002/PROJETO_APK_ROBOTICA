@@ -4,6 +4,7 @@ import { useAssemblyFlow } from "./hooks/useAssemblyFlow";
 import { useGuideKeyboard } from "./hooks/useGuideKeyboard";
 import { useScreenNavigation } from "./hooks/useScreenNavigation";
 import { useSoundFeedback } from "./hooks/useSoundFeedback";
+import type { GuideNavigationMode } from "./presentation/stepSwipe";
 import { CompleteScreen } from "./screens/CompleteScreen";
 import { GuideScreen } from "./screens/GuideScreen";
 import { HomeScreen } from "./screens/HomeScreen";
@@ -15,7 +16,9 @@ export default function App() {
   const navigation = useScreenNavigation();
   const sound = useSoundFeedback();
   const [captionsVisible, setCaptionsVisible] = useState(true);
+  const [guideNavigationMode, setGuideNavigationMode] = useState<GuideNavigationMode>("buttons");
   const flow = useAssemblyFlow({
+    guideActive: navigation.isActive("guide"),
     navigate: navigation.navigate,
     playPositiveFeedback: sound.play,
   });
@@ -23,7 +26,7 @@ export default function App() {
   const currentStep = flow.steps[flow.stepIndex];
 
   useGuideKeyboard({
-    enabled: navigation.screen === "guide" && navigation.active,
+    enabled: navigation.screen === "guide" && navigation.active && !flow.isStepTransitioning,
     canGoPrevious: flow.stepIndex > 0 && !currentStep.isPreview,
     onNext: flow.nextStep,
     onPrevious: flow.previousStep,
@@ -78,9 +81,13 @@ export default function App() {
         soundEnabled={sound.enabled}
         captionsVisible={captionsVisible}
         rewardVersion={flow.rewardVersion}
-        onBackToModes={() => navigation.navigate("modes")}
+        stepTransitionPhase={flow.stepTransitionPhase}
+        navigationMode={guideNavigationMode}
+        onToggleNavigation={() => setGuideNavigationMode((current) => current === "buttons" ? "gestures" : "buttons")}
+        onBackToModes={flow.backToModes}
         onPrevious={flow.previousStep}
         onNext={flow.nextStep}
+        onSelectStep={flow.selectStep}
         onToggleSound={sound.toggle}
         onToggleCaptions={() => setCaptionsVisible((visible) => !visible)}
       />

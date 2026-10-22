@@ -1,5 +1,11 @@
 {
   "appId": "br.com.hivisson.montagemguiada",
   "appName": "Montagem Guiada",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "insetsHandling": "css"
+    }
+  }
 }

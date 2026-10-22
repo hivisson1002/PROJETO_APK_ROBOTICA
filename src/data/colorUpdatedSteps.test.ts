@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_UPDATED_ASSEMBLY_STEPS as steps } from "./colorUpdatedSteps";
+import { COLOR_MODE_1_ASSEMBLY_STEPS, COLOR_UPDATED_ASSEMBLY_STEPS as steps } from "./colorUpdatedSteps";
+import { COLOR_INTERMEDIATE_ASSEMBLY_STEPS } from "./colorIntermediateSteps";
 import { COLOR_PREPARATION_PARTS } from "./preparationParts";
 import { getSteps } from "./projects";
 
-describe("nova sequência do Modo 1", () => {
+describe("catálogo atualizado compartilhado das montagens", () => {
   it("inclui 53 imagens e duas demonstrações de orientação, sem criar um arquivo 14 nem incluir extras x", () => {
     expect(steps).toHaveLength(55);
     expect(steps.filter((step) => step.image)).toHaveLength(53);
@@ -85,12 +86,31 @@ describe("nova sequência do Modo 1", () => {
     }
   });
 
-  it("preserva prévia, checklist e os modos ainda não adaptados", () => {
+  it("preserva prévia e checklist nos dois modos que oferecem preparação gradual", () => {
     const mode1 = getSteps("color", 1);
     expect(mode1[0].isPreview).toBe(true);
     expect(mode1[1].preparationParts).toBe(COLOR_PREPARATION_PARTS);
+    expect(mode1.slice(2)).toEqual(COLOR_MODE_1_ASSEMBLY_STEPS);
+    const mode2 = getSteps("color", 2);
+    expect(mode2[0].image).toBe(mode1[0].image);
+    expect(mode2[1].preparationParts).toBe(COLOR_PREPARATION_PARTS);
+    expect(mode2.slice(2)).toEqual(COLOR_INTERMEDIATE_ASSEMBLY_STEPS);
+  });
+
+  it("preserva os 55 passos completos no Modo 1, sem agrupamentos ou alterações nos outros modos", () => {
+    const mode1 = getSteps("color", 1);
+    expect(COLOR_MODE_1_ASSEMBLY_STEPS).toBe(steps);
+    expect(mode1).toHaveLength(57);
     expect(mode1.slice(2)).toEqual(steps);
-    expect(getSteps("color", 2).some((step) => step.sourceFile)).toBe(false);
-    expect(getSteps("color", 3).some((step) => step.sourceFile)).toBe(false);
+    expect(mode1[2].sourceFile).toBe("1.png");
+    expect(mode1[3].sourceFile).toBe("2.png");
+    expect(steps[6]).toMatchObject({
+      sourceFile: "7.png", title: "CONFIRA OS TRÊS CONECTORES", requiredParts: [],
+    });
+    expect(steps.flatMap((step, index) => step.orientationDemo ? [index + 1] : [])).toEqual([18, 39]);
+    expect(steps.at(-1)!.sourceFile).toBe("51.png");
+    expect(getSteps("color", 2).slice(2)).toHaveLength(29);
+    expect(getSteps("color", 3).slice(1)).toHaveLength(16);
+    expect(getSteps("color", 3)[1].sourceFile).toBe("7.png");
   });
 });

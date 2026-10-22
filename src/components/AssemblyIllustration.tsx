@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 type BeamProps = {
   x: number;
   y: number;
@@ -51,6 +53,9 @@ export function AssemblyIllustration({
   hint,
   projectIcon,
 }: AssemblyIllustrationProps) {
+  const id = useId();
+  const shadowId = `${id}-shadow`;
+  const arrowId = `${id}-arrow`;
   const partClass = (value: number) => (stage === value ? "new-part" : "");
   const visibility = (value: number) => ({
     display: stage >= value ? undefined : "none",
@@ -59,17 +64,17 @@ export function AssemblyIllustration({
   return (
     <svg viewBox="0 0 640 270" role="img" aria-label="Montagem ilustrada em blocos">
       <defs>
-        <filter id="shadow">
+        <filter id={shadowId}>
           <feDropShadow dx="0" dy="6" stdDeviation="2" floodOpacity=".2" />
         </filter>
-        <marker id="arrow" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto">
+        <marker id={arrowId} markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto">
           <path d="M0,0 L0,6 L6,3 z" fill="#e5332f" />
         </marker>
       </defs>
 
       <ellipse cx="320" cy="244" rx="220" ry="15" fill="rgba(55,42,0,.13)" />
 
-      <g filter="url(#shadow)">
+      <g filter={`url(#${shadowId})`}>
         <g style={visibility(1)} className={partClass(1)}>
           <Beam x={190} y={195} width={180} color="#176dcc" />
         </g>
@@ -182,7 +187,7 @@ export function AssemblyIllustration({
             d="M360 55v25"
             stroke="#e5332f"
             strokeWidth="7"
-            markerEnd="url(#arrow)"
+            markerEnd={`url(#${arrowId})`}
           />
         </g>
       )}

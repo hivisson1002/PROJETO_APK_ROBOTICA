@@ -3,13 +3,15 @@ import { countAssemblySteps } from "../domain/progress";
 import type { Mode, ProjectId } from "../domain/models";
 import type { ModeOption, Project, ProjectCard, Step } from "../presentation/types";
 import { COLOR_PREPARATION_PARTS } from "./preparationParts";
-import { COLOR_UPDATED_ASSEMBLY_STEPS, UPDATED_COLOR_PREVIEW } from "./colorUpdatedSteps";
+import { COLOR_MODE_1_ASSEMBLY_STEPS, UPDATED_COLOR_PREVIEW } from "./colorUpdatedSteps";
+import { COLOR_CONCISE_ASSEMBLY_STEPS } from "./colorConciseSteps";
+import { COLOR_INTERMEDIATE_ASSEMBLY_STEPS } from "./colorIntermediateSteps";
 
 export const PROJECT_DATA: Record<ProjectId, Project> = {
   excavator: { name: "Escavadeira", icon: "🏗️", previewPosition: "0 0" },
   harvester: { name: "Colheitadeira", icon: "🚜", previewPosition: "100% 0" },
   transport: { name: "Transportando", icon: "🚚", previewPosition: "0 100%" },
-  color: { name: "Disco de Newton", icon: "🎨", previewPosition: "100% 100%" },
+  color: { name: "Disco de Newton", icon: "🎨", previewPosition: "100% 100%", previewImage: UPDATED_COLOR_PREVIEW },
 };
 
 export const PROJECT_CARDS: readonly ProjectCard[] = [
@@ -129,154 +131,44 @@ const stepsByMode: Record<Mode, Step[]> = {
   ],
 };
 
-const colorAssets = "/assets/montagens/o-que-e-cor/nivel-2";
-const colorConciseAssets = "/assets/montagens/o-que-e-cor/nivel-1";
-const colorAssetRevision = "20260903-33";
+const colorPreviewStep: Step = {
+  title: "Conheça a montagem pronta",
+  text: "Observe como a montagem ficará antes de começar.",
+  parts: [],
+  image: UPDATED_COLOR_PREVIEW,
+  imageAlt: "Modelo final da montagem Disco de Newton",
+  isPreview: true,
+};
 
-const colorAsset = (fileName: string) =>
-  `${colorAssets}/otimizadas/${fileName}?v=${colorAssetRevision}`;
-const colorConciseAsset = (fileName: string) =>
-  `${colorConciseAssets}/${fileName}?v=${colorAssetRevision}`;
+const colorPreparationStep: Step = {
+  title: "SEPARE AS PEÇAS",
+  text: "Localize as peças do grupo e marque cada unidade que encontrou antes de continuar.",
+  parts: [],
+  isPreparation: true,
+  preparationParts: COLOR_PREPARATION_PARTS,
+};
 
-const colorStepsWithSizeReference = new Set([1, 2, 3, 5, 6, 12]);
-
-const colorAssemblyStepDefinitions: Step[] = [
-  {
-    title: "Prepare a primeira viga",
-    text: "Insira os três pinos azuis nos furos indicados da viga branca.",
-    parts: [["3 pinos azuis", "#176dcc", true], ["1 viga branca de 9 furos", "#f4f2dc"]],
-  },
-  {
-    title: "Encaixe a viga curta",
-    text: "Pressione a viga branca curta sobre os dois pinos da extremidade.",
-    parts: [["1 viga branca curta", "#f4f2dc"]],
-  },
-  {
-    title: "Coloque o eixo vertical",
-    text: "Passe o eixo preto pelo furo destacado e coloque o limitador amarelo.",
-    parts: [["1 eixo preto longo", "#222222"], ["1 limitador amarelo", "#ffd21c", true]],
-  },
-  {
-    title: "Adicione os conectores",
-    text: "Encaixe os três conectores pretos nos furos mostrados pela ilustração.",
-    parts: [["3 conectores pretos", "#242424", true]],
-  },
-  {
-    title: "Encaixe a primeira engrenagem",
-    text: "Posicione a engrenagem e o eixo na base seguindo a seta.",
-    parts: [["1 eixo preto curto", "#222222"], ["1 engrenagem grande", "#aeb4b7", true]],
-  },
-  {
-    title: "Complete o outro lado",
-    text: "Encaixe a segunda viga branca curta sobre os pinos azuis.",
-    parts: [["1 viga branca curta", "#f4f2dc"]],
-  },
-  {
-    title: "Coloque o último conector",
-    text: "Insira o conector preto no furo contornado em vermelho.",
-    parts: [["1 conector preto", "#242424", true]],
-  },
-  {
-    title: "Atravesse a viga longa",
-    text: "Posicione a viga branca longa sobre a estrutura e pressione nos encaixes destacados.",
-    parts: [["1 viga branca longa", "#f4f2dc"]],
-  },
-  {
-    title: "Fixe o limitador",
-    text: "Deslize o limitador amarelo pelo eixo vertical até a posição mostrada.",
-    parts: [["1 limitador amarelo", "#ffd21c", true]],
-  },
-  {
-    title: "Instale a segunda engrenagem",
-    text: "Passe a engrenagem grande pelo eixo e abaixe até o ponto indicado.",
-    parts: [["1 engrenagem grande", "#aeb4b7", true]],
-  },
-  {
-    title: "Adicione os espaçadores",
-    text: "Coloque os dois espaçadores cinza no eixo central, um de cada vez.",
-    parts: [["2 espaçadores cinza", "#aeb4b7", true]],
-  },
-  {
-    title: "Monte os quatro braços",
-    text: "Coloque um pino vermelho em cada braço azul e encaixe os quatro braços ao redor do eixo.",
-    parts: [["4 braços azuis", "#176dcc"], ["4 pinos vermelhos", "#e32e2a", true]],
-  },
-  {
-    title: "Encaixe na unidade",
-    text: "Alinhe a estrutura com os furos superiores da unidade laranja e pressione com cuidado.",
-    parts: [["1 unidade principal", "#dc8c50"]],
-  },
-  {
-    title: "Conecte o módulo branco",
-    text: "Fixe o módulo branco na lateral e organize o cabo como mostra a imagem.",
-    parts: [["1 módulo branco com cabo", "#f4f2dc"]],
-  },
-  {
-    title: "Instale o motor",
-    text: "Posicione o motor cinza e o conector na lateral. Confira os cabos antes de concluir.",
-    parts: [["1 motor cinza", "#777d80"], ["1 conector cinza", "#555b5e"]],
-  },
-];
-
-const colorAssemblySteps: Step[] = colorAssemblyStepDefinitions.map((step, index) => {
-  const number = String(index + 1).padStart(2, "0");
-  // Os passos 2 e 6 usam as mesmas peças e a mesma referência de tamanho.
-  const referenceNumber = index === 5 ? "02" : number;
-  return {
-    ...step,
-    partsImage: colorAsset(`passo-${referenceNumber}-pecas.png`),
-    sizeImage: colorStepsWithSizeReference.has(index + 1)
-      ? colorAsset(`passo-${referenceNumber}-tamanho.png`)
-      : "",
-    image: colorAsset(`passo-${number}-montagem.png`),
-    imageAlt: `Ilustração da montagem Disco de Newton no passo ${index + 1}`,
-  };
-});
-
-const colorGuidedSteps: Step[] = [
-  {
-    title: "Conheça a montagem pronta",
-    text: "Observe como a montagem ficará antes de começar.",
-    parts: [],
-    image: colorAsset("pre-passo-montagem-pronta.png"),
-    imageAlt: "Modelo final da montagem Disco de Newton",
-    isPreview: true,
-  },
-  {
-    title: "SEPARE AS PEÇAS",
-    text: "Localize as peças do grupo e marque cada unidade que encontrou antes de continuar.",
-    parts: [],
-    isPreparation: true,
-    preparationParts: COLOR_PREPARATION_PARTS,
-  },
-  ...colorAssemblySteps,
+const colorIntermediateSteps: Step[] = [
+  { ...colorPreviewStep },
+  { ...colorPreparationStep },
+  ...COLOR_INTERMEDIATE_ASSEMBLY_STEPS,
 ];
 
 const colorConciseSteps: Step[] = [
-  { ...colorGuidedSteps[0] },
-  ...colorAssemblySteps.slice(0, 12),
-  {
-    ...colorAssemblySteps[14],
-    title: "Finalize a montagem",
-    text: "Encaixe a estrutura na unidade e conecte o módulo e o motor.",
-    parts: [],
-    partsImage: colorConciseAsset("passo-13-pecas-finais.png"),
-    sizeImage: "",
-    image: colorAsset("passo-15-montagem.png"),
-    imageAlt: "Montagem final do Disco de Newton com a unidade, o módulo e o motor",
-  },
+  { ...colorPreviewStep },
+  ...COLOR_CONCISE_ASSEMBLY_STEPS,
 ];
 
 const colorDetailedSteps: Step[] = [
-  { ...colorGuidedSteps[0], image: UPDATED_COLOR_PREVIEW },
-  { ...colorGuidedSteps[1] },
-  ...COLOR_UPDATED_ASSEMBLY_STEPS,
+  { ...colorPreviewStep },
+  { ...colorPreparationStep },
+  ...COLOR_MODE_1_ASSEMBLY_STEPS,
 ];
 
 const projectSteps: Partial<Record<ProjectId, Record<Mode, Step[]>>> = {
   color: {
     1: colorDetailedSteps,
-    2: colorGuidedSteps,
+    2: colorIntermediateSteps,
     3: colorConciseSteps,
   },
 };

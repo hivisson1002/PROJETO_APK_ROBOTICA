@@ -7,7 +7,7 @@ import {
 } from "../domain/preparation";
 import { countAssemblySteps } from "../domain/progress";
 import {
-  createAssemblyProgress, decideNextStep, decidePreviousStep,
+  createAssemblyProgress, decideNextStep, decidePreviousStep, decideSelectStep,
   getAssemblyFlowStatus, updateAssemblyProgress, type AssemblyFlowContext,
 } from "./assemblyFlow";
 
@@ -152,6 +152,47 @@ describe("estado do progresso", () => {
     const previous = { stepIndex: 3, rewardVersion: 2 };
     expect(updateAssemblyProgress(previous, { type: "restart" })).toEqual(createAssemblyProgress());
     expect(previous).toEqual({ stepIndex: 3, rewardVersion: 2 });
+  });
+});
+
+describe("salto para uma etapa pela miniatura", () => {
+  it("seleciona a última etapa sem concluir o projeto nem conceder reforços", () => {
+    const context = createContext();
+    const decision = decideSelectStep(context, 3);
+    expect(decision).toEqual({ type: "select", stepIndex: 3 });
+    if (decision.type !== "select") throw new Error("Salto deveria estar liberado");
+    const previous = { stepIndex: 2, rewardVersion: 4 };
+    const selected = updateAssemblyProgress(previous, decision);
+    expect(selected).toEqual({ stepIndex: 3, rewardVersion: 4 });
+    expect(previous).toEqual({ stepIndex: 2, rewardVersion: 4 });
+    // A conclusão ainda depende de pressionar a seta no último passo.
+    expect(decideNextStep({ ...context, stepIndex: selected.stepIndex })).toEqual({ type: "complete" });
+  });
+
+  it("permite voltar por uma miniatura preservando os reforços anteriores", () => {
+    const decision = decideSelectStep(createContext({ stepIndex: 3 }), 2);
+    expect(decision).toEqual({ type: "select", stepIndex: 2 });
+    if (decision.type !== "select") throw new Error("Retorno deveria estar liberado");
+    expect(updateAssemblyProgress({ stepIndex: 3, rewardVersion: 2 }, decision))
+      .toEqual({ stepIndex: 2, rewardVersion: 2 });
+  });
+
+  it.each([-1, 0, 1, 2, 4, 1.5, NaN, Infinity])("ignora destino inválido, introdutório ou já atual: %s", (target) => {
+    expect(decideSelectStep(createContext(), target)).toEqual({ type: "blocked" });
+  });
+
+  it.each([0, 1])("não permite pular a etapa introdutória %i", (stepIndex) => {
+    expect(decideSelectStep(createContext({ stepIndex }), 3)).toEqual({ type: "blocked" });
+  });
+
+  it.each([1, 2, 3] as const)("permite saltar entre etapas de montagem do Modo %i", (mode) => {
+    const projectSteps = getSteps("color", mode);
+    const first = projectSteps.findIndex((step) => !step.isPreview && !step.isPreparation);
+    const last = projectSteps.length - 1;
+    expect(decideSelectStep(createContext({ steps: projectSteps, stepIndex: first, mode }), last))
+      .toEqual({ type: "select", stepIndex: last });
+    expect(decideSelectStep(createContext({ steps: projectSteps, stepIndex: last, mode }), first))
+      .toEqual({ type: "select", stepIndex: first });
   });
 });
 

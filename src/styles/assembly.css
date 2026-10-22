@@ -1,0 +1,251 @@
+.instruction-topbar {
+  position: relative;
+  width: 100%;
+  min-height: clamp(42px, 6vh, 54px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0 clamp(112px, 14vw, 156px);
+}
+
+.instruction-card h2 {
+  justify-self: center;
+  margin: 0 0 clamp(7px, 1.2vh, 11px);
+  padding: 6px clamp(14px, 2vw, 24px);
+  color: var(--ink);
+  background: transparent;
+  font-family: var(--readable-font);
+  font-size: clamp(15px, 1.8vw, 22px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.step-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: clamp(96px, 11vw, 126px);
+  padding: 8px 13px;
+  border: 2px solid rgba(23, 22, 15, .78);
+  border-radius: 999px;
+  background: var(--yellow);
+  box-shadow: 0 3px 0 rgba(65, 48, 0, .18);
+  font-family: var(--readable-font);
+  font-size: clamp(12px, 1.35vw, 16px);
+  font-weight: 850;
+  line-height: 1.15;
+}
+
+.assembly-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(6px, 1vw, 12px);
+}
+.assembly-stage svg { width: 100%; height: 100%; overflow: visible; }
+.assembly-stage.reference-stage {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  min-height: 0;
+  background-color: transparent;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-origin: content-box;
+  background-clip: content-box;
+  background-image: none !important;
+}
+
+.assembly-reference-image {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  place-self: center;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+/* A imagem usa suas proporções naturais, limitada à área central do encaixe. */
+img.assembly-reference-image { width: auto; height: auto; }
+
+.assembly-stage.preview-stage {
+  justify-self: center;
+  width: min(72%, 760px);
+  height: 94%;
+  border: 3px solid rgba(23, 22, 15, .82);
+  border-radius: clamp(16px, 2vw, 24px);
+  background-color: #d9dde0;
+  box-shadow: 0 5px 0 rgba(65, 48, 0, .14);
+}
+
+.assembly-stage.preview-stage .assembly-reference-image {
+  padding: clamp(8px, 1.2vw, 14px);
+}
+
+.assembly-stage.inventory-stage {
+  justify-self: center;
+  width: min(94%, 1080px);
+  height: 98%;
+}
+
+.assembly-stage.micro-stage {
+  justify-self: center;
+  width: min(78%, 820px);
+  height: 96%;
+}
+
+.assembly-stage.orientation-stage { width: min(94%, 1000px); }
+.orientation-demo {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.orientation-demo-sequence {
+  --orientation-duration: 5.2s;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  isolation: isolate;
+}
+.orientation-demo-frames {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: clamp(24px, 3.5vh, 32px) minmax(0, 1fr);
+  min-height: 0;
+}
+.orientation-captions {
+  display: grid;
+  text-align: center;
+  font-family: var(--readable-font);
+  font-size: clamp(13px, 1.7vw, 20px);
+  font-weight: 850;
+}
+.orientation-captions[hidden] { display: none; }
+.orientation-captions span { grid-area: 1 / 1; }
+.orientation-caption-before { animation: orientationCaptionBefore var(--orientation-duration) linear both; }
+.orientation-caption-turn { animation: orientationCaptionTurn var(--orientation-duration) linear both; }
+.orientation-caption-after { animation: orientationCaptionAfter var(--orientation-duration) linear both; }
+.orientation-rotation-area {
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  perspective: 1000px;
+}
+.orientation-rotor {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  transform-origin: center;
+  animation: orientationSpin var(--orientation-duration) cubic-bezier(.45, 0, .2, 1) both;
+}
+.orientation-rotor img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+.orientation-image-before { animation: orientationImageBefore var(--orientation-duration) linear both; }
+.orientation-image-after {
+  /* O rotor termina em 180°; a contrarrotação mantém a vista final de pé. */
+  transform: rotate(-180deg);
+  animation: orientationImageAfter var(--orientation-duration) linear both;
+}
+.orientation-rotor.orientation-flip { animation-name: orientationFlip; }
+.orientation-flip .orientation-image-after { transform: none; }
+.orientation-demo-result {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  animation: orientationResultIn var(--orientation-duration) linear both;
+}
+.orientation-demo-sequence.has-result .orientation-demo-frames { animation: orientationFramesOut var(--orientation-duration) linear both; }
+.orientation-demo-sequence.is-loading * { animation-play-state: paused; }
+.orientation-replay {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(65, 48, 0, .18);
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+}
+.orientation-replay:active { transform: translateY(2px); box-shadow: none; }
+.orientation-replay:disabled { opacity: .5; cursor: wait; }
+@keyframes orientationSpin {
+  0%, 20% { transform: rotate(0deg) scale(.85); }
+  78%, 100% { transform: rotate(180deg) scale(.85); }
+}
+@keyframes orientationFlip {
+  0%, 20% { transform: rotateY(0deg) scale(.85); }
+  78%, 100% { transform: rotateY(180deg) scale(.85); }
+}
+@keyframes orientationImageBefore { 0%, 78% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes orientationImageAfter { 0%, 78% { opacity: 0; } 85%, 100% { opacity: 1; } }
+@keyframes orientationCaptionBefore { 0%, 17% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes orientationCaptionTurn { 0%, 17% { opacity: 0; } 20%, 78% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes orientationCaptionAfter { 0%, 78% { opacity: 0; } 85%, 100% { opacity: 1; } }
+@keyframes orientationFramesOut { 0%, 96% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes orientationResultIn { 0%, 96% { opacity: 0; visibility: hidden; } 100% { opacity: 1; visibility: visible; } }
+.orientation-indicator {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.orientation-image-final {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+.orientation-image-final.is-mirrored { transform: scaleX(-1); }
+.orientation-indicator .orientation-turn-arrows,
+.assembly-stage > .assembly-turn-arrows {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: clamp(42px, 5vw, 60px);
+  height: clamp(42px, 5vw, 60px);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.mode-1-guide .step-badge {
+  background: #84d7f4;
+}
+.assembly-stage .new-part { animation: placePart .55s cubic-bezier(.2,.9,.2,1.25) both; transform-origin: center; }
+.assembly-stage .target-ring { animation: pulse 1s ease-in-out infinite; }

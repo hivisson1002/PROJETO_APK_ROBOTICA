@@ -6,7 +6,7 @@ export const MODE_DETAILS: Record<
   Mode,
   { label: string; description: string; supportSymbols: number }
 > = {
-  1: { label: "MODO 1", description: "MAIOR ORIENTAÇÃO", supportSymbols: 3 },
-  2: { label: "MODO 2", description: "ORIENTAÇÃO INTERMEDIÁRIA", supportSymbols: 2 },
-  3: { label: "MODO 3", description: "MENOR ORIENTAÇÃO", supportSymbols: 1 },
+  1: { label: "MODO 1", description: "MAIOR SUPORTE", supportSymbols: 3 },
+  2: { label: "MODO 2", description: "SUPORTE INTERMEDIÁRIO", supportSymbols: 2 },
+  3: { label: "MODO 3", description: "MENOR SUPORTE", supportSymbols: 1 },
 };

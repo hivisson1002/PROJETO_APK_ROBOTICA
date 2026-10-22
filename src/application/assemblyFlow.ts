@@ -1,4 +1,5 @@
 import type { Mode, Step } from "../domain/models";
+import { isAssemblyStep } from "../domain/progress";
 
 export interface AssemblyProgress {
   stepIndex: number;
@@ -25,10 +26,13 @@ export type NextStepDecision =
 
 export type PreviousStepDecision = { type: "previous-group" } | { type: "previous" };
 
+export type SelectStepDecision = { type: "blocked" } | { type: "select"; stepIndex: number };
+
 export type AssemblyProgressAction =
   | { type: "advance"; reward: boolean }
   | { type: "previous" }
   | { type: "reward" }
+  | { type: "select"; stepIndex: number }
   | { type: "restart" };
 
 export function createAssemblyProgress(): AssemblyProgress {
@@ -63,6 +67,16 @@ export function decidePreviousStep(context: AssemblyFlowContext): PreviousStepDe
   return { type: "previous" };
 }
 
+export function decideSelectStep(context: AssemblyFlowContext, stepIndex: number): SelectStepDecision {
+  if (!Number.isInteger(stepIndex) || stepIndex < 0 || stepIndex >= context.steps.length
+    || stepIndex === context.stepIndex) return { type: "blocked" };
+  const current = context.steps[context.stepIndex];
+  if (!current || !isAssemblyStep(current) || !isAssemblyStep(context.steps[stepIndex])) {
+    return { type: "blocked" };
+  }
+  return { type: "select", stepIndex };
+}
+
 export function updateAssemblyProgress(
   state: AssemblyProgress,
   action: AssemblyProgressAction,
@@ -77,6 +91,8 @@ export function updateAssemblyProgress(
       return { ...state, stepIndex: Math.max(0, state.stepIndex - 1) };
     case "reward":
       return { ...state, rewardVersion: state.rewardVersion + 1 };
+    case "select":
+      return { ...state, stepIndex: action.stepIndex };
     case "restart":
       return createAssemblyProgress();
   }

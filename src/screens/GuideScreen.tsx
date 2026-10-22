@@ -1,10 +1,18 @@
+import { useState, type CSSProperties } from "react";
 import { AssemblyStepLayout } from "../components/AssemblyStepLayout";
 import { NavigationArrow } from "../components/NavigationArrow";
 import { PreparationChecklist } from "../components/PreparationChecklist";
+import { StepTimeline } from "../components/StepTimeline";
+import { SwipeGestureIcon } from "../components/SwipeGestureIcon";
+import { SwipeGestureHint } from "../components/SwipeGestureHint";
+import { StepNavigationSymbol } from "../components/StepNavigationSymbol";
 import { MODE_DETAILS } from "../domain/modes";
+import { useStepSwipe } from "../hooks/useStepSwipe";
+import type { GuideNavigationMode } from "../presentation/stepSwipe";
 import { isPreparationGroupComplete } from "../domain/preparation";
 import { calculateStepProgress } from "../domain/progress";
 import type { Mode } from "../domain/models";
+import { STEP_TRANSITION_TIMING, type StepTransitionPhase } from "../presentation/stepTransition";
 import type {
   PreparationChecklistModel,
   Project,
@@ -22,9 +30,13 @@ type GuideScreenProps = ScreenVisibilityProps & {
   soundEnabled: boolean;
   captionsVisible: boolean;
   rewardVersion: number;
+  stepTransitionPhase?: StepTransitionPhase;
+  navigationMode?: GuideNavigationMode;
+  onToggleNavigation?: () => void;
   onBackToModes: () => void;
   onPrevious: () => void;
   onNext: () => void;
+  onSelectStep: (stepIndex: number) => void;
   onToggleSound: () => void;
   onToggleCaptions: () => void;
 };
@@ -41,21 +53,25 @@ export function GuideScreen({
   soundEnabled,
   captionsVisible,
   rewardVersion,
+  stepTransitionPhase = "idle",
+  navigationMode = "buttons",
+  onToggleNavigation,
   onBackToModes,
   onPrevious,
   onNext,
+  onSelectStep,
   onToggleSound,
   onToggleCaptions,
 }: GuideScreenProps) {
+  const [gestureHintVisible, setGestureHintVisible] = useState(false);
+  const isTransitioning = stepTransitionPhase !== "idle";
   const step = steps[stepIndex];
   const {
     isPreview,
     isPreparation,
     currentAssemblyStep,
-    percent,
     isLastStep,
     progressText,
-    progressValueText,
   } = calculateStepProgress(steps, stepIndex);
   const showPreparation = Boolean(isPreparation && mode < 3 && preparation);
   const caption = showPreparation ? preparation?.group[0]?.family ?? "" : step.title;
@@ -70,6 +86,17 @@ export function GuideScreen({
   const nextLabel = showPreparation
     ? isLastGroup ? "Iniciar montagem" : "Ir para o próximo grupo de peças"
     : isLastStep ? "Concluir montagem" : "Ir para o próximo passo";
+  const gesturesEnabled = navigationMode === "gestures";
+  const swipe = useStepSwipe({
+    enabled: gesturesEnabled && active && !hidden && !isTransitioning,
+    stageKey: `${mode}:${stepIndex}:${preparation?.groupIndex ?? 0}`,
+    canGoNext: canAdvance,
+    canGoPrevious: !isPreview,
+    onNext,
+    onPrevious,
+  });
+  const toggleNavigationLabel = gesturesEnabled
+    ? "USAR SOMENTE BOTÕES" : "ATIVAR GESTOS: DESLIZE PARA A ESQUERDA PARA AVANÇAR E PARA A DIREITA PARA VOLTAR";
 
   return (
     <section
@@ -82,6 +109,15 @@ export function GuideScreen({
         .filter(Boolean)
         .join(" ")}
       data-screen="guide"
+      data-step-transition={stepTransitionPhase}
+      data-navigation-mode={navigationMode}
+      onPointerDownCapture={() => setGestureHintVisible(false)}
+      onKeyDownCapture={() => setGestureHintVisible(false)}
+      style={{
+        "--step-fade-out": `${STEP_TRANSITION_TIMING.fadeOut}ms`,
+        "--step-feedback-duration": `${STEP_TRANSITION_TIMING.fadeOut}ms`,
+        "--step-fade-in": `${STEP_TRANSITION_TIMING.fadeIn}ms`,
+      } as CSSProperties}
       aria-labelledby="guide-title"
       hidden={hidden}
     >
@@ -105,6 +141,14 @@ export function GuideScreen({
         </div>
 
         <div className="guide-controls">
+          <button className="navigation-mode-button" type="button" aria-pressed={gesturesEnabled}
+            aria-label={toggleNavigationLabel} title={toggleNavigationLabel}
+            onClick={() => {
+              setGestureHintVisible(!gesturesEnabled);
+              onToggleNavigation?.();
+            }}>
+            <SwipeGestureIcon />
+          </button>
           <button
             className="captions-button"
             type="button"
@@ -125,11 +169,19 @@ export function GuideScreen({
           >
             {soundEnabled ? "🔊" : "🔇"}
           </button>
+          {gesturesEnabled && gestureHintVisible && active && !hidden && (
+            <SwipeGestureHint captionsVisible={captionsVisible} onDismiss={() => setGestureHintVisible(false)} />
+          )}
         </div>
       </header>
 
-      <div className="guide-content">
-        <section className={`instruction-card ${showPreparation ? "preparation-card" : ""}`} aria-live="polite">
+      <div className="guide-content" inert={isTransitioning} {...swipe}
+        aria-describedby={gesturesEnabled ? "guide-swipe-instructions" : undefined}>
+        {gesturesEnabled && <p className="sr-only" id="guide-swipe-instructions">
+          DESLIZE COM UM DEDO PARA A ESQUERDA PARA AVANÇAR OU PARA A DIREITA PARA VOLTAR.
+          OS SÍMBOLOS LATERAIS TAMBÉM PERMITEM TOCAR PARA NAVEGAR. COM A IMAGEM AMPLIADA, O GESTO APENAS MOVE A IMAGEM.
+        </p>}
+        <section className={`instruction-card ${showPreparation ? "preparation-card" : ""}`} aria-live="polite" aria-busy={isTransitioning}>
           <div className="instruction-topbar">
             <div className="step-badge">
               {showPreparation && preparation
@@ -161,53 +213,42 @@ export function GuideScreen({
           className="nav-button previous"
           type="button"
           aria-label="Voltar para a etapa anterior"
-          disabled={isPreview}
+          disabled={isPreview || isTransitioning}
           hidden={isPreview}
           onClick={onPrevious}
         >
-          <NavigationArrow />
+          {gesturesEnabled ? <StepNavigationSymbol /> : <NavigationArrow />}
         </button>
 
-        <div className="progress-wrap">
+        <div className="guide-progress">
           {showPreparation ? preparationNotice && (
             <p className="preparation-footer-note" role="status">
               {preparationNotice}
             </p>
-          ) : <div
-            className="progress-track"
-            role="progressbar"
-            aria-label="Progresso da montagem"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            aria-valuetext={progressValueText}
-          >
-            <span className="progress-fill" style={{ width: `${percent}%` }} />
-            <div className="progress-label">
-              <span>{progressText}</span>
-              <span>{percent}%</span>
-            </div>
-          </div>}
+          ) : isPreview || isPreparation ? (
+            <p className="guide-intro-status" hidden={!captionsVisible}>{progressText}</p>
+          ) : <StepTimeline steps={steps} stepIndex={stepIndex} projectIcon={project.icon}
+            active={active && !hidden} captionsVisible={captionsVisible}
+            disabled={isTransitioning} onSelectStep={onSelectStep} />}
         </div>
 
         <button
           className="nav-button next"
           type="button"
           aria-label={nextLabel}
-          disabled={!canAdvance}
+          disabled={!canAdvance || isTransitioning}
           onClick={onNext}
         >
-          <NavigationArrow />
+          {gesturesEnabled ? <StepNavigationSymbol complete={isLastStep} /> : <NavigationArrow />}
         </button>
       </footer>
 
-      <div
-        key={rewardVersion}
-        className={`reward ${rewardVersion > 0 ? "show" : ""}`}
-        aria-hidden="true"
-      >
-        ⭐
-      </div>
+      {active && !hidden && stepTransitionPhase === "feedback" && rewardVersion > 0 && (
+        <div className="guide-feedback" role="status">
+          <span className="sr-only">{showPreparation ? "GRUPO CONCLUÍDO" : "PASSO CONCLUÍDO"}</span>
+          <div key={rewardVersion} className="reward show" aria-hidden="true">⭐</div>
+        </div>
+      )}
     </section>
   );
 }

@@ -8,10 +8,11 @@ O protótipo utiliza React e TypeScript, com integração Android pelo Capacitor
 
 Versão estável de referência: **1.1.0**, identificada pela tag `v1.1.0`.
 É a base validada para continuar o desenvolvimento e os testes na instituição,
-não uma declaração de que todos os requisitos foram implementados. O Modo 1
-do Disco de Newton possui 55 passos; os Modos 2 e 3 ainda usam as sequências
-anteriores. O avanço da checklist permanece liberado, sem o aviso de testes.
-As transições lentas e o desfoque experimental não fazem parte desta versão.
+não uma declaração de que todos os requisitos foram implementados. No desenvolvimento
+atual, o Disco de Newton possui 55 passos no Modo 1, 29 no Modo 2 e 16 no
+Modo 3, todos com as imagens atualizadas. O avanço da checklist
+permanece liberado, sem o aviso de testes. As transições lentas e o desfoque
+experimental não fazem parte da tag estável de referência.
 
 Tecnologias configuradas:
 
@@ -145,8 +146,9 @@ repositório. Inicie-o pelo botão **▶** antes de executar o aplicativo.
 É necessário um dispositivo ou emulador para executar o aplicativo, mas não
 para gerar o APK. A configuração Android usa API mínima 24 (Android 7).
 A compatibilidade visual e de interação deve ser validada nos tablets da instituição.
-O projeto solicita orientação horizontal e reserva espaço para as barras do
-sistema. Em tablets com versões recentes do Android, o sistema pode permitir
+O projeto solicita orientação horizontal e utiliza tela inteira, ocultando as
+barras do Android. Um gesto a partir da borda permite exibi-las temporariamente;
+recortes da tela continuam sendo respeitados. Em tablets com versões recentes do Android, o sistema pode permitir
 outras orientações; esse comportamento também precisa ser testado no dispositivo.
 
 Após alterar o código React, execute novamente `android:sync` antes de usar
@@ -164,47 +166,224 @@ Em Linux/macOS, depois de sincronizar, compile com `cd android` e `./gradlew ass
 - separação gradual de peças com confirmação por unidade nos Modos 1 e 2 do Disco de Newton;
 - passo a passo visual com peças necessárias;
 - navegação entre etapas;
-- barra de progresso e reforço visual ou sonoro;
+- acompanhamento por miniaturas numeradas e reforço visual ou sonoro;
 - tela de conclusão.
+
+## Transição entre passos (em validação)
+
+No guia, o conteúdo anterior esmaece por 280 ms e o novo aparece por 360 ms,
+mantendo a troca em 640 ms, sem pausa adicional para a estrela. Quando há
+conclusão, a estrela e o som começam durante a saída do passo atual. A estrela
+é removida assim que o próximo passo começa a entrar, sem aparecer sobre ele. Não há
+deslizamento do texto, desfoque adicional ou avanço sem toque. O cabeçalho e os
+controles de som/legendas ficam parados. Durante a transição, as setas, miniaturas
+e a checklist não recebem novos comandos; toques repetidos não acumulam avanços.
+Voltar, saltar passos, avançar a prévia ou pular grupos sem conclusão não mostra
+a estrela e mantém a troca de 640 ms. Sair do guia, reiniciar ou escolher outro
+modo/projeto cancela as trocas e os reforços pendentes.
+
+Ao concluir um grupo do checklist, a mesma transição breve confirma a conclusão e
+retorna ao grupo marcado, sem avançar automaticamente. A estrela não reserva
+espaço no cabeçalho nem reduz a área das imagens; seu efeito acompanha os 280 ms
+da saída, sem prolongar a navegação. O som mantém as duas
+notas ascendentes, com entrada/saída suaves, duração de 420 ms e ajuste moderado
+de volume. O controle de som continua permitindo silenciá-lo; não altera o volume
+do dispositivo. Os reforços não são disparados ao pular um grupo incompleto nem
+ao voltar. A tela final mantém o fluxo de conclusão existente.
+
+Com movimento reduzido nas preferências do sistema, a troca é imediata, sem
+espera pela estrela nem sobreposição sobre o novo passo. O retorno sonoro é
+preservado quando habilitado. O tempo da transição fica em
+`src/presentation/stepTransition.ts`; o hook conecta os temporizadores à interface
+sem modificar as regras de sequência, progresso ou confirmação de peças.
+
+## Navegação por botões ou gestos (em validação)
+
+O controle com o símbolo de uma mão, junto à legenda e ao som, ativa ou desativa
+os gestos. O padrão continua sendo navegação por botões; o ícone fica amarelo
+quando os gestos estão ativos. A escolha permanece durante a sessão do app.
+Com gestos ativados, deslize com um dedo na área central: para a esquerda avança;
+para a direita volta.
+
+Ao ativar o controle, uma dica compacta demonstra o deslize por 2,4 s, sem som,
+avanço automático ou bloqueio da tela. Ela desaparece no próximo toque/tecla ou
+ao terminar a animação, e não se repete a cada passo. O `AA` controla sua legenda;
+com movimento reduzido, a mão fica parada.
+
+Nesse modo, as setas grandes dão lugar a pequenos triângulos laterais, sem o
+círculo amarelo, mantendo áreas de toque de 48 × 48 pixels. No último passo,
+o símbolo de avançar vira uma confirmação. Esses controles continuam disponíveis
+como alternativa, inclusive com zoom ativo. Desativar os gestos restaura as setas
+originais. O tamanho e o comportamento da barra de miniaturas não são alterados.
+
+Gestos usam as mesmas decisões de avanço/retorno e a mesma transição de 640 ms,
+sem alterar os passos dos modos, o som, a estrela ou as miniaturas. Não ultrapassam
+o começo nem ignoram bloqueios de avanço. No último passo, deslizar para avançar
+tem a mesma ação de concluir pela seta. O teclado continua disponível.
+
+Um movimento precisa ter ao menos 64 pixels, ser predominantemente horizontal
+e durar até 1,2 s. Toques, rolagem vertical e pinças não mudam o passo. Com zoom
+ativo, arrastar continua movendo apenas a imagem. Botões, links, checkboxes e
+seus rótulos não iniciam swipes; a barra de miniaturas fica fora da área de gestos
+e mantém sua rolagem. Trocar o modo de navegação, mudar de etapa ou sair do guia
+cancela o reconhecimento pendente.
+
+`src/presentation/stepSwipe.ts` reconhece o gesto sem depender de React;
+`src/hooks/useStepSwipe.ts` conecta os ponteiros à navegação existente, sem
+interferir na captura de ponteiros usada pelo zoom. Não há dependência adicional.
+Esta interação precisa ser conferida no tablet.
+
+## Acompanhamento por miniaturas (em validação)
+
+Durante a montagem, uma faixa horizontal rolável acompanha a sequência.
+Cada cartão mostra a imagem estática centralizada e ajustada à moldura, sem
+deformação, com o número sobreposto sem caixinha ou fundo. O passo atual recebe
+destaque amarelo e borda escura, com um contador compacto acima da faixa e uma
+linha fina de progresso em dourado mais contrastante ao lado. Essa linha indica a posição atual,
+não a confirmação de execução das etapas puladas. A seta decorativa foi removida;
+a rolagem continua por gesto e os cartões permanecem clicáveis. As
+miniaturas seguem a mesma contagem dos modos e incluem as duas viradas do Modo 1.
+A prévia e a separação de peças não entram nessa numeração e mantêm suas próprias
+indicações, sem a faixa de miniaturas.
+
+A faixa mostra aproximadamente sete cartões por vez e permite rolar por todos
+os passos. Os cinco primeiros ficam alinhados no início; a partir do sexto,
+o atual fica centralizado ao avançar, voltar ou selecionar uma miniatura.
+O espaço no fim da faixa permite centralizar também os últimos passos.
+As imagens anteriores ao passo selecionado ficam um pouco mais escuras, sem
+declarar que as etapas puladas foram realizadas. O destaque atual continua amarelo.
+O retângulo atual recebe uma ampliação visual de 6%, usando a folga interna da
+faixa sem mudar seu tamanho geral, a quantidade de cartões visíveis ou a navegação.
+
+É possível tocar em uma miniatura para abrir diretamente aquele passo, sempre
+com o mesmo esmaecimento. Isso não apaga as marcações da checklist, não concede
+estrela/som de conclusão por etapas puladas e não conclui o projeto ao abrir a
+última miniatura. A conclusão continua na seta do último passo. Durante a troca,
+os botões de miniaturas ficam temporariamente bloqueados contra toques repetidos.
+A rolagem por toque continua livre; ao focar a faixa, as setas do teclado
+percorrem a faixa e os botões podem ser ativados por Enter ou Espaço.
+O acompanhamento respeita a preferência de movimento reduzido do sistema.
+
+O controle `AA` oculta o texto da legenda do contador, preservando os números,
+o destaque do passo atual e as descrições acessíveis. As imagens são reutilizadas
+do catálogo, sem criar cópias. As miniaturas dos giros permanecem estáticas;
+a animação acontece somente na área principal dos modos 1 e 2. O Modo 3 mantém
+as duas setas circulares, sem animação. A Escavadeira reutiliza os desenhos vetoriais
+já existentes. `StepTimeline` organiza o acompanhamento e `StepThumbnail` cuida
+da imagem estática, sem modificar as regras ou os dados da montagem.
+
+## Tela inteira e ampliação (em validação)
+
+O layout ocupa toda a área disponível, sem a moldura de proporção fixa. A faixa
+continua mostrando aproximadamente sete miniaturas, com altura mais compacta
+para liberar espaço à montagem. No Android, `SystemBars` do próprio Capacitor
+oculta as barras; a atividade restaura o modo imersivo ao recuperar o foco,
+permitindo acesso temporário às barras por gesto na borda. Não há nova dependência.
+
+Na imagem principal, afaste dois dedos para ampliar (até 3×), aproxime-os para
+reduzir e arraste a imagem ampliada com um dedo. O botão sobreposto `↺ 1×`
+restaura o tamanho original. A ampliação fica limitada à montagem: as peças,
+setas e miniaturas permanecem no lugar. Cada novo passo começa em 1×.
+A prévia e as demonstrações de giro também permitem ampliação; a checklist
+mantém seus próprios gestos de rolagem. Com foco na imagem, as teclas `+`, `-`
+e `0` permitem ampliar, reduzir e restaurar. A alteração nativa exige gerar
+e instalar novamente o APK (`npm.cmd run android:run`); o navegador não oculta
+suas próprias barras automaticamente.
+
+Ao abrir o primeiro passo de montagem de cada projeto/modo, a dica original
+compacta mostra dois pontos se afastando e a legenda `AFASTE DOIS DEDOS PARA AMPLIAR`.
+Ela dura até 4,5 segundos e desaparece antes se a imagem for tocada ou o teclado
+for usado para zoom. Não há mãos animadas, som, exercício obrigatório ou ampliação automática.
+O aviso não ocupa uma linha adicional nem impede navegar sem usar a pinça. Não aparece
+na prévia, checklist ou passos seguintes. O `AA` também oculta seu texto;
+com movimento reduzido, o desenho permanece parado até a dica desaparecer.
+`PinchGestureHint` concentra o aviso visual, sem alterar o controle do zoom.
+Sua compreensão precisa ser validada com o público-alvo, sem presumir que o
+mesmo desenho ou tempo será adequado para todas as crianças.
 
 ## Montagens disponíveis
 
 ### Disco de Newton
 
-- Modo 1: nova sequência com maior orientação e segmentação, com 55 etapas (53 imagens e 2 demonstrações de virada por imagens);
-- Modo 2: orientação intermediária, com 15 passos atuais;
-- Modo 3: menor orientação, com 13 passos atuais;
+A escolha da montagem e dos modos reutiliza a imagem do último passo atualizado
+do Modo 1, cadastrada como referência visual do projeto. Não há uma cópia nova
+do arquivo; as ilustrações dos demais projetos continuam preservadas.
+
+- Modo 1 — maior suporte: sequência segmentada com 55 etapas (53 imagens de montagem e 2 demonstrações animadas de virada);
+- Modo 2 — suporte intermediário: sequência atualizada com 29 passos e checklist de preparação;
+- Modo 3 — menor suporte: sequência atualizada e objetiva, com 16 passos;
 - imagens de peças, tamanhos e encaixes correspondentes a cada etapa.
 
 A prévia do modelo e a separação das peças não entram no total de passos de
 montagem. Os totais dos botões e do progresso usam a mesma regra de contagem.
-A sequência atualizada foi incorporada primeiro ao Modo 1. Os Modos 2 e 3
-mantêm temporariamente as sequências anteriores, até a validação do novo
-conteúdo e sua adaptação para suporte intermediário e reduzido.
+A sequência atualizada foi incorporada aos três modos. O Modo 1 oferece maior
+segmentação; o Modo 2 agrupa ações com conferências pontuais; o Modo 3 reúne
+blocos maiores para uma montagem mais objetiva.
 Os totais dos botões e do progresso são recalculados a partir dos dados.
 
-As 53 imagens numeradas são usadas na ordem dos arquivos, sem inventar o número
-14 ausente. Os auxiliares `20-1`, `32-1`, `45_1` e `48_1` entram logo após seus
-respectivos arquivos principais. As imagens extras com `x` são desconsideradas.
-A etapa originalmente fornecida como `19.mp4` usa duas imagens nítidas para
-demonstrar a mudança de orientação. O conjunto gira 180° no plano da tela durante
-aproximadamente três segundos, com espaço para não cortar as peças. Ao terminar
-o giro, a imagem é ajustada para a vista final, que fica na posição correta.
-As legendas permanecem paradas e não giram com o conjunto. A sequência aguarda
-as duas imagens carregarem e inicia automaticamente, acontece uma vez e mantém a vista
-final, sem avançar sozinha. O botão `↻` repete a demonstração. Ao sair da etapa,
-a animação é desmontada; ao retornar, começa novamente. O controle `AA` também
-oculta suas legendas. Não há vídeo nem dependência de internet nessa etapa.
-Com a preferência de movimento reduzido do sistema, as duas vistas aparecem
-estáticas lado a lado. É um giro ilustrativo das imagens, não a reconstrução das
-faces de um modelo 3D. A vista final deriva do passo 20 sem a engrenagem e a seta de encaixe,
-que pertencem à etapa seguinte. O arquivo original de vídeo não é modificado.
-Entre os antigos passos 38 e 39 do aplicativo foi inserido um giro horizontal
-ilustrativo (novo passo 39), antes de encaixar os primeiros eixos vermelhos
-(agora passo 40). Reutiliza a imagem do arquivo `37.png`, sem novas peças:
-a rotação horizontal espelha a vista, sem reconstruir as faces do modelo 3D.
-Não cria uma imagem duplicada nem modifica os arquivos originais. As legendas
-dessa virada são próprias, sem indicar que o eixo deve apontar para baixo.
+O Modo 2 mantém a prévia atualizada e a checklist dos quatro grupos antes dos
+29 passos. Em `src/data/colorIntermediateSteps.ts`, cada conector azul/preto
+e cada bucha cinza tem seu próprio encaixe; eixos vermelhos e vigas azuis são
+divididos em pares. A preparação do eixo 4 com a engrenagem fica separada do
+encaixe na estrutura. Há conferências pontuais dos braços, adaptador e montagem
+final, sem pedir de novo peças já utilizadas. São as mesmas 31 peças do kit,
+com no máximo duas unidades novas por passo. Os passos 10 e 20 mostram primeiro
+a animação do giro e depois a imagem real do encaixe com as novas peças, sem
+acrescentar etapas. O botão `↻` permite repetir. Prévia e checklist não
+entram na numeração. Esta adaptação aguarda validação no tablet.
+
+Os modos 2 e 3 compartilham `src/data/groupAssemblySteps.ts`, responsável por
+somar as peças novas de trechos contínuos e reutilizar sua última imagem. Cada
+modo apenas descreve seus agrupamentos, títulos e instruções, evitando cópias
+da lógica e dos arquivos de imagem. O agrupamento também preserva a indicação
+de giro e verifica se a sequência alcança o final da montagem. Somente o Modo 2
+solicita os dados adicionais da animação; o Modo 3 continua estático. A definição
+antiga do Modo 2 foi substituída, sem manter um segundo fluxo em paralelo.
+
+O Modo 3 começa pela prévia atualizada e segue diretamente para 16 passos de
+montagem, sem checklist. Em `src/data/colorConciseSteps.ts`, trechos contínuos
+do catálogo atualizado são agrupados por ação: conectores repetidos, pares de buchas, eixos
+vermelhos e vigas azuis. Cada grupo mostra a imagem final daquele trecho e soma
+as peças usadas, preservando as 31 unidades do inventário sem solicitá-las de
+novo nas conferências. As imagens individuais, tamanhos e guias são reutilizados,
+sem criar cópias de arquivos ou alterar o Modo 1.
+
+Os antigos passos 5, 7 e 13 do Modo 3 foram retirados. Os giros deixaram de ser
+etapas separadas: suas setas aparecem nos encaixes seguintes (novos passos 5 e
+11). O antigo passo 6 passou a ser o 5 após a renumeração. A preparação do eixo
+com engrenagem foi incorporada ao encaixe seguinte (novo passo 6), mantendo as
+peças e a instrução de preparar antes de encaixar. Unidade principal, adaptador
+e motor mantêm seus próprios passos, seguidos pela conferência final. Prévia
+não entra na contagem. A navegação, miniaturas, dica de pinça, legendas, zoom,
+transições e reforços permanecem iguais. Essa adaptação aguarda validação no tablet.
+
+O catálogo mantém as 53 imagens numeradas, sem inventar o número 14 ausente.
+O Modo 1 utiliza a sequência completa de 55 passos de `src/data/colorUpdatedSteps.ts`,
+sem agrupamentos: começa com a viga de 9 furos e preserva todas as conferências,
+incluindo “CONFIRA OS TRÊS CONECTORES” no passo 7 (`7.png`). Prévia e checklist
+são mantidos antes dos passos numerados. O Modo 1 não utiliza a sequência reduzida
+dos outros modos. Os modos 2 e 3 mantêm seus próprios agrupamentos.
+Os auxiliares `20-1`, `32-1`, `45_1` e `48_1` permanecem
+após seus arquivos principais. As imagens extras com `x` são desconsideradas.
+
+Nos modos 1 e 2, `OrientationDemo` demonstra o giro automaticamente após as
+duas vistas carregarem, com a duração original de 5,2 segundos e botão `↻` para
+repetir. As legendas ficam paradas e seguem o controle `AA`. No Modo 1, as
+viradas continuam separadas nos passos 18 e 39, mantendo a vista final ao terminar.
+No Modo 2, o giro termina mostrando o encaixe daquele mesmo passo, sem esconder
+permanentemente as peças novas ou espelhar a imagem real do resultado.
+
+No Modo 3, permanecem apenas as setas estáticas nos encaixes dos passos 5 e 11,
+sem animação ou botão de repetir. A apresentação é escolhida por modo, sem
+alterar as contagens de 55, 29 e 16 passos. Com movimento reduzido no sistema,
+o Modo 1 mostra as vistas paradas lado a lado e o Modo 2 apresenta diretamente
+o resultado do encaixe, sem exigir assistir ao giro.
+
+A etapa que veio de `19.mp4` utiliza imagens nítidas para representar a mudança
+com o eixo para cima. O segundo giro representa o outro lado do conjunto a
+partir de `37.png`, sem antecipar os eixos vermelhos. `TurnArrows` compartilha
+o desenho das setas usadas nas miniaturas e no Modo 3. Não há vídeo, modelo
+3D, cópia adicional de imagem ou dependência de internet nesses passos.
 Os desenhos preparados estão em `public/assets/montagens/o-que-e-cor/passos-atualizados/`.
 Os quadros de peças e a numeração antiga embutidos nos originais são retirados
 das cópias para não aparecerem novamente na área de encaixe. O fundo externo
@@ -303,9 +482,21 @@ src/
     types.ts            Imagens, modelos de tela e propriedades de apresentação
   hooks/                Navegação, fluxo, teclado e feedback
   services/             Integrações substituíveis, como áudio
-  styles.css            Aparência e adaptação para tablets
+  styles.css            Entrada dos estilos, com ordem explícita de carregamento
+  styles/
+    base.css            Tema, estrutura global e foco
+    selection.css       Início, anos, projetos e escolha de modo
+    guide.css           Guia, peças, checklist e ampliação
+    assembly.css        Imagens da montagem e demonstrações de giro
+    navigation.css      Setas, miniaturas e confirmação do passo
+    feedback.css        Conclusão, acessibilidade e animações compartilhadas
+    responsive.css      Adaptação da tela e movimento reduzido
 public/assets/          Imagens e ícones
 ```
+
+Os estilos permanecem na mesma ordem da versão anterior, preservando a cascata,
+os tamanhos e os efeitos. `src/main.tsx` importa somente `styles.css`; os arquivos
+da pasta `styles/` são reunidos pelo Vite, sem carregamento manual por tela.
 
 As regras de checklist e progresso ficam separadas da interface. Imagens e
 numeração compartilham `DiagramImage`; a preparação e os passos reutilizam o

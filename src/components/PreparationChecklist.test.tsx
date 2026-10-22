@@ -47,6 +47,7 @@ describe("tela de separação", () => {
         preparation={{ ...checklist, group: groups[groupIndex], groupIndex }} canAdvance
         soundEnabled={false} captionsVisible rewardVersion={0}
         onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}} onToggleSound={() => {}} onToggleCaptions={() => {}}
+        onSelectStep={() => {}}
       />,
     );
     expect(html).not.toMatch(/class="nav-button next"[^>]*disabled/);
@@ -65,6 +66,7 @@ describe("tela de separação", () => {
         preparation={checklist} canAdvance={false}
         soundEnabled={false} captionsVisible rewardVersion={0}
         onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}} onToggleSound={() => {}} onToggleCaptions={() => {}}
+        onSelectStep={() => {}}
       />,
     );
     expect(html).toContain("GRUPO 1 DE 4");
@@ -83,6 +85,7 @@ describe("tela de separação", () => {
       preparation={{ ...checklist, group, groupIndex, checkedUnitIds: new Set(getGroupUnitIds(group)) }} canAdvance
       soundEnabled={false} captionsVisible rewardVersion={0}
       onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}} onToggleSound={() => {}} onToggleCaptions={() => {}}
+      onSelectStep={() => {}}
     />);
     expect(html).toContain(groupIndex === groups.length - 1 ? "PEÇAS SEPARADAS. VAMOS MONTAR!" : "GRUPO CONCLUÍDO. PODE CONTINUAR!");
     expect(html).not.toContain("AVANÇO LIVRE PARA TESTES");
@@ -116,6 +119,7 @@ describe("tela de separação", () => {
         preparation={checklist} canAdvance={false}
         soundEnabled={false} captionsVisible={captionsVisible} rewardVersion={0}
         onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}} onToggleSound={() => {}} onToggleCaptions={() => {}}
+        onSelectStep={() => {}}
       />,
     );
     expect(html).toContain(`class="captions-button" type="button" aria-pressed="${captionsVisible}"`);

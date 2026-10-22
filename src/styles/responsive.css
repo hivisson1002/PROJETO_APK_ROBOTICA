@@ -1,0 +1,55 @@
+@media (max-height: 650px) {
+  .tablet { min-height: 0; }
+  .screen { padding-top: 14px; padding-bottom: 14px; }
+
+  .year-grid, .project-grid { padding-top: 12px; gap: 18px; }
+
+  .assembly-stage { min-height: 145px; }
+}
+
+@media (orientation: portrait) {
+  body { overflow: auto; }
+  .tablet { width: var(--app-width); height: var(--app-height); }
+  .screen { position: absolute; min-height: var(--app-height); overflow-y: auto; }
+  .year-grid, .project-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, minmax(120px, 1fr)); }
+  .project-grid { grid-template-rows: repeat(2, minmax(150px, 1fr)); }
+  .mode-layout { grid-template-columns: 1fr; gap: 10px; }
+
+  .guide-header { grid-template-columns: auto 1fr auto; }
+  .guide-heading { grid-column: 1 / -1; grid-row: 2; }
+  .guide-controls { grid-column: 3; grid-row: 1; }
+  .guide-content { grid-template-columns: 1fr; }
+  .assembly-step-layout.has-parts {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(120px, .7fr) minmax(220px, 1.3fr);
+    overflow-y: auto;
+  }
+  .parts-panel { border-right: 0; border-bottom: 1px solid rgba(23, 22, 15, .2); }
+  .guide-progress { margin: 0 8px; }
+  .assembly-stage { height: 30vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-gesture-hint {
+    animation: swipeHintStill 2.4s linear both !important;
+    animation-duration: 2.4s !important;
+  }
+  .swipe-gesture-hint .swipe-finger { animation: none !important; }
+  .orientation-captions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .orientation-captions span { grid-area: auto; animation: none !important; opacity: 1; }
+  .orientation-rotor { grid-template-columns: repeat(2, minmax(0, 1fr)); transform: none; animation: none !important; }
+  .orientation-rotor img { grid-area: auto; transform: none; animation: none !important; opacity: 1; }
+  .orientation-flip .orientation-image-after { transform: scaleX(-1); }
+  .orientation-captions .orientation-caption-turn, .orientation-replay { display: none; }
+  .orientation-demo-sequence.has-result .orientation-demo-frames { display: none; }
+  .orientation-demo-result { animation: none !important; opacity: 1; visibility: visible; }
+  .assembly-zoom-hint, .pinch-hint-left, .pinch-hint-right { animation: none !important; }
+  .reward.show {
+    transform: translate(-50%,-50%);
+    animation: rewardStill var(--step-feedback-duration, 280ms) linear both !important;
+    animation-duration: var(--step-feedback-duration, 280ms) !important;
+  }
+  .rebuild-modes .mode-button,
+  .rebuild-modes .mode-button::after { animation: none !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

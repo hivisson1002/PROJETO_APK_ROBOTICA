@@ -113,3 +113,6 @@ export const COLOR_UPDATED_ASSEMBLY_STEPS: Step[] = definitions.map(({ source, t
   imageAlt: title,
   isMicroStep: true,
 }));
+
+// O Modo 1 preserva a sequência completa, incluindo as conferências e os giros.
+export const COLOR_MODE_1_ASSEMBLY_STEPS = COLOR_UPDATED_ASSEMBLY_STEPS;

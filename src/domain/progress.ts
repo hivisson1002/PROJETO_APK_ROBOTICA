@@ -11,9 +11,9 @@ export interface StepProgress {
   progressValueText: string;
 }
 
-const isAssemblyStep = (step: Step) => !step.isPreview && !step.isPreparation;
+export const isAssemblyStep = (step: Step) => !step.isPreview && !step.isPreparation;
 
-export function countAssemblySteps(steps: Step[]): number {
+export function countAssemblySteps(steps: readonly Step[]): number {
   return steps.filter(isAssemblyStep).length;
 }
 

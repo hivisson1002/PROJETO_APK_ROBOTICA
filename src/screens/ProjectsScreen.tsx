@@ -1,5 +1,6 @@
 import { LegoDecor } from "../components/Decorations";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { ProjectPreview } from "../components/ProjectPreview";
 import { PROJECT_CARDS, PROJECT_DATA } from "../data/projects";
 import type { ProjectId } from "../domain/models";
 import type { ScreenVisibilityProps } from "../presentation/types";
@@ -43,7 +44,7 @@ export function ProjectsScreen({
             disabled={!enabled}
             onClick={() => onSelectProject(id)}
           >
-            <span className={`robot-art ${artClass}`} aria-hidden="true" />
+            <ProjectPreview project={PROJECT_DATA[id]} className={`robot-art ${artClass}`} decorative />
             <strong>{PROJECT_DATA[id].name}</strong>
           </button>
         ))}

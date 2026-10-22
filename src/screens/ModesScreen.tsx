@@ -1,5 +1,6 @@
 import { LegoDecor } from "../components/Decorations";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { ProjectPreview } from "../components/ProjectPreview";
 import type { Mode } from "../domain/models";
 import type { ModeOption, Project, ScreenVisibilityProps } from "../presentation/types";
 
@@ -42,12 +43,7 @@ export function ModesScreen({
         onHome={onHome}
       />
       <div className="mode-layout rebuilt-mode-layout">
-        <div
-          className="mode-robot"
-          role="img"
-          aria-label={`Modelo da montagem ${project.name}`}
-          style={{ backgroundPosition: project.previewPosition }}
-        />
+        <ProjectPreview project={project} className="mode-robot" />
         <div className="mode-list rebuilt-mode-list">
           {options.map(({ mode, label, description, supportSymbols, stepCount }) => (
             <button
