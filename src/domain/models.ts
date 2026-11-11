@@ -22,4 +22,6 @@ export interface Step {
   text: string;
   isPreview?: boolean;
   isPreparation?: boolean;
+  // Etapa dedicada apenas a conferir ou observar uma montagem já realizada.
+  isCheck?: boolean;
 }

@@ -121,6 +121,12 @@ demorar. O arquivo resultante fica em:
 android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+As cópias identificadas para transferência ficam em `apks/montagem-guiada-2.apk`
+e `apks/montagem-guiada-1.apk` (anterior). São arquivos locais ignorados pelo Git,
+fora da saída do Gradle para não serem apagados na próxima compilação.
+Os números diferenciam apenas os arquivos; no tablet, o nome continua
+**Montagem Guiada**, com a versão atualizada instalada sobre a anterior.
+
 O APK de depuração serve para testes; a publicação exige uma compilação
 de distribuição assinada com uma chave própria.
 
@@ -175,15 +181,25 @@ No guia, o conteúdo anterior esmaece por 280 ms e o novo aparece por 360 ms,
 mantendo a troca em 640 ms, sem pausa adicional para a estrela. Quando há
 conclusão, a estrela e o som começam durante a saída do passo atual. A estrela
 é removida assim que o próximo passo começa a entrar, sem aparecer sobre ele. Não há
-deslizamento do texto, desfoque adicional ou avanço sem toque. O cabeçalho e os
+deslizamento do texto ou desfoque adicional. O cabeçalho e os
 controles de som/legendas ficam parados. Durante a transição, as setas, miniaturas
 e a checklist não recebem novos comandos; toques repetidos não acumulam avanços.
 Voltar, saltar passos, avançar a prévia ou pular grupos sem conclusão não mostra
 a estrela e mantém a troca de 640 ms. Sair do guia, reiniciar ou escolher outro
 modo/projeto cancela as trocas e os reforços pendentes.
 
+Etapas exclusivamente de conferência ou observação são identificadas por
+`isCheck` e avançam sem estrela nem som de passagem, mantendo o esmaecimento
+de 640 ms. Encaixes e preparação de conjuntos preservam o reforço, inclusive
+quando não pedem peças novas. Nos modos agrupados, a etapa só é uma conferência
+quando todas as ações de origem também são conferências; um encaixe junto com
+sua conferência mantém o reforço. A conclusão do projeto conserva seu aviso e som.
+
 Ao concluir um grupo do checklist, a mesma transição breve confirma a conclusão e
-retorna ao grupo marcado, sem avançar automaticamente. A estrela não reserva
+avança automaticamente para o próximo grupo. A conclusão do último grupo abre o
+aviso de início e, em seguida, o primeiro passo da montagem. Voltar a um grupo
+já completo preserva as marcações
+sem provocar outro avanço automático. A estrela não reserva
 espaço no cabeçalho nem reduz a área das imagens; seu efeito acompanha os 280 ms
 da saída, sem prolongar a navegação. O som mantém as duas
 notas ascendentes, com entrada/saída suaves, duração de 420 ms e ajuste moderado
@@ -199,7 +215,17 @@ sem modificar as regras de sequência, progresso ou confirmação de peças.
 
 ## Navegação por botões ou gestos (em validação)
 
-O controle com o símbolo de uma mão, junto à legenda e ao som, ativa ou desativa
+O botão de engrenagem no canto superior direito reúne os controles de gestos,
+legendas e som. As opções começam recolhidas e deslizam à esquerda da
+engrenagem, na mesma faixa do cabeçalho, sem deslocar a montagem ou o título.
+Os quatro botões mantêm áreas de toque de pelo menos 48 × 48 pixels e
+cabem no espaço reservado aos controles. Tocar novamente, tocar fora, sair
+com o foco do teclado ou pressionar Escape recolhe a faixa. Escape devolve o
+foco à engrenagem. Abrir e fechar não altera as preferências; as opções
+recolhidas ficam fora da navegação por toque, teclado e leitor de tela.
+`GuideSettings` concentra essa apresentação e reutiliza as ações existentes.
+
+O controle com o símbolo de uma mão, dentro das configurações, ativa ou desativa
 os gestos. O padrão continua sendo navegação por botões; o ícone fica amarelo
 quando os gestos estão ativos. A escolha permanece durante a sessão do app.
 Com gestos ativados, deslize com um dedo na área central: para a esquerda avança;
@@ -290,16 +316,35 @@ e `0` permitem ampliar, reduzir e restaurar. A alteração nativa exige gerar
 e instalar novamente o APK (`npm.cmd run android:run`); o navegador não oculta
 suas próprias barras automaticamente.
 
-Ao abrir o primeiro passo de montagem de cada projeto/modo, a dica original
-compacta mostra dois pontos se afastando e a legenda `AFASTE DOIS DEDOS PARA AMPLIAR`.
+Ao abrir o primeiro passo de montagem de cada projeto/modo, uma dica mostra uma
+mão abrindo polegar e indicador na diagonal, com setas nas duas direções e a legenda
+`AFASTE DOIS DEDOS PARA AMPLIAR`. O desenho maior, o texto e o contorno escuro
+reforçam o contraste, mantendo o aviso junto à borda inferior da imagem.
 Ela dura até 4,5 segundos e desaparece antes se a imagem for tocada ou o teclado
-for usado para zoom. Não há mãos animadas, som, exercício obrigatório ou ampliação automática.
+for usado para zoom. A demonstração repete o afastamento duas vezes, sem som,
+exercício obrigatório ou ampliação automática.
 O aviso não ocupa uma linha adicional nem impede navegar sem usar a pinça. Não aparece
-na prévia, checklist ou passos seguintes. O `AA` também oculta seu texto;
+na prévia ou checklist. No Modo 1 do Disco de Newton, reaparece nos passos
+40, 42, 49 e 54 para lembrar a ampliação nos encaixes com mais detalhes.
+Nos demais modos, permanece apenas no primeiro passo. O `AA` também oculta seu texto;
 com movimento reduzido, o desenho permanece parado até a dica desaparecer.
 `PinchGestureHint` concentra o aviso visual, sem alterar o controle do zoom.
 Sua compreensão precisa ser validada com o público-alvo, sem presumir que o
 mesmo desenho ou tempo será adequado para todas as crianças.
+
+Ao tocar no botão de voltar aos modos durante um passo de montagem, aparece a
+confirmação `SAIR DA MONTAGEM?`, com o passo atual ao fundo e os controles
+bloqueados. O aviso informa que a atividade começará do início ao sair.
+Abrir ou cancelar a confirmação mantém a montagem parada: somente o pop-up
+anima sua entrada, sem executar a transição de saída e retorno do guia.
+`CONTINUAR MONTAGEM`, em amarelo (primeira opção e foco inicial), ou Escape fecham o aviso
+sem reiniciar o passo, o modo ou as marcações. `SAIR`, em vermelho suave, confirma a
+saída; escolher um modo inicia uma nova atividade, como antes. Não há contagem
+regressiva, confirmação por toque no fundo ou saída automática. Tab e Shift+Tab
+permanecem nas duas ações. O texto essencial permanece mesmo com o AA desligado.
+A prévia e a preparação mantêm o retorno direto aos modos. A regra fica em
+`application/assemblyFlow.ts`, o hook coordena a navegação e `AssemblyExitScreen`
+reutiliza a moldura e os estilos dos botões existentes.
 
 ## Montagens disponíveis
 
@@ -404,7 +449,10 @@ internos compactos, e encaixe esperado daquele passo sobre bege à direita (75%)
 tamanho ficam abaixo das peças. Os títulos `PEÇAS` e `ENCAIXE` acompanham o
 controle de legendas `AA`; as imagens mantêm suas proporções.
 Quando há apenas uma unidade no passo, a peça fica centralizada no painel,
-com nome e tamanho logo abaixo. Passos com mais peças mantêm a organização atual.
+com nome e tamanho logo abaixo. Quando há unidades repetidas da mesma peça,
+as imagens ficam uma abaixo da outra; passos com um único tipo repetido têm
+o conjunto centralizado no painel cinza. A preparação inicial mantém sua
+organização própria, sem alterar a proporção entre os painéis de peças e encaixe.
 A imagem de encaixe também fica centralizada no próprio painel, preservando
 as proporções e respeitando os limites da área disponível.
 A prévia e a checklist permanecem sem essa divisão. Quando não há peças nem
@@ -413,8 +461,12 @@ vertical, os painéis ficam empilhados, com peças acima do encaixe.
 
 Na preparação dos Modos 1 e 2, o inventário atual é apresentado em quatro grupos
 por semelhança: vigas; eixos e engrenagens; conectores e buchas; componentes
-principais. As unidades de cada tipo permanecem lado a lado e cada imagem tem
-uma checkbox ao lado. Todos os conjuntos mostram o nome da peça e, quando
+principais. O grupo de vigas tem dois blocos: à esquerda, as quatro vigas brancas
+empilhadas da menor para a maior (3, 3, 7 e 9 furos); à direita, as quatro vigas
+azuis em L. As vigas brancas reutilizam as imagens originais, com alinhamento
+quase horizontal, inclinação suave e numeração sobre os furos. Os demais grupos
+mantêm sua organização por tipo. Cada unidade tem uma checkbox ao lado.
+Todos os conjuntos mostram o nome da peça e, quando
 necessário, a referência de tamanho: por exemplo, `9 FUROS` ou `TAMANHO 4`,
 sem usar "unidades" para indicar comprimento. As vigas brancas possuem números
 sobre cada furo e a bucha amarela é identificada como `BUCHA 1/2`.
@@ -425,8 +477,48 @@ sem apagar as confirmações; os números dos furos e as descrições de
 acessibilidade permanecem. Os cartões não usam um fundo branco adicional.
 Os textos visíveis da interface são apresentados em maiúsculas, preservando os
 acentos e sem modificar os nomes dos arquivos ou os dados da montagem.
+
+Os eixos pretos de tamanhos 4 e 8 aparecem como `EIXO CURTO` e `EIXO LONGO`,
+reutilizando as imagens originais sem deformação. As réguas abaixo dos eixos
+são numeradas de 1 a 4 e de 1 a 8 em unidades LEGO; não há número isolado ao
+lado da peça para ser confundido com quantidade.
+Na preparação, os eixos usam diretamente uma escala física inicial baseada nos
+comprimentos nominais de 32 e 64 mm. A correspondência com a peça física ainda
+precisa ser conferida no tablet: as unidades CSS não garantem uma medida física
+exata em todos os dispositivos. Essa apresentação não tem botão de opção,
+valores em centímetros nem aviso técnico na tela. A pinça fica desativada nos
+eixos para preservar a escala; as outras peças da preparação permitem ampliar
+e restaurar com `1×`.
+Nos passos de montagem, a visualização dos eixos continua proporcional à área
+disponível, sem aplicar a escala física. Aparece somente o eixo solicitado,
+com borda, fundo, indicador e régua abaixo.
+O outro tamanho não é exibido como referência, para evitar confusão sobre
+quais peças precisam ser pegas.
+Na checklist, os dois compartilham um cartão com fundo transparente, como os
+demais blocos, e mantêm confirmações individuais. `AA` oculta os nomes; os números de
+tamanho fazem parte da marcação visual e permanecem, assim como os números
+dos furos das vigas. As quantidades e as sequências de montagem são preservadas.
+
+O botão `PASSO A PASSO` aparece na prévia da montagem pronta (sem o indicador
+`PRÉ-PASSO`) e em todos os grupos, permitindo pular a preparação,
+independentemente das marcações. Ele abre diretamente o primeiro passo da
+montagem do modo selecionado, sem apresentar o aviso de início. O atalho
+preserva o checklist ao retornar e não concede reforços por grupos pulados.
+
+O aviso `VAMOS MONTAR!` marca a mudança de atividade em uma moldura central sobre
+o primeiro passo, já visível ao fundo. Os controles e os gestos desse fundo ficam
+bloqueados enquanto a moldura está aberta. O aviso contém uma ilustração simples
+de encaixe e o botão `COMEÇAR`. O primeiro passo fica liberado após
+quatro segundos, ou assim que o estudante toca no botão. No fluxo normal, o
+aviso aparece uma vez por execução, inclusive nos modos sem checklist, e não ocupa espaço nos
+passos nem altera sua contagem. Voltar ou navegar por miniaturas não o repete;
+reiniciar ou selecionar um modo inicia uma nova execução. O temporizador é
+cancelado ao sair da tela, e botão e prazo compartilham uma única continuação.
+
 Ao confirmar a última unidade do grupo, aparece a estrela de reforço positivo,
-com som conforme a preferência selecionada. O aviso possui volume reforçado e
+com som conforme a preferência selecionada, e a transição abre automaticamente
+o próximo grupo ou, no último grupo, o aviso de início da montagem.
+O aviso possui volume reforçado e
 entrada/saída suaves; o botão de som continua permitindo silenciá-lo. Isso não
 modifica o volume do dispositivo. Para facilitar os testes de interface, o avanço
 está temporariamente liberado mesmo sem confirmar todas as peças, sem aviso
@@ -487,6 +579,7 @@ src/
     base.css            Tema, estrutura global e foco
     selection.css       Início, anos, projetos e escolha de modo
     guide.css           Guia, peças, checklist e ampliação
+    axle-comparison.css Comparativo proporcional dos eixos
     assembly.css        Imagens da montagem e demonstrações de giro
     navigation.css      Setas, miniaturas e confirmação do passo
     feedback.css        Conclusão, acessibilidade e animações compartilhadas

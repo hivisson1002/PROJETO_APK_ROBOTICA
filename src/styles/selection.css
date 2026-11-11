@@ -444,7 +444,7 @@ h1 {
   letter-spacing: .01em;
 }
 
-.sound-button, .captions-button, .navigation-mode-button {
+.sound-button, .captions-button, .navigation-mode-button, .settings-button {
   width: clamp(52px, 6vw, 68px);
   height: clamp(52px, 6vw, 68px);
   display: grid;
@@ -458,7 +458,7 @@ h1 {
   font-weight: 900;
 }
 
-.sound-button:active, .captions-button:active, .navigation-mode-button:active, .primary:active, .secondary:active, .nav-button:active {
+.sound-button:active, .captions-button:active, .navigation-mode-button:active, .settings-button:active, .primary:active, .secondary:active, .nav-button:active {
   transform: translateY(3px);
   box-shadow: 0 2px 0 rgba(65,48,0,.25);
 }

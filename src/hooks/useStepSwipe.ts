@@ -10,7 +10,7 @@ type StepSwipeOptions = {
   onPrevious: () => void;
 };
 
-const ignoredTargets = 'button, input, label, select, textarea, a, [role="button"], [data-zoomed="true"]';
+const ignoredTargets = 'button, input, label, select, textarea, a, [role="button"], [data-swipe-ignore], [data-zoomed="true"]';
 const point = (event: PointerEvent<HTMLDivElement>): StepSwipePoint => ({
   pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp,
 });

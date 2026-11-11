@@ -16,16 +16,91 @@ const checklist = {
 };
 
 describe("tela de separação", () => {
-  it("mostra apenas o grupo atual e repete uma imagem e uma checkbox por unidade", () => {
+  it.each(groups.map((group, index) => [index + 1, group] as const))(
+    "oferece ampliação às peças do grupo %i, preservando a escala fixa dos eixos e as confirmações",
+    (_, group) => {
+      const html = renderToStaticMarkup(<PreparationChecklist {...checklist} group={group} />);
+      const count = getGroupUnitIds(group).length;
+      const zoomCount = group.filter((part) => !part.axleSizeComparison).reduce((total, part) => total + part.quantity, 0);
+      expect(html.match(/class="assembly-zoom" data-zoomed="false"/g)).toHaveLength(zoomCount);
+      expect(html.match(/type="checkbox"/g)).toHaveLength(count);
+      expect(html.match(/aria-label="AMPLIAÇÃO:/g)).toHaveLength(zoomCount);
+      expect(html.match(/<div class="preparation-unit /g)).toHaveLength(zoomCount);
+      expect(html.match(/data-swipe-ignore="true"/g)).toHaveLength(zoomCount);
+      for (const label of html.matchAll(/<label\b[\s\S]*?<\/label>/g)) {
+        expect(label[0]).not.toContain('class="assembly-zoom"');
+      }
+      expect(html).not.toContain('class="assembly-zoom-hint"');
+      expect(html).not.toContain('class="assembly-zoom-reset"');
+    },
+  );
+
+  it("reduz a engrenagem pequena e as buchas sem alterar os tamanhos das caixas de seleção", () => {
+    for (const id of ["small-gear", "yellow-bush", "gray-spacer"]) {
+      const part = COLOR_PREPARATION_PARTS.find((item) => item.id === id)!;
+      expect(part.imageScale).toBeGreaterThan(0);
+      expect(part.imageScale).toBeLessThan(1);
+      const html = renderToStaticMarkup(<PreparationChecklist {...checklist} group={[part]} />);
+      expect(html).toContain(`transform:scale(${part.imageScale})`);
+      expect(html.match(/type="checkbox"/g)).toHaveLength(part.quantity);
+      expect(html).not.toMatch(/<input[^>]*style=/);
+    }
+  });
+
+  it("compara os dois eixos no mesmo cartão e mantém exatamente as nove confirmações do grupo", () => {
+    const group = groups[1];
+    const html = renderToStaticMarkup(<PreparationChecklist {...checklist} group={group} />);
+    expect(html.match(/type="checkbox"/g)).toHaveLength(9);
+    expect(html.match(/class="preparation-part preparation-axles"/g)).toHaveLength(1);
+    expect(html.match(/class="axle-size-row is-requested"/g)).toHaveLength(2);
+    expect(html).toContain('class="axle-size-comparison has-controls is-real-size"');
+    expect(html).toContain('style="width:33.6mm"');
+    expect(html).toContain('style="width:65.6mm"');
+    expect(html).not.toContain("3,2 CM");
+    expect(html).not.toContain("6,4 CM");
+    expect(html).not.toContain("axle-real-size-button");
+    expect(html).toContain('aria-label="EIXO CURTO, TAMANHO 4, unidade 1 de 1"');
+    expect(html).toContain('aria-label="EIXO LONGO, TAMANHO 8, unidade 1 de 1"');
+    expect(html).toContain("0 DE 9 PEÇAS LOCALIZADAS");
+    expect(html).not.toContain('class="axle-size-row is-reference"');
+  });
+
+  it("preserva a confirmação individual e o contador dos eixos", () => {
+    const html = renderToStaticMarkup(<PreparationChecklist {...checklist} group={groups[1]}
+      checkedUnitIds={new Set(["axle-4:0"])} captionsVisible={false} />);
+    expect(html.match(/checked=""/g)).toHaveLength(1);
+    expect(html).toMatch(/aria-label="EIXO CURTO, TAMANHO 4, unidade 1 de 1"[^>]*checked=""/);
+    expect(html).not.toMatch(/aria-label="EIXO LONGO, TAMANHO 8, unidade 1 de 1"[^>]*checked=""/);
+    expect(html).not.toContain('class="axle-size-caption"');
+    expect(html).toContain("1 DE 9 PEÇAS LOCALIZADAS");
+  });
+
+  it("organiza quatro vigas brancas à esquerda e quatro azuis à direita, com uma confirmação por unidade", () => {
     const html = renderToStaticMarkup(<PreparationChecklist {...checklist} />);
+    const columns = [...html.matchAll(/<article class="preparation-part preparation-beam-column"[\s\S]*?<\/article>/g)]
+      .map((match) => match[0]);
+    expect(columns).toHaveLength(2);
+    expect(columns[0]).toContain('aria-label="VIGAS BRANCAS"');
+    expect(columns[1]).toContain('aria-label="VIGAS AZUIS EM L"');
+    expect(columns[0].match(/type="checkbox"/g)).toHaveLength(4);
+    expect(columns[1].match(/type="checkbox"/g)).toHaveLength(4);
+    expect(columns[0].match(/class="preparation-beam-diagram"/g)).toHaveLength(4);
+    expect(columns[0].match(/<image /g)).toHaveLength(4);
+    expect(columns[0]).toContain('/vigas/viga-9.png"');
+    expect(columns[0]).toContain('/vigas/viga-7.png"');
+    expect(columns[0].match(/\/vigas\/viga-3.png"/g)).toHaveLength(2);
+    expect(columns[0]).not.toContain("<rect");
+    expect(columns[0]).not.toContain("<circle");
+    expect(columns[1].match(/<image /g)).toHaveLength(4);
+    const beams = [...columns[0].matchAll(/<svg class="preparation-beam-diagram"[\s\S]*?<\/svg>/g)];
+    expect(beams.map((beam) => beam[0].match(/class="beam-hole-number"/g)?.length)).toEqual([3, 3, 7, 9]);
     expect(html.match(/type="checkbox"/g)).toHaveLength(8);
-    expect(html.match(/<img /g)).toHaveLength(4);
-    expect(html.match(/<svg /g)).toHaveLength(4);
+    expect(html.match(/<svg /g)).toHaveLength(8);
     expect(html).toContain("VIGA AZUL EM L, TAMANHO 8, unidade 4 de 4");
     expect(html).not.toContain("<h3");
-    expect(html.replace(/<[^>]+>/g, " ")).toContain("VIGA AZUL EM L");
+    expect(html.replace(/<[^>]+>/g, " ")).toContain("VIGAS AZUIS EM L");
     expect(html).toContain("9 FUROS");
-    expect(html.match(/class="preparation-name"/g)).toHaveLength(groups[0].length);
+    expect(html.match(/class="preparation-name"/g)).toHaveLength(2);
     expect(html.match(/class="beam-hole-number"/g)).toHaveLength(22);
     expect(html).not.toContain("MOTOR");
     expect(html).not.toContain("MEDIDA PENDENTE");
@@ -47,7 +122,7 @@ describe("tela de separação", () => {
         preparation={{ ...checklist, group: groups[groupIndex], groupIndex }} canAdvance
         soundEnabled={false} captionsVisible rewardVersion={0}
         onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}} onToggleSound={() => {}} onToggleCaptions={() => {}}
-        onSelectStep={() => {}}
+        onSelectStep={() => {}} onStartAssembly={() => {}}
       />,
     );
     expect(html).not.toMatch(/class="nav-button next"[^>]*disabled/);
@@ -66,7 +141,7 @@ describe("tela de separação", () => {
         preparation={checklist} canAdvance={false}
         soundEnabled={false} captionsVisible rewardVersion={0}
         onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}} onToggleSound={() => {}} onToggleCaptions={() => {}}
-        onSelectStep={() => {}}
+        onSelectStep={() => {}} onStartAssembly={() => {}}
       />,
     );
     expect(html).toContain("GRUPO 1 DE 4");
@@ -85,7 +160,7 @@ describe("tela de separação", () => {
       preparation={{ ...checklist, group, groupIndex, checkedUnitIds: new Set(getGroupUnitIds(group)) }} canAdvance
       soundEnabled={false} captionsVisible rewardVersion={0}
       onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}} onToggleSound={() => {}} onToggleCaptions={() => {}}
-      onSelectStep={() => {}}
+      onSelectStep={() => {}} onStartAssembly={() => {}}
     />);
     expect(html).toContain(groupIndex === groups.length - 1 ? "PEÇAS SEPARADAS. VAMOS MONTAR!" : "GRUPO CONCLUÍDO. PODE CONTINUAR!");
     expect(html).not.toContain("AVANÇO LIVRE PARA TESTES");
@@ -119,7 +194,7 @@ describe("tela de separação", () => {
         preparation={checklist} canAdvance={false}
         soundEnabled={false} captionsVisible={captionsVisible} rewardVersion={0}
         onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}} onToggleSound={() => {}} onToggleCaptions={() => {}}
-        onSelectStep={() => {}}
+        onSelectStep={() => {}} onStartAssembly={() => {}}
       />,
     );
     expect(html).toContain(`class="captions-button" type="button" aria-pressed="${captionsVisible}"`);

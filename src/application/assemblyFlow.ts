@@ -55,7 +55,7 @@ export function decideNextStep(context: AssemblyFlowContext): NextStepDecision {
   if (isPreparing && !isLastGroup) return { type: "next-group" };
   if (context.stepIndex < context.steps.length - 1) {
     const step = context.steps[context.stepIndex];
-    return { type: "advance", reward: !step.isPreview && !step.isPreparation };
+    return { type: "advance", reward: isAssemblyStep(step) && !step.isCheck };
   }
   return { type: "complete" };
 }
@@ -75,6 +75,22 @@ export function decideSelectStep(context: AssemblyFlowContext, stepIndex: number
     return { type: "blocked" };
   }
   return { type: "select", stepIndex };
+}
+
+export function decideStartAssembly(context: AssemblyFlowContext): SelectStepDecision {
+  const current = context.steps[context.stepIndex];
+  if (!current || (!current.isPreview && !current.isPreparation)) return { type: "blocked" };
+  const stepIndex = context.steps.findIndex(isAssemblyStep);
+  return stepIndex < 0 ? { type: "blocked" } : { type: "select", stepIndex };
+}
+
+export function shouldShowAssemblyStart(steps: readonly Step[], stepIndex: number, alreadyStarted: boolean): boolean {
+  return !alreadyStarted && stepIndex >= 0 && stepIndex === steps.findIndex(isAssemblyStep);
+}
+
+export function shouldConfirmAssemblyExit(steps: readonly Step[], stepIndex: number): boolean {
+  const step = steps[stepIndex];
+  return Boolean(step && isAssemblyStep(step));
 }
 
 export function updateAssemblyProgress(

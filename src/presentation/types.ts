@@ -4,7 +4,7 @@ import type {
 } from "../domain/models";
 
 // Dados de apresentação: acrescentam imagens e controles aos modelos do domínio.
-export type ScreenName = "home" | "years" | "projects" | "modes" | "guide" | "complete";
+export type ScreenName = "home" | "years" | "projects" | "modes" | "assembly-start" | "assembly-exit" | "guide" | "complete";
 
 export interface ModeOption {
   mode: Mode;
@@ -23,11 +23,29 @@ export interface DiagramImage {
   crop?: readonly [x: number, y: number, width: number, height: number];
   holeCenters?: readonly (readonly [x: number, y: number])[];
   holeMarkers?: readonly { x: number; y: number; number: number }[];
+  holeNumberSize?: number;
+}
+
+export type AxleLength = 4 | 8;
+
+export interface AxleSizeReference {
+  length: AxleLength;
+  name: string;
+  image: DiagramImage;
+  // Enquadramento após girar a imagem original, sem editar o arquivo.
+  viewBox: readonly [x: number, y: number, width: number, height: number];
+  rotation: number;
 }
 
 export interface IllustratedPart extends DomainPart {
   sizeLabel?: string;
   image: DiagramImage;
+  // Ajuste visual da peça dentro do espaço disponível; não representa escala real.
+  imageScale?: number;
+  axleSizeComparison?: {
+    length: AxleLength;
+    references: readonly AxleSizeReference[];
+  };
 }
 
 export interface PreparationPart extends DomainPreparationPart, IllustratedPart {}
@@ -79,6 +97,10 @@ export interface Step extends DomainStep {
   orientationChanged?: boolean;
   preparationParts?: readonly PreparationPart[];
   isMicroStep?: boolean;
+  // Modos que repetem a dica de pinça neste passo, além da dica inicial.
+  pinchHintModes?: readonly Mode[];
+  // Referência da montagem que fica separada enquanto se prepara um subconjunto.
+  assemblyContext?: { image: string; imageAlt: string; modes: readonly Mode[] };
 }
 
 export interface ScreenVisibilityProps {

@@ -22,6 +22,26 @@ function renderLayout(step: Step, captionsVisible = true, mode: Mode = 1) {
 }
 
 describe("divisão entre peças e encaixe", () => {
+  it.each([1, 2, 3] as const)("mostra a referência do passo 20 somente nos passos 21 e 22 do Modo 1, ao usar o modo %i", (mode) => {
+    const steps = getSteps("color", mode).filter((step) => !step.isPreview && !step.isPreparation);
+    const withContext: number[] = [];
+    steps.forEach((step, index) => {
+      for (const captionsVisible of [true, false]) {
+        const html = renderToStaticMarkup(<AssemblyStepLayout step={step} currentAssemblyStep={index + 1}
+          mode={mode} projectIcon="" captionsVisible={captionsVisible} />);
+        const context = html.match(/<figure class="assembly-context-preview">[\s\S]*?<\/figure>/)?.[0];
+        if (mode === 1 && [21, 22].includes(index + 1)) {
+          expect(context).toContain(`src="${steps[19].image}"`);
+          expect(context).toContain(captionsVisible ? "<figcaption>DEIXE AO LADO" : '<figcaption hidden="">DEIXE AO LADO');
+          expect(html).toContain(`src="${step.image}"`);
+          expect(html.match(/class="assembly-zoom"/g)).toHaveLength(1);
+          if (captionsVisible) withContext.push(index + 1);
+        } else expect(context).toBeUndefined();
+      }
+    });
+    expect(withContext).toEqual(mode === 1 ? [21, 22] : []);
+  });
+
   it("mostra peças e tamanho à esquerda, antes do resultado do mesmo passo", () => {
     const html = renderLayout(exampleStep);
     expect(html).toContain('class="assembly-step-layout has-parts"');
@@ -74,13 +94,14 @@ describe("divisão entre peças e encaixe", () => {
     expect(html).not.toContain('class="assembly-zoom-hint"');
   });
 
-  it.each([1, 2, 3] as const)("oferece a dica de pinça somente no primeiro passo de cada projeto do modo %i", (mode) => {
+  it.each([1, 2, 3] as const)("oferece a dica inicial e repete somente nos passos escolhidos do Modo 1, ao usar o modo %i", (mode) => {
     for (const project of ["color", "excavator"] as const) {
       const steps = getSteps(project, mode).filter((step) => !step.isPreview && !step.isPreparation);
       const renderStep = (index: number) => renderToStaticMarkup(<AssemblyStepLayout
         step={steps[index]} currentAssemblyStep={index + 1} mode={mode} projectIcon="" captionsVisible active />);
-      expect(renderStep(0)).toContain('class="assembly-zoom-hint"');
-      expect(renderStep(1)).not.toContain('class="assembly-zoom-hint"');
+      const hintSteps = steps.flatMap((_, index) =>
+        renderStep(index).includes('class="assembly-zoom-hint"') ? [index + 1] : []);
+      expect(hintSteps).toEqual(project === "color" && mode === 1 ? [1, 40, 42, 49, 54] : [1]);
     }
   });
 

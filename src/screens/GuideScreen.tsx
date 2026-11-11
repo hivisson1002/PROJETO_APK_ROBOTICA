@@ -3,7 +3,7 @@ import { AssemblyStepLayout } from "../components/AssemblyStepLayout";
 import { NavigationArrow } from "../components/NavigationArrow";
 import { PreparationChecklist } from "../components/PreparationChecklist";
 import { StepTimeline } from "../components/StepTimeline";
-import { SwipeGestureIcon } from "../components/SwipeGestureIcon";
+import { GuideSettings } from "../components/GuideSettings";
 import { SwipeGestureHint } from "../components/SwipeGestureHint";
 import { StepNavigationSymbol } from "../components/StepNavigationSymbol";
 import { MODE_DETAILS } from "../domain/modes";
@@ -30,6 +30,7 @@ type GuideScreenProps = ScreenVisibilityProps & {
   soundEnabled: boolean;
   captionsVisible: boolean;
   rewardVersion: number;
+  interactionBlocked?: boolean;
   stepTransitionPhase?: StepTransitionPhase;
   navigationMode?: GuideNavigationMode;
   onToggleNavigation?: () => void;
@@ -37,6 +38,7 @@ type GuideScreenProps = ScreenVisibilityProps & {
   onPrevious: () => void;
   onNext: () => void;
   onSelectStep: (stepIndex: number) => void;
+  onStartAssembly: () => void;
   onToggleSound: () => void;
   onToggleCaptions: () => void;
 };
@@ -53,6 +55,7 @@ export function GuideScreen({
   soundEnabled,
   captionsVisible,
   rewardVersion,
+  interactionBlocked = false,
   stepTransitionPhase = "idle",
   navigationMode = "buttons",
   onToggleNavigation,
@@ -60,10 +63,12 @@ export function GuideScreen({
   onPrevious,
   onNext,
   onSelectStep,
+  onStartAssembly,
   onToggleSound,
   onToggleCaptions,
 }: GuideScreenProps) {
   const [gestureHintVisible, setGestureHintVisible] = useState(false);
+  const [settingsExpanded, setSettingsExpanded] = useState(false);
   const isTransitioning = stepTransitionPhase !== "idle";
   const step = steps[stepIndex];
   const {
@@ -74,8 +79,8 @@ export function GuideScreen({
     progressText,
   } = calculateStepProgress(steps, stepIndex);
   const showPreparation = Boolean(isPreparation && mode < 3 && preparation);
+  const showAssemblyShortcut = isPreview || isPreparation;
   const caption = showPreparation ? preparation?.group[0]?.family ?? "" : step.title;
-  const toggleCaptionsLabel = captionsVisible ? "OCULTAR LEGENDAS" : "MOSTRAR LEGENDAS";
   const isLastGroup = preparation ? preparation.groupIndex === preparation.groupCount - 1 : false;
   const groupComplete = preparation
     ? isPreparationGroupComplete(preparation.group, preparation.checkedUnitIds)
@@ -88,15 +93,13 @@ export function GuideScreen({
     : isLastStep ? "Concluir montagem" : "Ir para o próximo passo";
   const gesturesEnabled = navigationMode === "gestures";
   const swipe = useStepSwipe({
-    enabled: gesturesEnabled && active && !hidden && !isTransitioning,
+    enabled: gesturesEnabled && active && !hidden && !isTransitioning && !interactionBlocked,
     stageKey: `${mode}:${stepIndex}:${preparation?.groupIndex ?? 0}`,
     canGoNext: canAdvance,
     canGoPrevious: !isPreview,
     onNext,
     onPrevious,
   });
-  const toggleNavigationLabel = gesturesEnabled
-    ? "USAR SOMENTE BOTÕES" : "ATIVAR GESTOS: DESLIZE PARA A ESQUERDA PARA AVANÇAR E PARA A DIREITA PARA VOLTAR";
 
   return (
     <section
@@ -119,6 +122,8 @@ export function GuideScreen({
         "--step-fade-in": `${STEP_TRANSITION_TIMING.fadeIn}ms`,
       } as CSSProperties}
       aria-labelledby="guide-title"
+      inert={interactionBlocked}
+      aria-hidden={interactionBlocked || undefined}
       hidden={hidden}
     >
       <header className="guide-header">
@@ -129,7 +134,10 @@ export function GuideScreen({
           aria-label={`Voltar para a escolha dos modos. Modo ${mode} selecionado`}
           title="VOLTAR À ESCOLHA DO MODO"
         >
-          <NavigationArrow />
+          <svg className="mode-return-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <path d="M12 5L5 12L12 19M5 12H20A8 8 0 1 1 20 28H15"
+              fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <span>MODO {mode}</span>
         </button>
 
@@ -140,39 +148,19 @@ export function GuideScreen({
           </p>
         </div>
 
-        <div className="guide-controls">
-          <button className="navigation-mode-button" type="button" aria-pressed={gesturesEnabled}
-            aria-label={toggleNavigationLabel} title={toggleNavigationLabel}
-            onClick={() => {
-              setGestureHintVisible(!gesturesEnabled);
-              onToggleNavigation?.();
-            }}>
-            <SwipeGestureIcon />
-          </button>
-          <button
-            className="captions-button"
-            type="button"
-            aria-pressed={captionsVisible}
-            aria-label={toggleCaptionsLabel}
-            title={toggleCaptionsLabel}
-            aria-controls={showPreparation ? "guide-step-caption preparation-checklist" : "guide-step-caption assembly-step-layout"}
-            onClick={onToggleCaptions}
-          >
-            <span aria-hidden="true" className={captionsVisible ? "" : "captions-off"}>AA</span>
-          </button>
-          <button
-            className="sound-button"
-            type="button"
-            aria-pressed={soundEnabled}
-            aria-label={soundEnabled ? "Desativar sons" : "Ativar sons"}
-            onClick={onToggleSound}
-          >
-            {soundEnabled ? "🔊" : "🔇"}
-          </button>
-          {gesturesEnabled && gestureHintVisible && active && !hidden && (
+        <GuideSettings active={active && !hidden && !interactionBlocked}
+          expanded={settingsExpanded} onExpandedChange={setSettingsExpanded}
+          gesturesEnabled={gesturesEnabled} captionsVisible={captionsVisible} soundEnabled={soundEnabled}
+          captionsControls={showPreparation ? "guide-step-caption preparation-checklist" : "guide-step-caption assembly-step-layout"}
+          onToggleNavigation={() => {
+            setGestureHintVisible(!gesturesEnabled);
+            onToggleNavigation?.();
+          }}
+          onToggleCaptions={onToggleCaptions} onToggleSound={onToggleSound}>
+          {gesturesEnabled && gestureHintVisible && active && !hidden && !interactionBlocked && (
             <SwipeGestureHint captionsVisible={captionsVisible} onDismiss={() => setGestureHintVisible(false)} />
           )}
-        </div>
+        </GuideSettings>
       </header>
 
       <div className="guide-content" inert={isTransitioning} {...swipe}
@@ -181,22 +169,32 @@ export function GuideScreen({
           DESLIZE COM UM DEDO PARA A ESQUERDA PARA AVANÇAR OU PARA A DIREITA PARA VOLTAR.
           OS SÍMBOLOS LATERAIS TAMBÉM PERMITEM TOCAR PARA NAVEGAR. COM A IMAGEM AMPLIADA, O GESTO APENAS MOVE A IMAGEM.
         </p>}
-        <section className={`instruction-card ${showPreparation ? "preparation-card" : ""}`} aria-live="polite" aria-busy={isTransitioning}>
-          <div className="instruction-topbar">
-            <div className="step-badge">
+        <section className={`instruction-card ${showPreparation ? "preparation-card" : ""}${!captionsVisible && !isPreview && !isPreparation ? " captions-hidden" : ""}`} aria-live="polite" aria-busy={isTransitioning}>
+          <div className={`instruction-topbar${showAssemblyShortcut ? " assembly-shortcut-topbar" : ""}`}>
+            {!isPreview && <div className="step-badge">
               {showPreparation && preparation
                 ? `GRUPO ${preparation.groupIndex + 1} DE ${preparation.groupCount}`
-                : isPreview ? "PRÉ-PASSO" : isPreparation ? "PEÇAS" : `PASSO ${currentAssemblyStep}`}
-            </div>
+                : isPreparation ? "PEÇAS" : `PASSO ${currentAssemblyStep}`}
+            </div>}
             <h2 id="guide-step-caption" hidden={!captionsVisible}>{caption.toLocaleUpperCase("pt-BR")}</h2>
+            {showAssemblyShortcut && <button
+              className="primary assembly-shortcut-button"
+              type="button"
+              aria-label="Passo a passo: começar montagem"
+              disabled={isTransitioning}
+              onClick={onStartAssembly}
+            >
+              <span>PASSO A PASSO</span>
+              <span aria-hidden="true">▶</span>
+            </button>}
           </div>
 
           <p className="sr-only">{step.text}</p>
           {showPreparation && preparation ? (
-            <PreparationChecklist {...preparation} captionsVisible={captionsVisible} />
+            <PreparationChecklist {...preparation} captionsVisible={captionsVisible} active={active && !hidden && !interactionBlocked} />
           ) : (
             <AssemblyStepLayout
-              active={active && !hidden}
+              active={active && !hidden && !interactionBlocked}
               step={step}
               currentAssemblyStep={currentAssemblyStep}
               mode={mode}
@@ -228,7 +226,7 @@ export function GuideScreen({
           ) : isPreview || isPreparation ? (
             <p className="guide-intro-status" hidden={!captionsVisible}>{progressText}</p>
           ) : <StepTimeline steps={steps} stepIndex={stepIndex} projectIcon={project.icon}
-            active={active && !hidden} captionsVisible={captionsVisible}
+            active={active && !hidden && !interactionBlocked} captionsVisible={captionsVisible}
             disabled={isTransitioning} onSelectStep={onSelectStep} />}
         </div>
 
@@ -243,7 +241,7 @@ export function GuideScreen({
         </button>
       </footer>
 
-      {active && !hidden && stepTransitionPhase === "feedback" && rewardVersion > 0 && (
+      {active && !hidden && !interactionBlocked && stepTransitionPhase === "feedback" && rewardVersion > 0 && (
         <div className="guide-feedback" role="status">
           <span className="sr-only">{showPreparation ? "GRUPO CONCLUÍDO" : "PASSO CONCLUÍDO"}</span>
           <div key={rewardVersion} className="reward show" aria-hidden="true">⭐</div>

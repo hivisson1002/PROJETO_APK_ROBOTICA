@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
+import { useCallback, useMemo, useReducer } from "react";
 import {
   createPreparationState,
   groupPreparationParts,
@@ -11,7 +11,6 @@ import type { PreparationPart } from "../presentation/types";
 
 export function usePreparationChecklist(
   parts: readonly PreparationPart[],
-  onGroupComplete: () => void,
   requireConfirmation: boolean,
 ) {
   const groups = useMemo(() => groupPreparationParts(parts), [parts]);
@@ -23,13 +22,6 @@ export function usePreparationChecklist(
   );
   const group = groups[groupIndex] ?? [];
   const groupComplete = isPreparationGroupComplete(group, checkedUnitIds);
-  const notifiedCompletion = useRef(0);
-
-  useEffect(() => {
-    const isNewCompletion = completionVersion > notifiedCompletion.current;
-    notifiedCompletion.current = completionVersion;
-    if (isNewCompletion) onGroupComplete();
-  }, [completionVersion, onGroupComplete]);
 
   const onToggleUnit = useCallback((unitId: string) => {
     dispatch({ type: "toggle", unitId });
@@ -54,6 +46,7 @@ export function usePreparationChecklist(
     checkedUnitIds,
     onToggleUnit,
     groupComplete,
+    completionVersion,
     nextGroup,
     previousGroup,
     reset,

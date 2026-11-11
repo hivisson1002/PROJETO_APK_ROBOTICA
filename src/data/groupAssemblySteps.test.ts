@@ -10,6 +10,23 @@ const source: Step[] = [
 ];
 
 describe("agrupamento compartilhado das etapas", () => {
+  it("preserva o reforço de um encaixe agrupado com conferência, mesmo sem pedir novas peças", () => {
+    const mixed = [
+      { ...source[0], requiredParts: [], title: "ENCAIXE O CONJUNTO" },
+      { ...source[1], requiredParts: [], isCheck: true },
+    ];
+    const [step] = groupAssemblySteps(mixed, [{ throughSource: "2.png" }]);
+    expect(step.isCheck).toBe(false);
+    expect(step.requiredParts).toEqual([]);
+    expect(mixed[1].isCheck).toBe(true);
+  });
+
+  it("marca como conferência somente um grupo composto exclusivamente por conferências", () => {
+    const checks = source.map((step) => ({ ...step, requiredParts: [], isCheck: true }));
+    const [step] = groupAssemblySteps(checks, [{ throughSource: "2.png" }]);
+    expect(step.isCheck).toBe(true);
+  });
+
   it("só inclui dados para animação quando o modo solicita, sem afetar a versão estática", () => {
     const groups = [{ throughSource: "18.png" }, { throughSource: "20-1.png" }, { throughSource: "51.png" }];
     const staticSteps = groupAssemblySteps(COLOR_UPDATED_ASSEMBLY_STEPS, groups);

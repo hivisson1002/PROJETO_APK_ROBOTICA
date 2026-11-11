@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ScreenName } from "../presentation/types";
+import { keepsGuideVisible } from "../presentation/screenNavigation";
 
 const transitionDuration = 180;
 
@@ -15,6 +16,12 @@ export function useScreenNavigation(initialScreen: ScreenName = "home") {
 
       if (transitionTimer.current !== undefined) {
         window.clearTimeout(transitionTimer.current);
+      }
+
+      if (keepsGuideVisible(screen, nextScreen)) {
+        setScreen(nextScreen);
+        setActive(true);
+        return;
       }
 
       setActive(false);

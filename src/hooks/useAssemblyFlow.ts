@@ -1,12 +1,12 @@
-import { useCallback, useMemo, useReducer, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
-  createAssemblyProgress, decideNextStep, decidePreviousStep, decideSelectStep,
-  getAssemblyFlowStatus, updateAssemblyProgress, type AssemblyFlowContext,
+  createAssemblyProgress, decideNextStep, decidePreviousStep, decideSelectStep, decideStartAssembly,
+  getAssemblyFlowStatus, shouldConfirmAssemblyExit, shouldShowAssemblyStart, updateAssemblyProgress, type AssemblyFlowContext,
 } from "../application/assemblyFlow";
 import { REQUIRE_PREPARATION_CONFIRMATION } from "../config/preparation";
 import { getModeOptions, getSteps, PROJECT_DATA } from "../data/projects";
 import type { Mode, ProjectId } from "../domain/models";
-import type { ScreenName } from "../presentation/types";
+import type { ScreenName, Step } from "../presentation/types";
 import { usePreparationChecklist } from "./usePreparationChecklist";
 import { useStepTransition } from "./useStepTransition";
 
@@ -40,13 +40,12 @@ export function useAssemblyFlow({
     dispatchProgress({ type: "reward" });
     playPositiveFeedback();
   }, [playPositiveFeedback]);
-  const celebratePreparationGroup = useCallback(() => {
-    // Confirma o grupo no mesmo tempo de transição, sem avançar automaticamente.
-    stepTransition.start(() => {}, showPositiveFeedback);
-  }, [stepTransition.start, showPositiveFeedback]);
   const preparation = usePreparationChecklist(
-    preparationParts, celebratePreparationGroup, REQUIRE_PREPARATION_CONFIRMATION,
+    preparationParts, REQUIRE_PREPARATION_CONFIRMATION,
   );
+  const notifiedPreparationCompletion = useRef(0);
+  const assemblyStarted = useRef(false);
+  const pendingAssemblyStep = useRef<number | null>(null);
   const flowContext = useMemo<AssemblyFlowContext>(() => ({
     steps, stepIndex, mode,
     preparation: {
@@ -57,6 +56,23 @@ export function useAssemblyFlow({
     requirePreparationConfirmation: REQUIRE_PREPARATION_CONFIRMATION,
   }), [steps, stepIndex, mode, preparation.groupIndex, preparation.groupCount, preparation.groupComplete]);
   const { isPreparing, canAdvance } = getAssemblyFlowStatus(flowContext);
+
+  const beginGuide = useCallback((guideSteps: readonly Step[]) => {
+    stepTransition.cancel();
+    preparation.reset();
+    dispatchProgress({ type: "restart" });
+    assemblyStarted.current = false;
+    pendingAssemblyStep.current = shouldShowAssemblyStart(guideSteps, 0, false) ? 0 : null;
+    navigate(pendingAssemblyStep.current === null ? "guide" : "assembly-start");
+  }, [navigate, preparation.reset, stepTransition.cancel]);
+
+  const enterStep = useCallback((targetIndex: number) => {
+    dispatchProgress({ type: "select", stepIndex: targetIndex });
+    if (shouldShowAssemblyStart(steps, targetIndex, assemblyStarted.current)) {
+      pendingAssemblyStep.current = targetIndex;
+      navigate("assembly-start");
+    }
+  }, [navigate, steps]);
 
   const selectYear = useCallback(
     (selectedYear: number) => {
@@ -70,6 +86,8 @@ export function useAssemblyFlow({
     (selectedProject: ProjectId) => {
       stepTransition.cancel();
       preparation.reset();
+      assemblyStarted.current = false;
+      pendingAssemblyStep.current = null;
       setProjectId(selectedProject);
       dispatchProgress({ type: "restart" });
       navigate("modes");
@@ -79,13 +97,10 @@ export function useAssemblyFlow({
 
   const selectMode = useCallback(
     (selectedMode: Mode) => {
-      stepTransition.cancel();
-      preparation.reset();
       setMode(selectedMode);
-      dispatchProgress({ type: "restart" });
-      navigate("guide");
+      beginGuide(getSteps(projectId, selectedMode));
     },
-    [navigate, preparation.reset, stepTransition.cancel],
+    [beginGuide, projectId],
   );
 
   const previousStep = useCallback(() => {
@@ -97,7 +112,7 @@ export function useAssemblyFlow({
     });
   }, [flowContext, preparation.previousGroup, stepIndex, stepTransition.start]);
 
-  const nextStep = useCallback(() => {
+  const advanceStep = useCallback((celebratePreparation: boolean) => {
     if (!guideActive || stepTransition.isTransitioning) return;
     const decision = decideNextStep(flowContext);
     if (decision.type === "blocked") return;
@@ -109,30 +124,62 @@ export function useAssemblyFlow({
     // A estrela e o som começam na saída do passo atual, sem atrasar o próximo.
     stepTransition.start(() => {
       if (decision.type === "next-group") preparation.nextGroup();
-      else dispatchProgress({ type: "advance", reward: false });
-    }, decision.type === "advance" && decision.reward ? showPositiveFeedback : undefined);
-  }, [flowContext, guideActive, navigate, playPositiveFeedback, preparation.nextGroup,
+      else enterStep(stepIndex + 1);
+    }, celebratePreparation || (decision.type === "advance" && decision.reward) ? showPositiveFeedback : undefined);
+  }, [flowContext, guideActive, navigate, playPositiveFeedback, preparation.nextGroup, enterStep, stepIndex,
     stepTransition.isTransitioning, stepTransition.start, showPositiveFeedback]);
 
-  const restartGuide = useCallback(() => {
-    stepTransition.cancel();
-    preparation.reset();
-    dispatchProgress({ type: "restart" });
-    navigate("guide");
-  }, [navigate, preparation.reset, stepTransition.cancel]);
+  const nextStep = useCallback(() => advanceStep(false), [advanceStep]);
+
+  useEffect(() => {
+    const justCompleted = preparation.completionVersion > notifiedPreparationCompletion.current;
+    notifiedPreparationCompletion.current = preparation.completionVersion;
+    // Reagir à última marcação evita avançar novamente ao voltar a um grupo completo.
+    if (justCompleted && isPreparing && preparation.groupComplete) advanceStep(true);
+  }, [preparation.completionVersion, preparation.groupComplete, isPreparing, advanceStep]);
+
+  const restartGuide = useCallback(() => beginGuide(steps), [beginGuide, steps]);
 
   const selectStep = useCallback((selectedStepIndex: number) => {
     if (!guideActive || stepTransition.isTransitioning) return;
     const decision = decideSelectStep(flowContext, selectedStepIndex);
     if (decision.type === "blocked") return;
     // Saltar muda a visualização; não concede reforços por etapas não realizadas.
-    stepTransition.start(() => dispatchProgress(decision));
-  }, [flowContext, guideActive, stepTransition.isTransitioning, stepTransition.start]);
+    stepTransition.start(() => enterStep(decision.stepIndex));
+  }, [flowContext, guideActive, stepTransition.isTransitioning, stepTransition.start, enterStep]);
 
   const backToModes = useCallback(() => {
     stepTransition.cancel();
     navigate("modes");
   }, [navigate, stepTransition.cancel]);
+
+  const requestBackToModes = useCallback(() => {
+    stepTransition.cancel();
+    navigate(shouldConfirmAssemblyExit(steps, stepIndex) ? "assembly-exit" : "modes");
+  }, [navigate, steps, stepIndex, stepTransition.cancel]);
+
+  // Cancelar muda somente a tela: mantém o passo, as peças marcadas e o modo.
+  const cancelAssemblyExit = useCallback(() => navigate("guide"), [navigate]);
+
+  const startAssembly = useCallback(() => {
+    if (!guideActive || stepTransition.isTransitioning) return;
+    const decision = decideStartAssembly(flowContext);
+    if (decision.type === "blocked") return;
+    stepTransition.start(() => {
+      assemblyStarted.current = true;
+      pendingAssemblyStep.current = null;
+      dispatchProgress(decision);
+    });
+  }, [flowContext, guideActive, stepTransition.isTransitioning, stepTransition.start]);
+
+  const confirmAssemblyStart = useCallback(() => {
+    const targetIndex = pendingAssemblyStep.current;
+    if (targetIndex === null) return;
+    pendingAssemblyStep.current = null;
+    assemblyStarted.current = true;
+    dispatchProgress({ type: "select", stepIndex: targetIndex });
+    navigate("guide");
+  }, [navigate]);
 
   return {
     year,
@@ -153,7 +200,11 @@ export function useAssemblyFlow({
     previousStep,
     nextStep,
     selectStep,
+    startAssembly,
+    confirmAssemblyStart,
     restartGuide,
     backToModes,
+    requestBackToModes,
+    cancelAssemblyExit,
   };
 }

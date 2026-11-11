@@ -37,7 +37,13 @@
 .nav-button.previous .navigation-arrow { transform: rotate(180deg); }
 .nav-button.next { right: clamp(8px, 1.5vw, 18px); }
 .guide-footer .nav-button:active { color: #fff; transform: translateY(calc(-50% + 3px)); box-shadow: 0 2px 0 rgba(65,48,0,.22); }
-.nav-button:disabled { opacity: .46; cursor: not-allowed; transform: translateY(-50%); box-shadow: none; }
+.nav-button:disabled {
+  opacity: .46;
+  cursor: not-allowed;
+  transform: translateY(-50%);
+  box-shadow: none;
+  filter: grayscale(.7);
+}
 .nav-button[hidden] { display: none; }
 .step-navigation-symbol { width: 25px; height: 25px; }
 .nav-button.previous .step-navigation-symbol { transform: rotate(180deg); }

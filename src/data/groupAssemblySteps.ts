@@ -37,6 +37,8 @@ export function groupAssemblySteps(
       text: text ?? reference.text,
       imageAlt: title ?? reference.imageAlt,
       requiredParts: combineRequiredParts(sourceSteps),
+      // Um grupo com qualquer ação de montagem mantém seu reforço positivo.
+      isCheck: sourceSteps.every((step) => step.isCheck === true),
       orientationChanged: sourceSteps.some((step) => Boolean(step.orientationDemo || step.orientationChanged)),
       ...(includeOrientationTransitions && orientation ? { orientationTransition: orientation } : {}),
       isMicroStep: false,

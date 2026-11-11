@@ -11,6 +11,8 @@ import { HomeScreen } from "./screens/HomeScreen";
 import { ModesScreen } from "./screens/ModesScreen";
 import { ProjectsScreen } from "./screens/ProjectsScreen";
 import { YearsScreen } from "./screens/YearsScreen";
+import { AssemblyStartScreen } from "./screens/AssemblyStartScreen";
+import { AssemblyExitScreen } from "./screens/AssemblyExitScreen";
 
 export default function App() {
   const navigation = useScreenNavigation();
@@ -24,6 +26,8 @@ export default function App() {
   });
 
   const currentStep = flow.steps[flow.stepIndex];
+  const showingAssemblyStart = navigation.screen === "assembly-start";
+  const showingGuideDialog = showingAssemblyStart || navigation.screen === "assembly-exit";
 
   useGuideKeyboard({
     enabled: navigation.screen === "guide" && navigation.active && !flow.isStepTransitioning,
@@ -69,9 +73,17 @@ export default function App() {
         onSelectMode={flow.selectMode}
       />
 
+      <AssemblyStartScreen
+        active={navigation.isActive("assembly-start")}
+        hidden={navigation.isHidden("assembly-start")}
+        captionsVisible={captionsVisible}
+        onStart={flow.confirmAssemblyStart}
+      />
+
       <GuideScreen
-        active={navigation.isActive("guide")}
-        hidden={navigation.isHidden("guide")}
+        active={navigation.isActive("guide") || showingGuideDialog}
+        hidden={navigation.isHidden("guide") && !showingGuideDialog}
+        interactionBlocked={showingGuideDialog}
         project={flow.project}
         mode={flow.mode}
         stepIndex={flow.stepIndex}
@@ -84,12 +96,20 @@ export default function App() {
         stepTransitionPhase={flow.stepTransitionPhase}
         navigationMode={guideNavigationMode}
         onToggleNavigation={() => setGuideNavigationMode((current) => current === "buttons" ? "gestures" : "buttons")}
-        onBackToModes={flow.backToModes}
+        onBackToModes={flow.requestBackToModes}
         onPrevious={flow.previousStep}
         onNext={flow.nextStep}
         onSelectStep={flow.selectStep}
+        onStartAssembly={flow.startAssembly}
         onToggleSound={sound.toggle}
         onToggleCaptions={() => setCaptionsVisible((visible) => !visible)}
+      />
+
+      <AssemblyExitScreen
+        active={navigation.isActive("assembly-exit")}
+        hidden={navigation.isHidden("assembly-exit")}
+        onContinue={flow.cancelAssemblyExit}
+        onExit={flow.backToModes}
       />
 
       <CompleteScreen

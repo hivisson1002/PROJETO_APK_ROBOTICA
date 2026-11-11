@@ -30,6 +30,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .guide-screen.active .assembly-shortcut-button { animation: none !important; }
   .swipe-gesture-hint {
     animation: swipeHintStill 2.4s linear both !important;
     animation-duration: 2.4s !important;
@@ -43,7 +44,7 @@
   .orientation-captions .orientation-caption-turn, .orientation-replay { display: none; }
   .orientation-demo-sequence.has-result .orientation-demo-frames { display: none; }
   .orientation-demo-result { animation: none !important; opacity: 1; visibility: visible; }
-  .assembly-zoom-hint, .pinch-hint-left, .pinch-hint-right { animation: none !important; }
+  .assembly-zoom-hint, .pinch-hint-hand, .pinch-hint-upper-arrow, .pinch-hint-lower-arrow { animation: none !important; }
   .reward.show {
     transform: translate(-50%,-50%);
     animation: rewardStill var(--step-feedback-duration, 280ms) linear both !important;

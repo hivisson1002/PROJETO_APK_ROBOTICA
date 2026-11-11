@@ -9,17 +9,20 @@ type ZoomableAssemblyProps = {
   active: boolean;
   showGestureHint?: boolean;
   captionsVisible?: boolean;
+  ariaLabel?: string;
 };
 
 const PINCH_HINT_DURATION_MS = 4500;
 
 // A ampliação é local: não desloca a navegação nem altera os dados da montagem.
-export function ZoomableAssembly({ children, active, showGestureHint = false, captionsVisible = true }: ZoomableAssemblyProps) {
+export function ZoomableAssembly({ children, active, showGestureHint = false, captionsVisible = true,
+  ariaLabel = "AMPLIAÇÃO DA MONTAGEM" }: ZoomableAssemblyProps) {
   const [zoom, setZoom] = useState(INITIAL_IMAGE_ZOOM);
   const [hintVisible, setHintVisible] = useState(showGestureHint && active);
   const currentZoom = useRef(zoom);
   const viewport = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, ZoomPoint>());
+  const suppressClick = useRef(false);
   const instructionId = useId();
 
   function updateZoom(next: ImageZoom) {
@@ -63,7 +66,8 @@ export function ZoomableAssembly({ children, active, showGestureHint = false, ca
 
   function pointerDown(event: PointerEvent<HTMLDivElement>) {
     if (!active || event.button !== 0 || pointers.current.size >= 2
-      || (event.target instanceof Element && event.target.closest("button"))) return;
+      || (event.target instanceof Element && event.target.closest("button, input, select, textarea, a"))) return;
+    suppressClick.current = pointers.current.size > 0 || currentZoom.current.scale > 1;
     setHintVisible(false);
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -111,8 +115,15 @@ export function ZoomableAssembly({ children, active, showGestureHint = false, ca
   }
 
   return <div ref={viewport} className="assembly-zoom" data-zoomed={zoom.scale > 1}
-    role="group" aria-label="AMPLIAÇÃO DA MONTAGEM" aria-describedby={instructionId}
+    role="group" aria-label={ariaLabel} aria-describedby={instructionId}
     tabIndex={active ? 0 : -1} onKeyDown={keyDown}
+    onClickCapture={(event) => {
+      // A pinça e o arraste não devem marcar uma peça do checklist.
+      if (suppressClick.current && !(event.target instanceof Element && event.target.closest("button"))) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
     onPointerDown={pointerDown} onPointerMove={pointerMove}
     onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}>
     <span id={instructionId} className="sr-only">
@@ -126,7 +137,11 @@ export function ZoomableAssembly({ children, active, showGestureHint = false, ca
     {hintVisible && active && <PinchGestureHint captionsVisible={captionsVisible} durationMs={PINCH_HINT_DURATION_MS} />}
     {zoom.scale > 1 && <button className="assembly-zoom-reset" type="button"
       aria-label="VOLTAR AO TAMANHO ORIGINAL" title="VOLTAR AO TAMANHO ORIGINAL"
-      onClick={resetZoom}>
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        resetZoom();
+      }}>
       <span aria-hidden="true">↺ 1×</span>
     </button>}
   </div>;

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { COLOR_PREPARATION_PARTS } from "../data/preparationParts";
 import { getSteps, PROJECT_DATA } from "../data/projects";
-import { groupPreparationParts } from "../domain/preparation";
+import { getGroupUnitIds, groupPreparationParts } from "../domain/preparation";
 import type { Mode } from "../domain/models";
 import type { StepTransitionPhase } from "../presentation/stepTransition";
 import type { GuideNavigationMode } from "../presentation/stepSwipe";
@@ -10,10 +10,10 @@ import { GuideScreen } from "./GuideScreen";
 
 const groups = groupPreparationParts(COLOR_PREPARATION_PARTS);
 
-function renderGuide(mode: Mode, stepIndex: number, captionsVisible: boolean, stepTransitionPhase: StepTransitionPhase = "idle", rewardVersion = 0, navigationMode: GuideNavigationMode = "buttons") {
+function renderGuide(mode: Mode, stepIndex: number, captionsVisible: boolean, stepTransitionPhase: StepTransitionPhase = "idle", rewardVersion = 0, navigationMode: GuideNavigationMode = "buttons", groupIndex = 0, checkedUnitIds = new Set<string>(), interactionBlocked = false) {
   const preparation = mode < 3 && stepIndex === 1 ? {
-    group: groups[0], groupIndex: 0, groupCount: groups.length,
-    checkedUnitIds: new Set<string>(), onToggleUnit: () => {},
+    group: groups[groupIndex], groupIndex, groupCount: groups.length,
+    checkedUnitIds, onToggleUnit: () => {},
   } : undefined;
   return renderToStaticMarkup(
     <GuideScreen
@@ -22,13 +22,77 @@ function renderGuide(mode: Mode, stepIndex: number, captionsVisible: boolean, st
       preparation={preparation} canAdvance={!preparation}
       soundEnabled={false} captionsVisible={captionsVisible} rewardVersion={rewardVersion}
       stepTransitionPhase={stepTransitionPhase}
+      interactionBlocked={interactionBlocked}
       navigationMode={navigationMode} onToggleNavigation={() => {}}
       onBackToModes={() => {}} onPrevious={() => {}} onNext={() => {}}
-      onSelectStep={() => {}}
+      onSelectStep={() => {}} onStartAssembly={() => {}}
       onToggleSound={() => {}} onToggleCaptions={() => {}}
     />,
   );
 }
+
+describe("primeiro passo ao fundo do aviso de início", () => {
+  it.each([1, 2, 3] as const)("mantém o passo 1 visível, sem interação ou dica de pinça antecipada, no modo %i", (mode) => {
+    const first = getSteps("color", mode).findIndex((step) => !step.isPreview && !step.isPreparation);
+    const html = renderGuide(mode, first, true, "idle", 0, "gestures", 0, new Set(), true);
+    const section = html.match(/<section[^>]*data-screen="guide"[^>]*>/)?.[0];
+    expect(section).toContain('inert=""');
+    expect(section).toContain('aria-hidden="true"');
+    expect(section).not.toMatch(/\shidden=/);
+    expect(html).toContain("PASSO 1");
+    expect(html).toContain("assembly-step-layout");
+    expect(html).toContain('class="assembly-zoom"');
+    expect(html).toContain('tabindex="-1"');
+    expect(html).not.toContain('class="assembly-zoom-hint"');
+    expect(html).not.toContain('class="preparation-checklist"');
+    expect(html).not.toContain('class="guide-feedback"');
+  });
+});
+
+describe("atalho para começar a montagem", () => {
+  it.each([1, 2, 3] as const)("oferece PASSO A PASSO na prévia, sem PRÉ-PASSO, no modo %i", (mode) => {
+    for (const captions of [true, false]) {
+      const html = renderGuide(mode, 0, captions);
+      expect(html).toContain('aria-label="Passo a passo: começar montagem"');
+      expect(html).toContain("PASSO A PASSO");
+      expect(html).not.toContain("PRÉ-PASSO");
+      expect(html).not.toContain('class="step-badge"');
+      expect(html).toContain("preview-stage");
+      expect(html).not.toContain('class="preparation-checklist"');
+    }
+  });
+
+  it.each([1, 2] as const)("oferece o atalho em todos os grupos do modo %i, independentemente das marcações e legendas", (mode) => {
+    groups.forEach((group, groupIndex) => {
+      const unitIds = getGroupUnitIds(group);
+      for (const checked of [[], unitIds.slice(0, 1), unitIds]) {
+        for (const captions of [true, false]) {
+          const html = renderGuide(mode, 1, captions, "idle", 0, "buttons", groupIndex, new Set(checked));
+          const topbar = html.match(/<div class="instruction-topbar assembly-shortcut-topbar">[\s\S]*?<\/button>/)?.[0];
+          expect(topbar).toContain(`GRUPO ${groupIndex + 1} DE ${groups.length}`);
+          expect(topbar).toContain('aria-label="Passo a passo: começar montagem"');
+          expect(topbar).toContain("PASSO A PASSO");
+          expect(topbar).toContain('<span aria-hidden="true">▶</span>');
+          expect(topbar).not.toContain('disabled=""');
+          expect(html.match(/aria-label="Passo a passo: começar montagem"/g)).toHaveLength(1);
+        }
+      }
+    });
+  });
+
+  it("protege o atalho durante a transição e o limita à prévia e preparação", () => {
+    for (const phase of ["leaving", "feedback", "entering"] as const) {
+      expect(renderGuide(1, 1, true, phase))
+        .toMatch(/aria-label="Passo a passo: começar montagem" disabled=""/);
+    }
+    for (const mode of [1, 2, 3] as const) {
+      for (const index of [2]) {
+        expect(renderGuide(mode, index, true)).not.toContain('aria-label="Passo a passo: começar montagem"');
+      }
+    }
+    expect(renderGuide(3, 1, true)).not.toContain('aria-label="Passo a passo: começar montagem"');
+  });
+});
 
 describe("escolha entre botões e gestos", () => {
   it.each([1, 2, 3] as const)("mantém os botões como padrão no modo %i", (mode) => {
@@ -87,13 +151,31 @@ describe("escolha entre botões e gestos", () => {
 });
 
 describe("legendas em todo o guia", () => {
+  it.each([1, 2, 3] as const)("libera a faixa do título somente na montagem sem legendas, preservando PASSO no modo %i", (mode) => {
+    const steps = getSteps("color", mode);
+    steps.forEach((step, index) => {
+      const visible = renderGuide(mode, index, true);
+      const hidden = renderGuide(mode, index, false);
+      expect(visible).not.toContain(" captions-hidden");
+      if (step.isPreview || step.isPreparation) {
+        expect(hidden).not.toContain(" captions-hidden");
+      } else {
+        expect(hidden).toContain(" captions-hidden");
+        expect(hidden).toMatch(/class="step-badge">PASSO \d+<\/div>/);
+        expect(hidden).toContain('id="assembly-step-layout"');
+      }
+    });
+  });
+
   it.each([1, 2, 3] as const)("identifica o modo %i com um botão de retorno compacto", (mode) => {
     const html = renderGuide(mode, 0, true);
     const button = html.match(/<button[^>]*class="guide-modes-button"[\s\S]*?<\/button>/)?.[0];
     expect(button).toBeDefined();
-    expect(button).toContain(`MODO ${mode}`);
+    expect(button).toContain(`<span>MODO ${mode}</span>`);
     expect(button).toContain(`Voltar para a escolha dos modos. Modo ${mode} selecionado`);
-    expect(button).toContain('class="navigation-arrow"');
+    expect(button).toContain('class="mode-return-icon"');
+    expect(button).not.toContain('class="mode-cards-icon"');
+    expect(button).not.toContain('class="navigation-arrow"');
     expect(button).not.toContain("🧩");
   });
 
@@ -105,7 +187,8 @@ describe("legendas em todo o guia", () => {
       expect(hidden).toContain('<h2 id="guide-step-caption" hidden="">');
       expect(visible).toContain('aria-label="OCULTAR LEGENDAS"');
       expect(hidden).toContain('aria-label="MOSTRAR LEGENDAS"');
-      expect(hidden).toContain('class="step-badge"');
+      if (getSteps("color", mode)[stepIndex].isPreview) expect(hidden).not.toContain('class="step-badge"');
+      else expect(hidden).toContain('class="step-badge"');
       expect(hidden).toContain('class="sound-button"');
       expect(hidden).toContain('class="nav-button next"');
       // Ocultar texto não oculta o modelo nem a checklist.
@@ -154,7 +237,8 @@ describe("apresentação durante a troca de passos", () => {
     const html = renderGuide(1, 2, true);
     expect(html).toContain('data-step-transition="idle"');
     expect(html).toContain('aria-live="polite" aria-busy="false"');
-    expect(html).not.toContain('inert=""');
+    expect(html.match(/<section[^>]*data-screen="guide"[^>]*>/)?.[0]).not.toContain('inert=""');
+    expect(html).toContain('<div class="guide-content">');
     expect(html.match(/<button[^>]*class="nav-button next"[^>]*>/)?.[0]).not.toContain("disabled");
   });
 });

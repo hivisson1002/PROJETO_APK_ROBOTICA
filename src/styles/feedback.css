@@ -49,3 +49,36 @@
   8% { opacity: .6; }
   20%, 100% { opacity: 0; transform: scale(1.04); }
 }
+.assembly-start-screen, .assembly-exit-screen { z-index: 10; align-items: center; justify-content: center; background: transparent; }
+.assembly-start-card, .assembly-exit-card {
+  width: min(620px, 100%);
+  padding: clamp(20px, 4vh, 40px);
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2vh, 20px);
+  text-align: center;
+  font-family: var(--readable-font);
+}
+.assembly-start-illustration { width: clamp(160px, 24vw, 280px); max-height: 25vh; }
+.assembly-start-card h1, .assembly-exit-card h1 { font-family: var(--readable-font); font-size: clamp(28px, 4vw, 48px); font-weight: 900; }
+.assembly-start-card p, .assembly-exit-card p { margin: 0; font-size: clamp(16px, 2vw, 22px); font-weight: 700; }
+.assembly-exit-illustration { width: clamp(80px, 12vw, 120px); max-height: 18vh; }
+.assembly-exit-actions { display: grid; width: 100%; gap: 16px; }
+.assembly-exit-actions button { min-height: 56px; width: 100%; font-size: clamp(16px, 2vw, 22px); }
+.assembly-exit-actions .secondary { background: #f2a097; }
+.assembly-exit-screen.active { animation: assemblyExitIn .23s ease both; }
+@keyframes assemblyExitIn {
+  from { opacity: 0; transform: translateX(22px); }
+  to { opacity: 1; transform: none; }
+}
+.assembly-start-continue { min-width: min(240px, 100%); display: flex; justify-content: center; align-items: center; gap: 12px; }
+.assembly-start-piece { transform: translateY(24px); }
+.assembly-start-arrow { opacity: 0; }
+.assembly-start-screen.active .assembly-start-piece { animation: assemblyStartJoin 2.5s ease-in-out both; }
+.assembly-start-screen.active .assembly-start-arrow { animation: assemblyStartArrow 2.5s ease-in-out both; }
+@keyframes assemblyStartJoin { 0%, 20% { transform: translateY(0); } 65%, 100% { transform: translateY(24px); } }
+@keyframes assemblyStartArrow { 0%, 30% { opacity: 1; } 55%, 100% { opacity: 0; } }

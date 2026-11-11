@@ -19,8 +19,10 @@ export function AssemblyStepLayout({
 }: AssemblyStepLayoutProps) {
   const showParts = !step.isPreview && !step.isPreparation
     && Boolean(step.requiredParts?.length || step.partsImage || step.sizeImage || step.parts.length);
+  const context = step.assemblyContext?.modes.includes(mode) ? step.assemblyContext : undefined;
   const stage = <ZoomableAssembly key={`${mode}:${currentAssemblyStep}:${step.title}`} active={active}
-    showGestureHint={currentAssemblyStep === 1 && !step.isPreview && !step.isPreparation}
+    showGestureHint={(currentAssemblyStep === 1 || Boolean(step.pinchHintModes?.includes(mode)))
+      && !step.isPreview && !step.isPreparation}
     captionsVisible={captionsVisible}>
     <AssemblyStage
       step={step} currentAssemblyStep={currentAssemblyStep} mode={mode} projectIcon={projectIcon}
@@ -37,6 +39,10 @@ export function AssemblyStepLayout({
           {stage}
         </section>
       </> : stage}
+      {context && <figure className="assembly-context-preview">
+        <img src={context.image} alt={context.imageAlt} draggable={false} />
+        <figcaption hidden={!captionsVisible}>DEIXE AO LADO</figcaption>
+      </figure>}
     </div>
   );
 }

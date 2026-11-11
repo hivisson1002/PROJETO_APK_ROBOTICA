@@ -3,6 +3,15 @@ import { describe, expect, it } from "vitest";
 import { ZoomableAssembly } from "./ZoomableAssembly";
 
 describe("área de ampliação", () => {
+  it("identifica a peça quando a área é reutilizada na preparação", () => {
+    const html = renderToStaticMarkup(<ZoomableAssembly active ariaLabel="AMPLIAÇÃO: BUCHA 1/2">
+      <img src="/bucha.png" alt="" />
+    </ZoomableAssembly>);
+    expect(html).toContain('aria-label="AMPLIAÇÃO: BUCHA 1/2"');
+    expect(html).not.toContain('aria-label="AMPLIAÇÃO DA MONTAGEM"');
+    expect(html).toContain('translate(0px, 0px) scale(1)');
+  });
+
   it("começa no tamanho original, sem ocupar uma nova linha de controles", () => {
     const html = renderToStaticMarkup(<ZoomableAssembly active><img src="/montagem.png" alt="MONTAGEM" /></ZoomableAssembly>);
     expect(html).toContain('class="assembly-zoom" data-zoomed="false"');
@@ -19,14 +28,15 @@ describe("área de ampliação", () => {
     expect(html).toContain('data-zoomed="false"');
   });
 
-  it("restaura o primeiro efeito compacto com dois pontos, sem som ou zoom automático", () => {
+  it("demonstra uma mão abrindo polegar e indicador na diagonal, sem som ou zoom automático", () => {
     const html = renderToStaticMarkup(<ZoomableAssembly active showGestureHint><span>MONTAGEM</span></ZoomableAssembly>);
     expect(html).toContain('class="assembly-zoom-hint" aria-hidden="true"');
     expect(html).toContain('--pinch-hint-duration:4500ms');
     expect(html).toContain("AFASTE DOIS DEDOS PARA AMPLIAR");
-    expect(html).toContain('viewBox="0 0 72 40"');
-    expect(html).toContain('class="pinch-hint-left"');
-    expect(html).toContain('class="pinch-hint-right"');
+    expect(html).toContain('viewBox="0 0 112 104"');
+    expect(html.match(/class="pinch-hint-hand"/g)).toHaveLength(1);
+    expect(html).toContain('class="pinch-hint-upper-arrow"');
+    expect(html).toContain('class="pinch-hint-lower-arrow"');
     expect(html).toContain('translate(0px, 0px) scale(1)');
     expect(html).not.toContain("<audio");
   });
@@ -37,7 +47,8 @@ describe("área de ampliação", () => {
     </ZoomableAssembly>);
     expect(html).toContain('class="assembly-zoom-hint"');
     expect(html).not.toContain("AFASTE DOIS DEDOS PARA AMPLIAR");
-    expect(html).toContain('viewBox="0 0 72 40"');
+    expect(html).toContain('viewBox="0 0 112 104"');
+    expect(html.match(/class="pinch-hint-hand"/g)).toHaveLength(1);
   });
 
   it("não exibe a dica fora do primeiro passo nem quando o guia está inativo", () => {
