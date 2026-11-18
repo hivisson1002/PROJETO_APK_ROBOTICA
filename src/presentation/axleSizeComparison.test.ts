@@ -1,14 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { COLOR_PREPARATION_PARTS } from "../data/preparationParts";
-import { getAxleComparisonRows, getAxleLengthMillimeters, getAxleReferenceWidth } from "./axleSizeComparison";
+import { getAxleComparisonRows, getAxleLengthMillimeters, getAxleReferenceWidth, getPhysicalDisplayScale } from "./axleSizeComparison";
 
 const shortAxle = COLOR_PREPARATION_PARTS.find((part) => part.id === "axle-4")!;
 const longAxle = COLOR_PREPARATION_PARTS.find((part) => part.id === "axle-8")!;
 
 describe("comparação de comprimento dos eixos", () => {
-  it.each([[4, 32], [8, 64]] as const)("converte o eixo %i para seu comprimento nominal em milímetros", (length, millimeters) => {
+  it.each([[4, 31], [8, 63]] as const)("usa a medida física informada do eixo %i em milímetros", (length, millimeters) => {
     expect(getAxleLengthMillimeters(length)).toBe(millimeters);
   });
+
+  it("compensa a escala lógica do tablet para mostrar os comprimentos físicos", () => {
+    const dpi = 175.172;
+    const ratio = 1.25;
+    const scale = getPhysicalDisplayScale(dpi, ratio);
+    expect(scale).toBeCloseTo(1.45977, 4);
+    for (const length of [4, 8] as const) {
+      const target = getAxleLengthMillimeters(length);
+      const cssPixels = target * 96 / 25.4 * scale;
+      const physicalMillimeters = cssPixels * ratio / dpi * 25.4;
+      expect(physicalMillimeters).toBeCloseTo(target);
+    }
+  });
+
+  it.each([[NaN, 1], [0, 1], [-1, 1], [160, 0], [160, Infinity], [160, -1]])(
+    "mantém a escala de referência se as métricas não forem válidas (%s, %s)", (dpi, ratio) => {
+      expect(getPhysicalDisplayScale(dpi, ratio)).toBe(1);
+    });
 
   it("mostra o tamanho 8 com o dobro do comprimento do 4", () => {
     expect(getAxleReferenceWidth(8)).toBe(getAxleReferenceWidth(4) * 2);

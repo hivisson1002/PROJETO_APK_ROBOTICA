@@ -49,6 +49,13 @@
   8% { opacity: .6; }
   20%, 100% { opacity: 0; transform: scale(1.04); }
 }
+.guide-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: rgba(23, 22, 15, .65);
+  pointer-events: none;
+}
 .assembly-start-screen, .assembly-exit-screen { z-index: 10; align-items: center; justify-content: center; background: transparent; }
 .assembly-start-card, .assembly-exit-card {
   width: min(620px, 100%);

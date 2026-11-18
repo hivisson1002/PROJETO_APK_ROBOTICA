@@ -4,6 +4,44 @@ import { createStepSwipe, type StepSwipePoint } from "./stepSwipe";
 const point = (x: number, y = 100, time = 0, pointerId = 1): StepSwipePoint => ({ x, y, time, pointerId });
 
 describe("gestos de navegação entre passos", () => {
+  it("suprime o clique posterior ao deslize sem bloquear o próximo toque normal", () => {
+    const swipe = createStepSwipe();
+    swipe.begin(point(200), true);
+    expect(swipe.end(point(80, 100, 400))).toBe("next");
+    expect(swipe.consumeClick()).toBe(true);
+    expect(swipe.consumeClick()).toBe(false);
+    swipe.begin(point(200, 100, 500), true);
+    expect(swipe.end(point(203, 102, 600))).toBeUndefined();
+    expect(swipe.consumeClick()).toBe(false);
+  });
+
+  it.each([[180, 100], [190, 200]])("não marca uma peça ao terminar um arraste curto ou vertical: %j", (x, y) => {
+    const swipe = createStepSwipe();
+    swipe.begin(point(200), true);
+    expect(swipe.end(point(x, y, 400))).toBeUndefined();
+    expect(swipe.consumeClick()).toBe(true);
+  });
+
+  it("preserva o clique dos controles e limpa a supressão ao reiniciar", () => {
+    const swipe = createStepSwipe();
+    swipe.begin(point(200), false);
+    swipe.end(point(200, 100, 100));
+    expect(swipe.consumeClick()).toBe(false);
+    swipe.begin(point(200), true);
+    swipe.end(point(80, 100, 400));
+    swipe.reset();
+    expect(swipe.consumeClick()).toBe(false);
+  });
+
+  it("uma pinça sobre as peças não navega nem marca o checklist", () => {
+    const swipe = createStepSwipe();
+    swipe.begin(point(200), true);
+    swipe.begin(point(300, 100, 20, 2), true);
+    swipe.end(point(100, 100, 200));
+    swipe.end(point(400, 100, 300, 2));
+    expect(swipe.consumeClick()).toBe(true);
+  });
+
   it.each([
     [200, 80, "next"], [80, 200, "previous"], [200, 136, "next"],
   ] as const)("reconhece o arraste horizontal de %i a %i como %s", (start, end, expected) => {

@@ -6,13 +6,14 @@ Aplicativo de apoio a estudantes com TEA e TDAH durante atividades de robótica 
 
 O protótipo utiliza React e TypeScript, com integração Android pelo Capacitor. A interface original permanece preservada pela tag `v1.0.0-prototipo`.
 
-Versão estável de referência: **1.1.0**, identificada pela tag `v1.1.0`.
-É a base validada para continuar o desenvolvimento e os testes na instituição,
-não uma declaração de que todos os requisitos foram implementados. No desenvolvimento
-atual, o Disco de Newton possui 55 passos no Modo 1, 29 no Modo 2 e 16 no
-Modo 3, todos com as imagens atualizadas. O avanço da checklist
-permanece liberado, sem o aviso de testes. As transições lentas e o desfoque
-experimental não fazem parte da tag estável de referência.
+Versão estável atual: tag **`estavel-2026-11-18`**, com `main` e `develop`
+sincronizadas após as verificações. A versão interna do aplicativo continua
+**1.1.0**; a tag `v1.1.0` preserva uma base estável anterior.
+Este marco permite continuar o desenvolvimento e os testes na instituição,
+sem indicar que todos os requisitos ou a validação pedagógica foram concluídos.
+O Disco de Newton possui 55 passos no Modo 1, 29 no Modo 2 e 16 no Modo 3,
+com as imagens atualizadas. O avanço da checklist permanece liberado,
+sem o aviso de testes.
 
 Tecnologias configuradas:
 
@@ -121,8 +122,11 @@ demorar. O arquivo resultante fica em:
 android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-As cópias identificadas para transferência ficam em `apks/montagem-guiada-2.apk`
-e `apks/montagem-guiada-1.apk` (anterior). São arquivos locais ignorados pelo Git,
+As cópias anteriores identificadas para transferência ficam em
+`apks/montagem-guiada-1.apk`, `apks/montagem-guiada-2.apk` e
+`apks/montagem-guiada-3.apk`. Elas preservam os respectivos momentos de teste;
+para obter o código atual, gere novamente `app-debug.apk` pelo comando acima.
+São arquivos locais ignorados pelo Git,
 fora da saída do Gradle para não serem apagados na próxima compilação.
 Os números diferenciam apenas os arquivos; no tablet, o nome continua
 **Montagem Guiada**, com a versão atualizada instalada sobre a anterior.
@@ -249,8 +253,10 @@ tem a mesma ação de concluir pela seta. O teclado continua disponível.
 
 Um movimento precisa ter ao menos 64 pixels, ser predominantemente horizontal
 e durar até 1,2 s. Toques, rolagem vertical e pinças não mudam o passo. Com zoom
-ativo, arrastar continua movendo apenas a imagem. Botões, links, checkboxes e
-seus rótulos não iniciam swipes; a barra de miniaturas fica fora da área de gestos
+ativo, arrastar continua movendo apenas a imagem. Na separação, as imagens e
+os rótulos das peças permitem deslizar entre grupos. Um arraste ou uma pinça
+não marca o checklist; um toque normal continua confirmando a peça. Botões,
+links e as próprias caixas de seleção não iniciam swipes; a barra de miniaturas fica fora da área de gestos
 e mantém sua rolagem. Trocar o modo de navegação, mudar de etapa ou sair do guia
 cancela o reconhecimento pendente.
 
@@ -320,6 +326,8 @@ Ao abrir o primeiro passo de montagem de cada projeto/modo, uma dica mostra uma
 mão abrindo polegar e indicador na diagonal, com setas nas duas direções e a legenda
 `AFASTE DOIS DEDOS PARA AMPLIAR`. O desenho maior, o texto e o contorno escuro
 reforçam o contraste, mantendo o aviso junto à borda inferior da imagem.
+A faixa amarela e o desenho azul reforçam a visibilidade da animação sem
+escurecer a página. Os toques, os gestos e a navegação continuam disponíveis.
 Ela dura até 4,5 segundos e desaparece antes se a imagem for tocada ou o teclado
 for usado para zoom. A demonstração repete o afastamento duas vezes, sem som,
 exercício obrigatório ou ampliação automática.
@@ -482,10 +490,15 @@ Os eixos pretos de tamanhos 4 e 8 aparecem como `EIXO CURTO` e `EIXO LONGO`,
 reutilizando as imagens originais sem deformação. As réguas abaixo dos eixos
 são numeradas de 1 a 4 e de 1 a 8 em unidades LEGO; não há número isolado ao
 lado da peça para ser confundido com quantidade.
-Na preparação, os eixos usam diretamente uma escala física inicial baseada nos
-comprimentos nominais de 32 e 64 mm. A correspondência com a peça física ainda
-precisa ser conferida no tablet: as unidades CSS não garantem uma medida física
-exata em todos os dispositivos. Essa apresentação não tem botão de opção,
+Na preparação, os eixos usam as medidas físicas informadas nos testes: 31 mm
+para o eixo 4 e 63 mm para o eixo 8. O plugin Android local `PhysicalDisplay`
+consulta a densidade física da tela; o serviço `physicalDisplay` calcula a
+compensação usando a razão de pixels do WebView e a aplica somente aos eixos
+em escala física. Isso corrige o tamanho reduzido causado pelas unidades CSS
+sem alterar a escala do aplicativo inteiro ou identificar modelos de tablet
+por valores fixos. No navegador ou sem o plugin, mantém-se a referência CSS.
+A correspondência final deve ser conferida com a peça, pois depende da precisão
+das métricas informadas pelo aparelho. Essa apresentação não tem botão de opção,
 valores em centímetros nem aviso técnico na tela. A pinça fica desativada nos
 eixos para preservar a escala; as outras peças da preparação permitem ampliar
 e restaurar com `1×`.
@@ -514,6 +527,10 @@ aviso aparece uma vez por execução, inclusive nos modos sem checklist, e não 
 passos nem altera sua contagem. Voltar ou navegar por miniaturas não o repete;
 reiniciar ou selecionar um modo inicia uma nova execução. O temporizador é
 cancelado ao sair da tela, e botão e prazo compartilham uma única continuação.
+
+Somente os avisos `VAMOS MONTAR!` e `SAIR DA MONTAGEM?` escurecem toda a página
+ao fundo, com opacidade de 65%. A dica de pinça e as transições entre passos
+não aplicam esse escurecimento.
 
 Ao confirmar a última unidade do grupo, aparece a estrela de reforço positivo,
 com som conforme a preferência selecionada, e a transição abre automaticamente
@@ -631,5 +648,9 @@ gere novamente o aplicativo.
 - `feature/*`: branches temporárias para cada etapa, criadas a partir de `develop`;
 - `v1.0.0-prototipo`: marco original preservado.
 - `v1.1.0`: base estável com painéis de peças/encaixe e a sequência atualizada do Modo 1.
+- `estavel-2026-11-18`: versão estável atual, com os ajustes de preparação,
+  escala física dos eixos, gestos e avisos de início/saída.
 
-As alterações são validadas na branch de funcionalidade antes de serem integradas em `develop` e `main`.
+As alterações partem de `develop`, diretamente ou em uma branch `feature/*`.
+Depois de validadas e integradas em `develop`, são promovidas para `main`.
+As tags estáveis preservam os marcos anteriores sem serem movidas.

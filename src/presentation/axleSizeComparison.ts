@@ -6,9 +6,16 @@ export function getAxleReferenceWidth(length: AxleLength): number {
   return AXLE_COMPARISON_FULL_WIDTH * length / 8;
 }
 
-// Comprimento nominal: cada unidade LEGO corresponde a aproximadamente 8 mm.
+// Medidas das peças físicas informadas durante o teste do protótipo.
 export function getAxleLengthMillimeters(length: AxleLength): number {
-  return length * 8;
+  return length === 4 ? 31 : 63;
+}
+
+// Uma polegada CSS corresponde a 96 px, não necessariamente a uma polegada física.
+export function getPhysicalDisplayScale(horizontalDpi: number, devicePixelRatio: number): number {
+  if (!Number.isFinite(horizontalDpi) || horizontalDpi <= 0
+    || !Number.isFinite(devicePixelRatio) || devicePixelRatio <= 0) return 1;
+  return horizontalDpi / (96 * devicePixelRatio);
 }
 
 export interface AxleComparisonRow {

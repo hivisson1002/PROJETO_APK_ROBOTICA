@@ -21,7 +21,6 @@ export function PreparationChecklist({ group, checkedUnitIds, onToggleUnit, capt
     const unitId = getPreparationUnitId(part.id, index);
     const checked = checkedUnitIds.has(unitId);
     return <div className={`preparation-unit ${checked ? "is-checked" : ""}`} key={unitId}
-      data-swipe-ignore="true"
       onClick={(event) => {
         if (event.defaultPrevented) return;
         // Mantém o toque na peça; cada controle interativo trata a própria ação.
@@ -30,7 +29,7 @@ export function PreparationChecklist({ group, checkedUnitIds, onToggleUnit, capt
       }}>
       <ZoomableAssembly active={active}
         ariaLabel={`AMPLIAÇÃO: ${part.name}${part.sizeLabel ? `, ${part.sizeLabel}` : ""}`}>
-        {visual ?? <DiagramImage image={part.image} scale={part.imageScale} />}
+        {visual ?? <DiagramImage image={part.image} scale={part.preparationImageScale ?? part.imageScale} />}
       </ZoomableAssembly>
       <input type="checkbox" checked={checked} onChange={() => onToggleUnit(unitId)}
         aria-label={`${part.name}${part.sizeLabel ? `, ${part.sizeLabel}` : ""}, unidade ${index + 1} de ${part.quantity}`} />

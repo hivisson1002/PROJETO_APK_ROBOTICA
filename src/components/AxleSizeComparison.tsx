@@ -16,7 +16,7 @@ export function AxleSizeDiagram({ reference, sharedWidth, realSize }: {
   const width = getAxleReferenceWidth(reference.length);
   const frameWidth = sharedWidth && !realSize ? 656 : width + 16;
   return <svg className="axle-size-diagram" viewBox={`0 0 ${frameWidth} 144`} focusable="false"
-    style={realSize ? { width: `${getAxleLengthMillimeters(reference.length) * frameWidth / width}mm` } : undefined}>
+    style={realSize ? { width: `calc(${getAxleLengthMillimeters(reference.length) * frameWidth / width}mm * var(--physical-display-scale, 1))` } : undefined}>
     <svg x="8" y="0" width={width} height="80" viewBox={reference.viewBox.join(" ")}
       preserveAspectRatio="xMinYMid meet" overflow="visible">
       <image href={reference.image.src} width={reference.image.width} height={reference.image.height}

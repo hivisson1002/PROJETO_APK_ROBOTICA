@@ -39,6 +39,7 @@ export default function App() {
   return (
     <main className="tablet" id="app">
       <DecorativeBricks />
+      {showingGuideDialog && <div className="guide-dialog-backdrop" aria-hidden="true" />}
 
       <HomeScreen
         active={navigation.isActive("home")}

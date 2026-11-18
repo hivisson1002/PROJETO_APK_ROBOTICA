@@ -48,7 +48,10 @@ export interface IllustratedPart extends DomainPart {
   };
 }
 
-export interface PreparationPart extends DomainPreparationPart, IllustratedPart {}
+export interface PreparationPart extends DomainPreparationPart, IllustratedPart {
+  // Ajuste exclusivo da separação de peças, sem alterar as imagens dos passos.
+  preparationImageScale?: number;
+}
 
 export interface OrientationDemonstration {
   before: string;

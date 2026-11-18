@@ -5,6 +5,7 @@ export type StepSwipeDirection = "next" | "previous";
 const MIN_DISTANCE = 64;
 const HORIZONTAL_RATIO = 1.6;
 const MAX_DURATION = 1200;
+const TAP_TOLERANCE = 8;
 
 // Reconhece a intenção do gesto sem conhecer React, peças ou regras da montagem.
 export function createStepSwipe() {
@@ -12,12 +13,20 @@ export function createStepSwipe() {
   let start: StepSwipePoint | undefined;
   let blocked = false;
   let verticalDistance = 0;
+  let suppressClick = false;
+  let startedOnContent = false;
 
-  function reset() {
+  function clearSession() {
     pointers.clear();
     start = undefined;
     blocked = false;
     verticalDistance = 0;
+    startedOnContent = false;
+  }
+
+  function reset() {
+    clearSession();
+    suppressClick = false;
   }
 
   function begin(point: StepSwipePoint, allowed: boolean) {
@@ -25,14 +34,20 @@ export function createStepSwipe() {
       start = point;
       blocked = !allowed;
       verticalDistance = 0;
+      suppressClick = false;
+      startedOnContent = allowed;
     }
     pointers.add(point.pointerId);
     if (pointers.size > 1 || !allowed) blocked = true;
+    if (pointers.size > 1 && startedOnContent) suppressClick = true;
   }
 
   function move(point: StepSwipePoint) {
     if (start?.pointerId === point.pointerId) {
       verticalDistance = Math.max(verticalDistance, Math.abs(point.y - start.y));
+      if (startedOnContent && Math.hypot(point.x - start.x, point.y - start.y) > TAP_TOLERANCE) {
+        suppressClick = true;
+      }
     }
   }
 
@@ -50,15 +65,22 @@ export function createStepSwipe() {
         direction = distance < 0 ? "next" : "previous";
       }
     }
-    if (!pointers.size) reset();
+    if (!pointers.size) clearSession();
     return direction;
   }
 
   function cancel(pointerId: number) {
+    if (startedOnContent) suppressClick = true;
     pointers.delete(pointerId);
     blocked = true;
-    if (!pointers.size) reset();
+    if (!pointers.size) clearSession();
   }
 
-  return { begin, move, end, cancel, reset };
+  function consumeClick(): boolean {
+    const suppressed = suppressClick;
+    suppressClick = false;
+    return suppressed;
+  }
+
+  return { begin, move, end, cancel, reset, consumeClick };
 }

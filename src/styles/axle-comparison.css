@@ -44,6 +44,8 @@
 .step-parts.has-axle { align-content: safe center; }
 .step-parts.has-axle .axle-size-caption { justify-content: center; }
 .preparation-grid > .preparation-axles { grid-column: span 2; }
+/* A linha acomoda os eixos físicos sem cortar as legendas pelo topo. */
+.preparation-grid:has(> .preparation-axles) { grid-template-rows: minmax(min-content, 1fr); }
 .axle-size-comparison.has-controls .axle-size-choice {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 32px;

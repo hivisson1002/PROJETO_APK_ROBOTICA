@@ -424,7 +424,7 @@
   padding: 3px 14px;
   border: 2px solid var(--ink);
   border-radius: 14px;
-  background: var(--panel);
+  background: var(--yellow);
   color: var(--ink);
   box-shadow: 0 3px 0 rgba(65, 48, 0, .18);
   font-family: var(--readable-font);
@@ -435,9 +435,9 @@
   pointer-events: none;
   animation: pinchHintFade var(--pinch-hint-duration) ease both;
 }
-.assembly-zoom-hint svg { flex: 0 0 96px; width: 96px; height: 60px; }
+.assembly-zoom-hint svg { flex: 0 0 96px; width: 96px; height: 60px; color: var(--blue); }
 .assembly-zoom-hint > span { min-width: 0; }
-.pinch-hint-hand { animation: pinchHintOpen 3.6s ease-in-out both; }
+.pinch-hint-hand { fill: var(--panel); animation: pinchHintOpen 3.6s ease-in-out both; }
 .pinch-hint-upper-arrow { animation: pinchHintUpperArrow 3.6s ease-in-out both; }
 .pinch-hint-lower-arrow { animation: pinchHintLowerArrow 3.6s ease-in-out both; }
 @keyframes pinchHintFade {

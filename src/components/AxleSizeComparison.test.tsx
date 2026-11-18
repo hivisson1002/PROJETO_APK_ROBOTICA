@@ -10,21 +10,21 @@ describe("comparativo visual dos eixos", () => {
   it("aplica o tamanho diretamente, sem controles nem textos adicionais", () => {
     const html = renderToStaticMarkup(<AxleSizeComparison parts={[shortAxle, longAxle]} captionsVisible realSize />);
     expect(html).toContain("is-real-size");
-    expect(html).toContain('style="width:33.6mm"');
-    expect(html).toContain('style="width:65.6mm"');
+    expect(html).toContain('style="width:calc(32.55mm * var(--physical-display-scale, 1))"');
+    expect(html).toContain('style="width:calc(64.575mm * var(--physical-display-scale, 1))"');
     expect(html).not.toContain("<button");
     expect(html).not.toContain("PRÉVIA");
     expect(html).not.toContain("3,2 CM");
     expect(html).not.toContain("6,4 CM");
   });
 
-  it.each([[shortAxle, "33.6mm", 4], [longAxle, "65.6mm", 8]] as const)(
+  it.each([[shortAxle, "32.55mm", 4], [longAxle, "64.575mm", 8]] as const)(
     "dimensiona $0.id pelo comprimento, mantendo a régua em unidades LEGO",
     (part, frameWidth, units) => {
       const reference = part.axleSizeComparison!.references.find((item) => item.length === part.axleSizeComparison!.length)!;
       const html = renderToStaticMarkup(<AxleSizeDiagram reference={reference} sharedWidth realSize />);
-      // A moldura inclui 8 unidades vazias em cada ponta; somente o eixo mede 32/64 mm.
-      expect(html).toContain(`style="width:${frameWidth}"`);
+      // A moldura inclui margens; somente o eixo mede 31/63 mm após a compensação.
+      expect(html).toContain(`style="width:calc(${frameWidth} * var(--physical-display-scale, 1))"`);
       expect([...html.matchAll(/class="axle-size-ruler-number"[^>]*>(\d+)<\/text>/g)].map((match) => Number(match[1])))
         .toEqual(Array.from({ length: units }, (_, index) => index + 1));
       expect(html).toContain(`href="${part.image.src}"`);

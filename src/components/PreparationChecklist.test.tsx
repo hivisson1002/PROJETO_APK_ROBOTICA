@@ -26,7 +26,7 @@ describe("tela de separação", () => {
       expect(html.match(/type="checkbox"/g)).toHaveLength(count);
       expect(html.match(/aria-label="AMPLIAÇÃO:/g)).toHaveLength(zoomCount);
       expect(html.match(/<div class="preparation-unit /g)).toHaveLength(zoomCount);
-      expect(html.match(/data-swipe-ignore="true"/g)).toHaveLength(zoomCount);
+      expect(html).not.toContain("data-swipe-ignore");
       for (const label of html.matchAll(/<label\b[\s\S]*?<\/label>/g)) {
         expect(label[0]).not.toContain('class="assembly-zoom"');
       }
@@ -35,16 +35,16 @@ describe("tela de separação", () => {
     },
   );
 
-  it("reduz a engrenagem pequena e as buchas sem alterar os tamanhos das caixas de seleção", () => {
-    for (const id of ["small-gear", "yellow-bush", "gray-spacer"]) {
+  it("ajusta as peças da preparação sem alterar as quantidades, caixas de seleção ou escala dos passos", () => {
+    for (const [id, scale] of [["small-gear", .42], ["red-pin", .9], ["yellow-bush", .42], ["gray-spacer", .55]] as const) {
       const part = COLOR_PREPARATION_PARTS.find((item) => item.id === id)!;
-      expect(part.imageScale).toBeGreaterThan(0);
-      expect(part.imageScale).toBeLessThan(1);
       const html = renderToStaticMarkup(<PreparationChecklist {...checklist} group={[part]} />);
-      expect(html).toContain(`transform:scale(${part.imageScale})`);
+      expect(html).toContain(`transform:scale(${scale})`);
       expect(html.match(/type="checkbox"/g)).toHaveLength(part.quantity);
       expect(html).not.toMatch(/<input[^>]*style=/);
     }
+    expect(COLOR_PREPARATION_PARTS.find((part) => part.id === "small-gear")!.imageScale).toBe(.35);
+    expect(COLOR_PREPARATION_PARTS.find((part) => part.id === "red-pin")!.imageScale).toBeUndefined();
   });
 
   it("compara os dois eixos no mesmo cartão e mantém exatamente as nove confirmações do grupo", () => {
@@ -54,8 +54,8 @@ describe("tela de separação", () => {
     expect(html.match(/class="preparation-part preparation-axles"/g)).toHaveLength(1);
     expect(html.match(/class="axle-size-row is-requested"/g)).toHaveLength(2);
     expect(html).toContain('class="axle-size-comparison has-controls is-real-size"');
-    expect(html).toContain('style="width:33.6mm"');
-    expect(html).toContain('style="width:65.6mm"');
+    expect(html).toContain('style="width:calc(32.55mm * var(--physical-display-scale, 1))"');
+    expect(html).toContain('style="width:calc(64.575mm * var(--physical-display-scale, 1))"');
     expect(html).not.toContain("3,2 CM");
     expect(html).not.toContain("6,4 CM");
     expect(html).not.toContain("axle-real-size-button");

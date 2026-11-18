@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type PointerEvent } from "react";
+import { useEffect, useMemo, type MouseEvent, type PointerEvent } from "react";
 import { createStepSwipe, type StepSwipePoint } from "../presentation/stepSwipe";
 
 type StepSwipeOptions = {
@@ -10,7 +10,7 @@ type StepSwipeOptions = {
   onPrevious: () => void;
 };
 
-const ignoredTargets = 'button, input, label, select, textarea, a, [role="button"], [data-swipe-ignore], [data-zoomed="true"]';
+const ignoredTargets = 'button, input, select, textarea, a, [role="button"], [data-swipe-ignore], [data-zoomed="true"]';
 const point = (event: PointerEvent<HTMLDivElement>): StepSwipePoint => ({
   pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp,
 });
@@ -24,6 +24,12 @@ export function useStepSwipe({ enabled, stageKey, canGoNext, canGoPrevious, onNe
 
   // Captura observa os dois dedos antes do zoom, sem roubar sua captura de ponteiro.
   return {
+    onClickCapture(event: MouseEvent<HTMLDivElement>) {
+      if (!enabled || !swipe.consumeClick()) return;
+      // Deslizar sobre uma peça ou seu rótulo não deve marcar o checklist.
+      event.preventDefault();
+      event.stopPropagation();
+    },
     onPointerDownCapture(event: PointerEvent<HTMLDivElement>) {
       if (!enabled) return;
       const touch = event.pointerType === "touch" || event.pointerType === "pen";

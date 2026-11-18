@@ -45,8 +45,8 @@ export const COLOR_PREPARATION_PARTS: readonly PreparationPart[] = [
   { id: "axle-4", family: "EIXOS E ENGRENAGENS", name: shortAxle.name, quantity: 1, sizeLabel: "TAMANHO 4", image: shortAxle.image,
     axleSizeComparison: { length: 4, references: axleSizeReferences } },
   { id: "large-gear", family: "EIXOS E ENGRENAGENS", name: "ENGRENAGEM", quantity: 2, sizeLabel: "40 DENTES", image: pieceImage("engrenagens/engrenagem-40.png") },
-  { id: "red-pin", family: "EIXOS E ENGRENAGENS", name: "EIXO VERMELHO", quantity: 4, image: pieceImage("eixos/eixo-vermelho.png") },
-  { id: "small-gear", family: "EIXOS E ENGRENAGENS", name: "ENGRENAGEM", quantity: 1, sizeLabel: "8 DENTES", imageScale: .35, image: pieceImage("engrenagens/engrenagem-8.png") },
+  { id: "red-pin", family: "EIXOS E ENGRENAGENS", name: "EIXO VERMELHO", quantity: 4, preparationImageScale: .9, image: pieceImage("eixos/eixo-vermelho.png") },
+  { id: "small-gear", family: "EIXOS E ENGRENAGENS", name: "ENGRENAGEM", quantity: 1, sizeLabel: "8 DENTES", imageScale: .35, preparationImageScale: .42, image: pieceImage("engrenagens/engrenagem-8.png") },
 
   { id: "blue-pin", family: "CONECTORES E BUCHAS", name: "CONECTOR AZUL", quantity: 3, image: pieceImage("conectores/conector-triplo.png") },
   { id: "black-pin", family: "CONECTORES E BUCHAS", name: "CONECTOR PRETO", quantity: 4, image: pieceImage("conectores/conector-simples.png") },
