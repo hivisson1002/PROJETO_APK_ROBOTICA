@@ -1,10 +1,34 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$SourceDirectory,
+    [Parameter(Mandatory = $true)]
+    [ValidatePattern('^[a-z0-9]+(?:-[a-z0-9]+)*$')]
+    [string]$MontagemId,
     [string]$FileName
 )
 
 $ErrorActionPreference = 'Stop'
+$sourceRoot = (Resolve-Path -LiteralPath $SourceDirectory).Path
+$outputRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../public/assets/montagens/$MontagemId/passos-atualizados"))
+$encoder = Join-Path $PSScriptRoot 'encode-webp.py'
+
+function Write-WebP([string]$Source, [string]$Destination) {
+    & python $encoder $Source $Destination
+    if ($LASTEXITCODE -ne 0) { throw "Falha ao gerar WebP: $Destination" }
+}
+
+if ($MontagemId -ne 'color') {
+    # Montagens novas fornecem os quadros já enquadrados, com os nomes do descritor.
+    $files = @(Get-ChildItem -LiteralPath $sourceRoot -File -Filter '*.png' | Where-Object { -not $FileName -or $_.Name -eq $FileName })
+    if ($files.Count -eq 0) { throw 'Nenhuma imagem PNG correspondente foi encontrada.' }
+    foreach ($entry in $files) {
+        $assetName = $entry.BaseName + '.webp'
+        Write-WebP $entry.FullName (Join-Path $outputRoot $assetName)
+        Write-Output $assetName
+    }
+    return
+}
+
 Add-Type -AssemblyName System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System;
@@ -180,24 +204,33 @@ public static class AssemblyStepImageImporter
 }
 '@
 
-$sourceRoot = (Resolve-Path -LiteralPath $SourceDirectory).Path
-$outputRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../public/assets/montagens/o-que-e-cor/passos-atualizados'))
-[System.IO.Directory]::CreateDirectory($outputRoot) | Out-Null
-$files = Get-ChildItem -LiteralPath $sourceRoot -File -Filter '*.png' | Where-Object BaseName -Match '^\d+([-_]\d+)?$' | Sort-Object @{Expression={ [int]($_.BaseName -split '[-_]')[0] }}, @{Expression={ if ($_.BaseName -match '[-_](\d+)$') { [int]$Matches[1] } else { 0 } }}
+$files = @(Get-ChildItem -LiteralPath $sourceRoot -File -Filter '*.png' | Where-Object BaseName -Match '^\d+([-_]\d+)?$' | Sort-Object @{Expression={ [int]($_.BaseName -split '[-_]')[0] }}, @{Expression={ if ($_.BaseName -match '[-_](\d+)$') { [int]$Matches[1] } else { 0 } }})
 if ($FileName) {
     $files = @($files | Where-Object Name -EQ $FileName)
     if ($files.Count -eq 0) { throw "Imagem numerada não encontrada: $FileName" }
 }
-foreach ($entry in $files) {
-    $segments = $entry.BaseName -split '[-_]'
-    $assetName = 'passo-{0:00}' -f [int]$segments[0]
-    if ($segments.Length -gt 1) { $assetName += '-' + $segments[1] }
-    $assetName += '.png'
-    $transform = [AssemblyStepImageImporter]::Import($entry.FullName, (Join-Path $outputRoot $assetName))
-    Write-Output ("{0}: {1:F8}, {2:F4}, {3:F4}" -f $entry.Name, $transform[0], $transform[1], $transform[2])
-}
-$orientationSource = Join-Path $outputRoot 'passo-20.png'
-if (Test-Path -LiteralPath $orientationSource) {
-    [AssemblyStepImageImporter]::CreateOrientationView($orientationSource, (Join-Path $outputRoot 'orientacao-depois.png'))
-    Write-Output 'Vista da virada preparada, sem acrescentar a engrenagem do passo seguinte.'
+if ($files.Count -eq 0) { throw 'Nenhuma imagem numerada foi encontrada.' }
+$scratch = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+[IO.Directory]::CreateDirectory($scratch) | Out-Null
+$frame = Join-Path $scratch 'passo.png'
+$orientation = Join-Path $scratch 'orientacao.png'
+try {
+    foreach ($entry in $files) {
+        $segments = $entry.BaseName -split '[-_]'
+        $assetName = 'passo-{0:00}' -f [int]$segments[0]
+        if ($segments.Length -gt 1) { $assetName += '-' + $segments[1] }
+        $transform = [AssemblyStepImageImporter]::Import($entry.FullName, $frame)
+        Write-WebP $frame (Join-Path $outputRoot "$assetName.webp")
+        Write-Output ("{0}: {1:F8}, {2:F4}, {3:F4}" -f $entry.Name, $transform[0], $transform[1], $transform[2])
+        if ($assetName -eq 'passo-20') {
+            [AssemblyStepImageImporter]::CreateOrientationView($frame, $orientation)
+            Write-WebP $orientation (Join-Path $outputRoot 'orientacao-depois.webp')
+            Write-Output 'Vista da virada preparada, sem acrescentar a engrenagem do passo seguinte.'
+        }
+    }
+} finally {
+    foreach ($path in @($frame, $orientation)) {
+        if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
+    }
+    Remove-Item -LiteralPath $scratch
 }

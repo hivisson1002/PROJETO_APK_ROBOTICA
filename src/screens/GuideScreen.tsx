@@ -198,7 +198,6 @@ export function GuideScreen({
               step={step}
               currentAssemblyStep={currentAssemblyStep}
               mode={mode}
-              projectIcon={project.icon}
               captionsVisible={captionsVisible}
             />
           )}
@@ -225,7 +224,7 @@ export function GuideScreen({
             </p>
           ) : isPreview || isPreparation ? (
             <p className="guide-intro-status" hidden={!captionsVisible}>{progressText}</p>
-          ) : <StepTimeline steps={steps} stepIndex={stepIndex} projectIcon={project.icon}
+          ) : <StepTimeline steps={steps} stepIndex={stepIndex}
             active={active && !hidden && !interactionBlocked} captionsVisible={captionsVisible}
             disabled={isTransitioning} onSelectStep={onSelectStep} />}
         </div>

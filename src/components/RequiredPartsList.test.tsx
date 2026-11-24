@@ -1,8 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { COLOR_UPDATED_ASSEMBLY_STEPS } from "../data/colorUpdatedSteps";
-import { COLOR_PREPARATION_PARTS } from "../data/preparationParts";
-import { getSteps } from "../data/projects";
+import { getSteps } from "../data/catalogo";
+import { COLOR_PREPARATION_PARTS } from "../data/montagens/color";
 import { RequiredPartsList } from "./RequiredPartsList";
 
 describe("peças individuais de cada passo", () => {
@@ -63,7 +62,7 @@ describe("peças individuais de cada passo", () => {
   });
 
   it("numera os furos das vigas também no painel de peças", () => {
-    const parts = COLOR_UPDATED_ASSEMBLY_STEPS[0].requiredParts!;
+    const parts = getSteps("color", 1)[2].requiredParts!;
     const html = renderToStaticMarkup(<RequiredPartsList parts={parts} captionsVisible={false} />);
     expect(html.match(/class="beam-hole-number"/g)).toHaveLength(9);
     expect(html).not.toContain("<figcaption");
@@ -72,7 +71,7 @@ describe("peças individuais de cada passo", () => {
   });
 
   it("centraliza uma única unidade junto com o nome e o tamanho", () => {
-    const parts = COLOR_UPDATED_ASSEMBLY_STEPS[0].requiredParts!;
+    const parts = getSteps("color", 1)[2].requiredParts!;
     const html = renderToStaticMarkup(<RequiredPartsList parts={parts} captionsVisible />);
     expect(html).toContain('class="step-parts single-piece"');
     expect(html).toContain('<figcaption class="preparation-caption">');
@@ -83,7 +82,7 @@ describe("peças individuais de cada passo", () => {
   });
 
   it("preserva a organização quando há mais de um tipo de peça", () => {
-    const parts = COLOR_UPDATED_ASSEMBLY_STEPS.find((step) => step.sourceFile === "8.png")!.requiredParts!;
+    const parts = getSteps("color", 1).find((step) => step.sourceFile === "8.png")!.requiredParts!;
     const html = renderToStaticMarkup(<RequiredPartsList parts={parts} captionsVisible />);
     expect(html).not.toContain("single-piece");
     expect(html.match(/<figure /g)).toHaveLength(2);

@@ -6,14 +6,13 @@ import { StepThumbnail } from "./StepThumbnail";
 type StepTimelineProps = {
   steps: readonly Step[];
   stepIndex: number;
-  projectIcon: string;
   active: boolean;
   captionsVisible: boolean;
   disabled?: boolean;
   onSelectStep: (stepIndex: number) => void;
 };
 
-export function StepTimeline({ steps, stepIndex, projectIcon, active, captionsVisible, disabled = false, onSelectStep }: StepTimelineProps) {
+export function StepTimeline({ steps, stepIndex, active, captionsVisible, disabled = false, onSelectStep }: StepTimelineProps) {
   const items = useMemo(() => getStepTimelineItems(steps), [steps]);
   const current = items.find((item) => item.stepIndex === stepIndex);
   const listRef = useRef<HTMLOListElement>(null);
@@ -68,7 +67,7 @@ export function StepTimeline({ steps, stepIndex, projectIcon, active, captionsVi
               aria-label={`IR PARA O PASSO ${number}: ${step.title.toLocaleUpperCase("pt-BR")}`}
               aria-controls="assembly-step-layout"
               disabled={disabled || !active} onClick={() => onSelectStep(index)}>
-              <StepThumbnail step={step} projectIcon={projectIcon} />
+              <StepThumbnail step={step} />
               <span className="step-timeline-number" aria-hidden="true">{number}</span>
             </button>
           </li>

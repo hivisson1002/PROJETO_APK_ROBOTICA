@@ -1,25 +1,25 @@
 import { LegoDecor } from "../components/Decorations";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { ProjectPreview } from "../components/ProjectPreview";
-import { PROJECT_CARDS, PROJECT_DATA } from "../data/projects";
-import type { ProjectId } from "../domain/models";
-import type { ScreenVisibilityProps } from "../presentation/types";
+import type { Project, ScreenVisibilityProps } from "../presentation/types";
 
-type ProjectsScreenProps = ScreenVisibilityProps & {
+type ProjectsScreenProps<Id extends string> = ScreenVisibilityProps & {
   year: number;
+  projects: readonly (Project & { id: Id })[];
   onBack: () => void;
   onHome: () => void;
-  onSelectProject: (project: ProjectId) => void;
+  onSelectProject: (project: Id) => void;
 };
 
-export function ProjectsScreen({
+export function ProjectsScreen<Id extends string>({
   active,
   hidden,
   year,
+  projects,
   onBack,
   onHome,
   onSelectProject,
-}: ProjectsScreenProps) {
+}: ProjectsScreenProps<Id>) {
   return (
     <section
       className={`screen mockup-screen rebuild-projects ${active ? "active" : ""}`}
@@ -35,20 +35,19 @@ export function ProjectsScreen({
         onBack={onBack}
         onHome={onHome}
       />
-      <div className="project-grid rebuilt-grid">
-        {PROJECT_CARDS.map(({ id, artClass, enabled }) => (
+      {projects.length > 0 ? <div className="project-grid rebuilt-grid">
+        {projects.map((project) => (
           <button
-            key={id}
+            key={project.id}
             className="mock-button project-card"
             type="button"
-            disabled={!enabled}
-            onClick={() => onSelectProject(id)}
+            onClick={() => onSelectProject(project.id)}
           >
-            <ProjectPreview project={PROJECT_DATA[id]} className={`robot-art ${artClass}`} decorative />
-            <strong>{PROJECT_DATA[id].name}</strong>
+            <ProjectPreview project={project} className="robot-art" decorative />
+            <strong>{project.name}</strong>
           </button>
         ))}
-      </div>
+      </div> : <p className="projects-empty" role="status">AINDA NÃO HÁ MONTAGENS PARA ESTE ANO</p>}
     </section>
   );
 }

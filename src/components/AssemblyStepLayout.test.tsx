@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { getSteps } from "../data/projects";
+import { getSteps } from "../data/catalogo";
 import type { Mode } from "../domain/models";
 import type { Step } from "../presentation/types";
 import { AssemblyStepLayout } from "./AssemblyStepLayout";
@@ -17,7 +17,7 @@ const exampleStep: Step = {
 
 function renderLayout(step: Step, captionsVisible = true, mode: Mode = 1) {
   return renderToStaticMarkup(<AssemblyStepLayout
-    step={step} currentAssemblyStep={1} mode={mode} projectIcon="🎨" captionsVisible={captionsVisible}
+    step={step} currentAssemblyStep={1} mode={mode} captionsVisible={captionsVisible}
   />);
 }
 
@@ -28,7 +28,7 @@ describe("divisão entre peças e encaixe", () => {
     steps.forEach((step, index) => {
       for (const captionsVisible of [true, false]) {
         const html = renderToStaticMarkup(<AssemblyStepLayout step={step} currentAssemblyStep={index + 1}
-          mode={mode} projectIcon="" captionsVisible={captionsVisible} />);
+          mode={mode} captionsVisible={captionsVisible} />);
         const context = html.match(/<figure class="assembly-context-preview">[\s\S]*?<\/figure>/)?.[0];
         if (mode === 1 && [21, 22].includes(index + 1)) {
           expect(context).toContain(`src="${steps[19].image}"`);
@@ -82,7 +82,7 @@ describe("divisão entre peças e encaixe", () => {
     expect(html).toContain('class="orientation-captions" hidden=""');
     expect(html).not.toContain('class="parts-panel"');
     const inactive = renderToStaticMarkup(<AssemblyStepLayout step={step} currentAssemblyStep={18}
-      mode={1} projectIcon="🎨" captionsVisible active={false} />);
+      mode={1} captionsVisible active={false} />);
     expect(inactive).not.toContain("orientation-demo");
   });
 
@@ -95,14 +95,12 @@ describe("divisão entre peças e encaixe", () => {
   });
 
   it.each([1, 2, 3] as const)("oferece a dica inicial e repete somente nos passos escolhidos do Modo 1, ao usar o modo %i", (mode) => {
-    for (const project of ["color", "excavator"] as const) {
-      const steps = getSteps(project, mode).filter((step) => !step.isPreview && !step.isPreparation);
-      const renderStep = (index: number) => renderToStaticMarkup(<AssemblyStepLayout
-        step={steps[index]} currentAssemblyStep={index + 1} mode={mode} projectIcon="" captionsVisible active />);
-      const hintSteps = steps.flatMap((_, index) =>
-        renderStep(index).includes('class="assembly-zoom-hint"') ? [index + 1] : []);
-      expect(hintSteps).toEqual(project === "color" && mode === 1 ? [1, 40, 42, 49, 54] : [1]);
-    }
+    const steps = getSteps("color", mode).filter((step) => !step.isPreview && !step.isPreparation);
+    const renderStep = (index: number) => renderToStaticMarkup(<AssemblyStepLayout
+      step={steps[index]} currentAssemblyStep={index + 1} mode={mode} captionsVisible active />);
+    const hintSteps = steps.flatMap((_, index) =>
+      renderStep(index).includes('class="assembly-zoom-hint"') ? [index + 1] : []);
+    expect(hintSteps).toEqual(mode === 1 ? [1, 40, 42, 49, 54] : [1]);
   });
 
   it("aceita uma etapa com somente referência de tamanho", () => {

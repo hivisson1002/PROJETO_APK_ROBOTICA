@@ -1,6 +1,5 @@
 import type { Mode } from "../domain/models";
 import type { Step } from "../presentation/types";
-import { AssemblyIllustration } from "./AssemblyIllustration";
 import { DiagramImage } from "./DiagramImage";
 import { OrientationIndicator } from "./OrientationIndicator";
 import { OrientationDemo } from "./OrientationDemo";
@@ -10,7 +9,6 @@ type AssemblyStageProps = {
   step: Step;
   currentAssemblyStep: number;
   mode: Mode;
-  projectIcon: string;
   active?: boolean;
   captionsVisible?: boolean;
 };
@@ -19,7 +17,6 @@ export function AssemblyStage({
   step,
   currentAssemblyStep,
   mode,
-  projectIcon,
   active = true,
   captionsVisible = true,
 }: AssemblyStageProps) {
@@ -30,7 +27,7 @@ export function AssemblyStage({
       image={{ src: step.image, ...step.imageGuide }} /> : <img
       className="assembly-reference-image" src={step.image} alt="" draggable={false}
     />
-  ) : <AssemblyIllustration stage={step.stage ?? 0} hint={Boolean(step.hint && mode < 3)} projectIcon={projectIcon} />;
+  ) : null;
   const className = [
     "assembly-stage",
     step.image || step.orientationDemo ? "reference-stage" : "",

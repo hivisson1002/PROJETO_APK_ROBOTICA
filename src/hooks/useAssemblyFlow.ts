@@ -5,8 +5,8 @@ import {
 } from "../application/assemblyFlow";
 import type { Session, SessionRepository } from "../application/sessionRepository";
 import { REQUIRE_PREPARATION_CONFIRMATION } from "../config/preparation";
-import { getModeOptions, getSteps, PROJECT_DATA } from "../data/projects";
-import type { Mode, ProjectId } from "../domain/models";
+import { defaultProjectId, getModeOptions, getProject, getSteps, type ProjectId } from "../data/catalogo";
+import type { Mode } from "../domain/models";
 import type { ScreenName, Step } from "../presentation/types";
 import { usePreparationChecklist } from "./usePreparationChecklist";
 import { useStepTransition } from "./useStepTransition";
@@ -27,7 +27,7 @@ export function useAssemblyFlow({
   onStorageError,
 }: AssemblyFlowOptions) {
   const [year, setYear] = useState(3);
-  const [projectId, setProjectId] = useState<ProjectId>("excavator");
+  const [projectId, setProjectId] = useState<ProjectId>(defaultProjectId);
   const [mode, setMode] = useState<Mode>(1);
   const [session, setSession] = useState<Session | null>(null);
   const [resumeSession, setResumeSession] = useState<Session | null>(null);
@@ -38,7 +38,7 @@ export function useAssemblyFlow({
     updateAssemblyProgress, undefined, createAssemblyProgress,
   );
 
-  const project = PROJECT_DATA[projectId];
+  const project = getProject(projectId);
   const modeOptions = useMemo(() => getModeOptions(projectId), [projectId]);
   const steps = useMemo(() => getSteps(projectId, mode), [projectId, mode]);
   const preparationParts = useMemo(

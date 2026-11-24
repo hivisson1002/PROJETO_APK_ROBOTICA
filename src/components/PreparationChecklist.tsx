@@ -4,7 +4,7 @@ import type { PreparationChecklistModel, PreparationPart } from "../presentation
 import { AxleSizeComparison } from "./AxleSizeComparison";
 import { DiagramImage } from "./DiagramImage";
 import { ZoomableAssembly } from "./ZoomableAssembly";
-import { PreparationBeams } from "./PreparationBeams";
+import { PreparationBeams, type PreparationBeamPart } from "./PreparationBeams";
 
 type PreparationChecklistProps = PreparationChecklistModel & { captionsVisible?: boolean; active?: boolean };
 
@@ -13,9 +13,9 @@ export function PreparationChecklist({ group, checkedUnitIds, onToggleUnit, capt
   const checkedCount = unitIds.filter((id) => checkedUnitIds.has(id)).length;
   const singleUnitsOnly = group.every((part) => part.quantity === 1);
   const axles = group.filter((part) => part.axleSizeComparison);
-  const isBeamGroup = group.length > 0 && group.every((part) => part.family === "VIGAS")
-    && group.some((part) => part.image.holeCenters?.length)
-    && group.some((part) => !part.image.holeCenters?.length);
+  const hasBeamColumns = group.length > 0 && group.every(
+    (part): part is PreparationBeamPart => Boolean(part.preparationBeamColumn),
+  );
 
   function renderUnit(part: PreparationPart, index: number, visual?: ReactNode) {
     const unitId = getPreparationUnitId(part.id, index);
@@ -41,7 +41,7 @@ export function PreparationChecklist({ group, checkedUnitIds, onToggleUnit, capt
       <p className="preparation-status" role="status">
         {checkedCount} DE {unitIds.length} PEÇAS LOCALIZADAS
       </p>
-      {isBeamGroup ? <PreparationBeams parts={group} captionsVisible={captionsVisible} renderUnit={renderUnit} /> :
+      {hasBeamColumns ? <PreparationBeams parts={group} captionsVisible={captionsVisible} renderUnit={renderUnit} /> :
       <div className={`preparation-grid ${singleUnitsOnly ? "single-units" : ""} ${group.length > 4 ? "many-types" : ""}`}>
         {group.map((part) => {
           if (part.axleSizeComparison) {

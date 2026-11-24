@@ -328,5 +328,3 @@ img.assembly-reference-image { width: auto; height: auto; }
 .mode-1-guide .step-badge {
   background: #84d7f4;
 }
-.assembly-stage .new-part { animation: placePart .55s cubic-bezier(.2,.9,.2,1.25) both; transform-origin: center; }
-.assembly-stage .target-ring { animation: pulse 1s ease-in-out infinite; }

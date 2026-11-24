@@ -1,6 +1,9 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$SourceDirectory,
+    [Parameter(Mandatory = $true)]
+    [ValidatePattern('^[a-z0-9]+(?:-[a-z0-9]+)*$')]
+    [string]$MontagemId,
     [string]$FileName
 )
 
@@ -83,23 +86,37 @@ $images = @(
     @('MOTOR.png', 'componentes/motor.png')
 )
 
-$sourceRoot = (Resolve-Path -LiteralPath $SourceDirectory).Path
-$outputRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../public/assets/montagens/o-que-e-cor/pecas'))
-$supportedFiles = $images | ForEach-Object { $_[0] }
-if ($FileName -and $supportedFiles -notcontains $FileName) {
-    throw "Arquivo não cadastrado: $FileName"
-}
-foreach ($entry in $images) {
-    if ($FileName -and $entry[0] -ne $FileName) { continue }
-    $source = Join-Path $sourceRoot $entry[0]
-    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
-        throw "Arquivo não encontrado: $source"
+$sourceRoot = (Get-Item -LiteralPath $SourceDirectory).FullName
+$outputRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../public/assets/pecas'))
+$encoder = Join-Path $PSScriptRoot 'encode-webp.py'
+$entries = if ($MontagemId -eq 'color') {
+    foreach ($entry in $images) {
+        [pscustomobject]@{ Source = $entry[0]; Destination = [IO.Path]::ChangeExtension($entry[1], '.webp') }
+    }
+} else {
+    # As subpastas de origem organizam as peças na biblioteca compartilhada.
+    Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Filter '*.png' | ForEach-Object {
+        $relative = $_.FullName.Substring($sourceRoot.TrimEnd([IO.Path]::DirectorySeparatorChar).Length + 1)
+        [pscustomobject]@{ Source = $relative; Destination = [IO.Path]::ChangeExtension($relative, '.webp') }
     }
 }
-foreach ($entry in $images) {
-    if ($FileName -and $entry[0] -ne $FileName) { continue }
-    $destination = Join-Path $outputRoot $entry[1]
-    [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($destination)) | Out-Null
-    [PreparationImageImporter]::Import((Join-Path $sourceRoot $entry[0]), $destination)
-    Write-Output $entry[1]
+$entries = @($entries | Where-Object { -not $FileName -or $_.Source -eq $FileName })
+if ($entries.Count -eq 0) { throw 'Nenhuma imagem PNG correspondente foi encontrada.' }
+foreach ($entry in $entries) {
+    $source = Join-Path $sourceRoot $entry.Source
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Arquivo não encontrado: $source" }
+}
+
+$frame = Join-Path ([IO.Path]::GetTempPath()) ("peca-{0}.png" -f [guid]::NewGuid())
+try {
+    foreach ($entry in $entries) {
+        $source = Join-Path $sourceRoot $entry.Source
+        $destination = Join-Path $outputRoot $entry.Destination
+        [PreparationImageImporter]::Import($source, $frame)
+        & python $encoder $frame $destination
+        if ($LASTEXITCODE -ne 0) { throw "Falha ao gerar WebP: $destination" }
+        Write-Output $entry.Destination
+    }
+} finally {
+    if (Test-Path -LiteralPath $frame) { Remove-Item -LiteralPath $frame }
 }

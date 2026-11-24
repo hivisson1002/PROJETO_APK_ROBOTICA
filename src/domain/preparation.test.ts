@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_PREPARATION_PARTS } from "../data/preparationParts";
-import { getSteps } from "../data/projects";
+import { getSteps } from "../data/catalogo";
+import { COLOR_PREPARATION_PARTS } from "../data/montagens/color";
 import type { PreparationPart } from "./models";
 import {
   createPreparationState,
@@ -80,7 +80,6 @@ describe("preparação por grupos", () => {
       expect(steps.filter((step) => !step.isPreparation).every((step) => !step.preparationParts)).toBe(true);
     }
     expect(getSteps("color", 3).some((step) => step.preparationParts)).toBe(false);
-    expect(getSteps("excavator", 1).some((step) => step.preparationParts)).toBe(false);
   });
 
   it("mantém tamanhos separados das quantidades, sem inferir medidas ausentes", () => {
@@ -123,7 +122,7 @@ describe("preparação por grupos", () => {
 
   it("utiliza a imagem individual atualizada do eixo 4, sem recortar o inventário antigo", () => {
     const axle = COLOR_PREPARATION_PARTS.find((part) => part.id === "axle-4")!;
-    expect(axle.image.src).toBe("/assets/montagens/o-que-e-cor/pecas/eixos/eixo-4.png");
+    expect(axle.image.src).toBe("/assets/pecas/eixos/eixo-4.webp");
     expect(axle.image.crop).toBeUndefined();
     expect(axle).toMatchObject({ quantity: 1, sizeLabel: "TAMANHO 4" });
     expect(COLOR_PREPARATION_PARTS.every((part) => part.image.src.includes("/pecas/"))).toBe(true);

@@ -2,18 +2,24 @@ import type { ReactNode } from "react";
 import type { DiagramImage as DiagramImageModel, PreparationPart } from "../presentation/types";
 import { DiagramImage } from "./DiagramImage";
 
+export type PreparationBeamPart = PreparationPart & {
+  preparationBeamColumn: NonNullable<PreparationPart["preparationBeamColumn"]>;
+};
+
 type PreparationBeamsProps = {
-  parts: readonly PreparationPart[];
+  parts: readonly PreparationBeamPart[];
   captionsVisible: boolean;
   renderUnit: (part: PreparationPart, index: number, visual?: ReactNode) => ReactNode;
 };
 
 // Mantém a imagem original quase horizontal, com uma inclinação leve e escala comum.
 function BeamHorizontalView({ image }: { image: DiagramImageModel }) {
-  const holes = image.holeCenters!;
+  const holes = image.holeCenters;
+  if (!holes || holes.length < 2) return <DiagramImage image={image} />;
   const [firstX, firstY] = holes[0];
   const [lastX, lastY] = holes[holes.length - 1];
   const spacing = Math.hypot(lastX - firstX, lastY - firstY) / (holes.length - 1);
+  if (spacing === 0) return <DiagramImage image={image} />;
   const scale = 64 / spacing;
   const rotation = -Math.atan2(lastY - firstY, lastX - firstX) * 180 / Math.PI;
   const start = 320 - (holes.length - 1) * 32;
@@ -28,29 +34,37 @@ function BeamHorizontalView({ image }: { image: DiagramImageModel }) {
 }
 
 export function PreparationBeams({ parts, captionsVisible, renderUnit }: PreparationBeamsProps) {
-  const white = parts.filter((part) => part.image.holeCenters?.length)
-    .sort((a, b) => a.image.holeCenters!.length - b.image.holeCenters!.length);
-  const blue = parts.filter((part) => !part.image.holeCenters?.length);
+  const columns = new Map<string, PreparationBeamPart[]>();
+  for (const part of parts) {
+    const { label } = part.preparationBeamColumn;
+    const column = columns.get(label) ?? [];
+    column.push(part);
+    columns.set(label, column);
+  }
 
   return <div className="preparation-grid preparation-beams">
-    {[
-      { name: "VIGAS BRANCAS", parts: white, horizontal: true },
-      { name: "VIGAS AZUIS EM L", parts: blue, horizontal: false },
-    ].map((column) => <article className="preparation-part preparation-beam-column" key={column.name}
-      aria-label={column.name}>
-      {captionsVisible && <div className="preparation-caption">
-        <p className="preparation-name">{column.name}</p>
-      </div>}
-      <div className="preparation-beam-items">
-        {column.parts.flatMap((part) => Array.from({ length: part.quantity }, (_, index) =>
-          <div className="preparation-beam-item" key={`${part.id}:${index}`}>
-            {renderUnit(part, index, column.horizontal
-              ? <BeamHorizontalView image={part.image} />
-              : <DiagramImage image={{ ...part.image, crop: [16, 144, 612, 352] }} />)}
-            {captionsVisible && <p className="preparation-size">{part.sizeLabel}</p>}
-          </div>,
-        ))}
-      </div>
-    </article>)}
+    {[...columns].map(([label, column]) => {
+      if (column.every((part) => part.preparationBeamColumn.horizontal)) {
+        column.sort((a, b) => (a.image.holeCenters?.length ?? 0) - (b.image.holeCenters?.length ?? 0));
+      }
+      return <article className="preparation-part preparation-beam-column" key={label} aria-label={label}>
+        {captionsVisible && <div className="preparation-caption">
+          <p className="preparation-name">{label}</p>
+        </div>}
+        <div className="preparation-beam-items">
+          {column.flatMap((part) => {
+            const { horizontal, crop } = part.preparationBeamColumn;
+            const visual = horizontal ? <BeamHorizontalView image={part.image} />
+              : <DiagramImage image={{ ...part.image, crop: crop ?? part.image.crop }} />;
+            return Array.from({ length: part.quantity }, (_, index) =>
+              <div className="preparation-beam-item" key={`${part.id}:${index}`}>
+                {renderUnit(part, index, visual)}
+                {captionsVisible && <p className="preparation-size">{part.sizeLabel}</p>}
+              </div>,
+            );
+          })}
+        </div>
+      </article>;
+    })}
   </div>;
 }

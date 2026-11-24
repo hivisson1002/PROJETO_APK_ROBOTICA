@@ -322,8 +322,7 @@ O controle `AA` oculta o texto da legenda do contador, preservando os números,
 o destaque do passo atual e as descrições acessíveis. As imagens são reutilizadas
 do catálogo, sem criar cópias. As miniaturas dos giros permanecem estáticas;
 a animação acontece somente na área principal dos modos 1 e 2. O Modo 3 mantém
-as duas setas circulares, sem animação. A Escavadeira reutiliza os desenhos vetoriais
-já existentes. `StepTimeline` organiza o acompanhamento e `StepThumbnail` cuida
+as duas setas circulares, sem animação. `StepTimeline` organiza o acompanhamento e `StepThumbnail` cuida
 da imagem estática, sem modificar as regras ou os dados da montagem.
 
 ## Tela inteira e ampliação (em validação)
@@ -378,11 +377,36 @@ reutiliza a moldura e os estilos dos botões existentes.
 
 ## Montagens disponíveis
 
+O catálogo filtra as montagens pelo ano escolhido. O Disco de Newton está
+cadastrado para o 3º ano e mantém o identificador `color` das sessões salvas.
+
+Para cadastrar outra montagem:
+
+1. Gere as imagens WebP em `public/assets/montagens/<id>/`. Aponte as peças do
+   kit para a biblioteca compartilhada em `public/assets/pecas/`.
+2. Crie `src/data/montagens/<id>/index.ts` com um `export default` que satisfaça
+   `MontagemDescritor`. Preencha o mesmo `id` da pasta, os anos (1 a 6), a prévia, as
+   peças, os passos do Modo 1, os grupos dos modos 2 e 3 e as guias de imagem.
+   Cada grupo referencia o `sourceFile` do último passo que cobre. Os grupos
+   cobrem a sequência na ordem em que os passos foram cadastrados.
+3. Acrescente o `id` à lista `idsPublicados` em `src/data/catalogo.ts`.
+
+O catálogo deriva os passos de cada modo, os totais e a lista de cada ano.
+O teste em `src/data/catalogo.test.ts` valida os arquivos e as referências dos
+descritores publicados.
+
+Os scripts de imagem usam Python com Pillow (`python -m pip install Pillow`)
+e geram WebP com qualidade 85. Para IDs novos, o script de passos recebe PNGs
+já enquadrados e mantém o nome de cada imagem em
+`public/assets/montagens/<id>/passos-atualizados/`. O script de preparação
+recebe PNGs organizados por categoria e mantém as subpastas em
+`public/assets/pecas/`. Use nomes distintos quando as fotos forem diferentes
+das que já existem na biblioteca.
+
 ### Disco de Newton
 
 A escolha da montagem e dos modos reutiliza a imagem do último passo atualizado
-do Modo 1, cadastrada como referência visual do projeto. Não há uma cópia nova
-do arquivo; as ilustrações dos demais projetos continuam preservadas.
+do Modo 1, cadastrada como referência visual do projeto.
 
 - Modo 1 — maior suporte: sequência segmentada com 55 etapas (53 imagens de montagem e 2 demonstrações animadas de virada);
 - Modo 2 — suporte intermediário: sequência atualizada com 29 passos e checklist de preparação;
@@ -397,7 +421,7 @@ blocos maiores para uma montagem mais objetiva.
 Os totais dos botões e do progresso são recalculados a partir dos dados.
 
 O Modo 2 mantém a prévia atualizada e a checklist dos quatro grupos antes dos
-29 passos. Em `src/data/colorIntermediateSteps.ts`, cada conector azul/preto
+29 passos. Em `src/data/montagens/color/gruposModo2.ts`, cada conector azul/preto
 e cada bucha cinza tem seu próprio encaixe; eixos vermelhos e vigas azuis são
 divididos em pares. A preparação do eixo 4 com a engrenagem fica separada do
 encaixe na estrutura. Há conferências pontuais dos braços, adaptador e montagem
@@ -416,7 +440,7 @@ solicita os dados adicionais da animação; o Modo 3 continua estático. A defin
 antiga do Modo 2 foi substituída, sem manter um segundo fluxo em paralelo.
 
 O Modo 3 começa pela prévia atualizada e segue diretamente para 16 passos de
-montagem, sem checklist. Em `src/data/colorConciseSteps.ts`, trechos contínuos
+montagem, sem checklist. Em `src/data/montagens/color/gruposModo3.ts`, trechos contínuos
 do catálogo atualizado são agrupados por ação: conectores repetidos, pares de buchas, eixos
 vermelhos e vigas azuis. Cada grupo mostra a imagem final daquele trecho e soma
 as peças usadas, preservando as 31 unidades do inventário sem solicitá-las de
@@ -433,7 +457,7 @@ não entra na contagem. A navegação, miniaturas, dica de pinça, legendas, zoo
 transições e reforços permanecem iguais. Essa adaptação aguarda validação no tablet.
 
 O catálogo mantém as 53 imagens numeradas, sem inventar o número 14 ausente.
-O Modo 1 utiliza a sequência completa de 55 passos de `src/data/colorUpdatedSteps.ts`,
+O Modo 1 utiliza a sequência completa de 55 passos de `src/data/montagens/color/passos.ts`,
 sem agrupamentos: começa com a viga de 9 furos e preserva todas as conferências,
 incluindo “CONFIRA OS TRÊS CONECTORES” no passo 7 (`7.png`). Prévia e checklist
 são mantidos antes dos passos numerados. O Modo 1 não utiliza a sequência reduzida
@@ -459,7 +483,7 @@ com o eixo para cima. O segundo giro representa o outro lado do conjunto a
 partir de `37.png`, sem antecipar os eixos vermelhos. `TurnArrows` compartilha
 o desenho das setas usadas nas miniaturas e no Modo 3. Não há vídeo, modelo
 3D, cópia adicional de imagem ou dependência de internet nesses passos.
-Os desenhos preparados estão em `public/assets/montagens/o-que-e-cor/passos-atualizados/`.
+Os desenhos preparados estão em `public/assets/montagens/color/passos-atualizados/`.
 Os quadros de peças e a numeração antiga embutidos nos originais são retirados
 das cópias para não aparecerem novamente na área de encaixe. O fundo externo
 fica transparente, preservando o branco interno das vigas e as indicações de
@@ -470,7 +494,7 @@ as conferências não solicitam novamente peças já separadas.
 Para preparar novamente os arquivos no Windows, sem modificar os originais:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/import-assembly-step-images.ps1 -SourceDirectory 'C:\Users\heber\Documents\IFAL\TCC\PASSO A PASSO\PASSOS ATUALIZADO'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/import-assembly-step-images.ps1 -MontagemId color -SourceDirectory 'C:\Users\heber\Documents\IFAL\TCC\PASSO A PASSO\PASSOS ATUALIZADO'
 ```
 
 Durante a montagem, a área de trabalho é dividida em dois painéis: peças do
@@ -567,29 +591,25 @@ concluído. A exigência pode ser restaurada definindo
 Voltar preserva as marcações. Ao iniciar uma nova sessão a checklist começa
 vazia; ao retomar uma sessão em andamento, suas marcações são restauradas.
 
-As fotos individuais estão em `public/assets/montagens/o-que-e-cor/pecas/`,
+As fotos individuais estão em `public/assets/pecas/`,
 organizadas por tipo. São cópias transparentes de 640 × 640 pixels, com proporção
 preservada e sem as margens vazias dos originais. Para atualizar essas cópias no
 Windows, execute:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/import-preparation-images.ps1 -SourceDirectory 'D:\IMAGENS'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/import-preparation-images.ps1 -MontagemId color -SourceDirectory 'D:\IMAGENS'
 ```
 
 A liberação de execução acima vale apenas para esse processo, sem alterar a
 política permanente do Windows. Os arquivos originais não são modificados.
 Os números dos arquivos indicam tamanho, não quantidade: as quantidades são
-definidas separadamente em `src/data/preparationParts.ts`. Todos os tipos da
+definidas separadamente em `src/data/montagens/color/pecas.ts`. Todos os tipos da
 checklist possuem imagem individual, incluindo o eixo preto de tamanho 4.
 Para importar apenas uma imagem cadastrada, acrescente `-FileName 'EIXO 4X.png'`
 ao comando acima. As legendas dos passos ficam sobre o fundo da tela, sem faixa branca.
 
 A seleção por ano/turma permanece para os testes na instituição; a troca por
 categorias (RF12) está temporariamente adiada.
-
-### Escavadeira
-
-Fluxo demonstrativo utilizado para validar a interface. As imagens e instruções definitivas ainda dependem de validação pedagógica.
 
 ## Estrutura principal
 
@@ -602,7 +622,10 @@ src/
   main.tsx              Inicialização do React
   components/           Componentes reutilizáveis
   screens/              Telas do fluxo
-  data/                 Projetos e sequências de montagem por modo
+  data/
+    catalogo.ts         Montagens publicadas e filtro por ano
+    montarSequencias.ts Prévia, preparação e passos de cada modo
+    montagens/          Descritores de cada montagem
   config/               Configuração de execução, sem regras de negócio
   domain/               Modelos e regras independentes da interface
     models.ts           Projetos, modos, peças e etapas sem detalhes visuais
@@ -624,6 +647,8 @@ src/
     feedback.css        Conclusão, acessibilidade e animações compartilhadas
     responsive.css      Adaptação da tela e movimento reduzido
 public/assets/          Imagens e ícones
+  montagens/            Imagens WebP de cada montagem
+  pecas/                Biblioteca de peças do kit em WebP
 ```
 
 Os estilos permanecem na mesma ordem da versão anterior, preservando a cascata,

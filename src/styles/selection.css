@@ -237,10 +237,21 @@
   height: 62%;
   flex: none;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: calc((100% - clamp(10px, 2.2vh, 18px)) / 2);
   gap: clamp(10px, 2.2vh, 18px) clamp(16px, 3vw, 34px);
   margin: 2% auto 0;
-  padding: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.projects-empty {
+  position: relative;
+  align-self: center;
+  margin: auto;
+  padding: 16px;
+  font: 800 clamp(16px, 2.4vw, 26px) var(--readable-font);
+  text-align: center;
 }
 
 .project-card {
@@ -254,30 +265,21 @@
   text-align: left;
 }
 
-.project-card:disabled { cursor: default; opacity: 1; }
 .project-card strong {
   font-family: var(--readable-font);
   font-weight: 800;
   font-size: clamp(13px, 2.3vw, 28px);
   line-height: 1.05;
   letter-spacing: -.025em;
-  white-space: nowrap;
 }
 
 .robot-art,
 .mode-robot {
   display: block;
-  background-image: url("/assets/ilustracoes/modelos-robotica-hd.png");
-  background-repeat: no-repeat;
-  background-size: 200% 200%;
   filter: drop-shadow(0 5px 3px rgba(50, 35, 0, .18));
 }
 
 .robot-art { width: 100%; height: auto; aspect-ratio: 3 / 2; min-height: 0; }
-.robot-art.excavator { background-position: 0 0; }
-.robot-art.harvester { background-position: 100% 0; }
-.robot-art.transport { background-position: 0 100%; }
-.robot-art.color-machine { background-position: 100% 100%; }
 
 .mode-layout.rebuilt-mode-layout {
   position: relative;
@@ -296,7 +298,6 @@
   height: auto;
   aspect-ratio: 3 / 2;
   align-self: center;
-  background-position: 0 0;
 }
 .robot-art.project-preview-image,
 .mode-robot.project-preview-image {

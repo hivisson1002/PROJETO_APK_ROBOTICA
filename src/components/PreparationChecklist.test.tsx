@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { COLOR_PREPARATION_PARTS } from "../data/preparationParts";
-import { getSteps, PROJECT_DATA } from "../data/projects";
+import { getProject, getSteps } from "../data/catalogo";
+import { COLOR_PREPARATION_PARTS } from "../data/montagens/color";
 import { getGroupUnitIds, groupPreparationParts } from "../domain/preparation";
 import { GuideScreen } from "../screens/GuideScreen";
 import { PreparationChecklist } from "./PreparationChecklist";
@@ -86,9 +86,9 @@ describe("tela de separação", () => {
     expect(columns[1].match(/type="checkbox"/g)).toHaveLength(4);
     expect(columns[0].match(/class="preparation-beam-diagram"/g)).toHaveLength(4);
     expect(columns[0].match(/<image /g)).toHaveLength(4);
-    expect(columns[0]).toContain('/vigas/viga-9.png"');
-    expect(columns[0]).toContain('/vigas/viga-7.png"');
-    expect(columns[0].match(/\/vigas\/viga-3.png"/g)).toHaveLength(2);
+    expect(columns[0]).toContain('/vigas/viga-9.webp"');
+    expect(columns[0]).toContain('/vigas/viga-7.webp"');
+    expect(columns[0].match(/\/vigas\/viga-3\.webp"/g)).toHaveLength(2);
     expect(columns[0]).not.toContain("<rect");
     expect(columns[0]).not.toContain("<circle");
     expect(columns[1].match(/<image /g)).toHaveLength(4);
@@ -104,7 +104,23 @@ describe("tela de separação", () => {
     expect(html.match(/class="beam-hole-number"/g)).toHaveLength(22);
     expect(html).not.toContain("MOTOR");
     expect(html).not.toContain("MEDIDA PENDENTE");
-    expect(html).not.toContain("conector-triplo.png");
+    expect(html).not.toContain("conector-triplo.webp");
+  });
+
+  it("usa os nomes e imagens de outra montagem quando as vigas não pedem uma apresentação em colunas", () => {
+    const group = [
+      { id: "longa", family: "VIGAS", name: "VIGA VERMELHA", quantity: 1,
+        image: { src: "/vermelha.webp", width: 640, height: 640, holeCenters: [[200, 320], [440, 320]] as const } },
+      { id: "curta", family: "VIGAS", name: "VIGA VERDE", quantity: 1,
+        image: { src: "/verde.webp", width: 640, height: 640 } },
+    ];
+    const html = renderToStaticMarkup(<PreparationChecklist {...checklist} group={group} />);
+    expect(html.match(/type="checkbox"/g)).toHaveLength(2);
+    expect(html).toContain("VIGA VERMELHA");
+    expect(html).toContain('src="/verde.webp"');
+    expect(html).not.toContain("preparation-beam-column");
+    expect(html).not.toContain("VIGAS BRANCAS");
+    expect(html).not.toContain("16 144 612 352");
   });
 
   it("apresenta confirmações e mantém as peças já localizadas marcadas", () => {
@@ -117,7 +133,7 @@ describe("tela de separação", () => {
   it.each([0, groups.length - 1])("libera o avanço no grupo %i sem simular sua conclusão", (groupIndex) => {
     const html = renderToStaticMarkup(
       <GuideScreen
-        active hidden={false} project={PROJECT_DATA.color} mode={1}
+        active hidden={false} project={getProject("color")} mode={1}
         steps={getSteps("color", 1)} stepIndex={1}
         preparation={{ ...checklist, group: groups[groupIndex], groupIndex }} canAdvance
         soundEnabled={false} captionsVisible rewardVersion={0}
@@ -136,7 +152,7 @@ describe("tela de separação", () => {
   it.each([1, 2] as const)("integra a preparação ao modo %i, sem exibir o inventário inteiro", (mode) => {
     const html = renderToStaticMarkup(
       <GuideScreen
-        active hidden={false} project={PROJECT_DATA.color} mode={mode}
+        active hidden={false} project={getProject("color")} mode={mode}
         steps={getSteps("color", mode)} stepIndex={1}
         preparation={checklist} canAdvance={false}
         soundEnabled={false} captionsVisible rewardVersion={0}
@@ -155,7 +171,7 @@ describe("tela de separação", () => {
   it.each([0, groups.length - 1])("preserva a confirmação real do grupo %i após retirar o aviso de testes", (groupIndex) => {
     const group = groups[groupIndex];
     const html = renderToStaticMarkup(<GuideScreen
-      active hidden={false} project={PROJECT_DATA.color} mode={1}
+      active hidden={false} project={getProject("color")} mode={1}
       steps={getSteps("color", 1)} stepIndex={1}
       preparation={{ ...checklist, group, groupIndex, checkedUnitIds: new Set(getGroupUnitIds(group)) }} canAdvance
       soundEnabled={false} captionsVisible rewardVersion={0}
@@ -169,9 +185,9 @@ describe("tela de separação", () => {
   it("repete os conectores e exibe os nomes de todos os tipos, incluindo a bucha 1/2", () => {
     const html = renderToStaticMarkup(<PreparationChecklist {...checklist} group={groups[2]} />);
     expect(html.match(/type="checkbox"/g)).toHaveLength(11);
-    expect(html.match(/src="[^\"]*conector-triplo.png"/g)).toHaveLength(3);
-    expect(html.match(/src="[^\"]*conector-simples.png"/g)).toHaveLength(4);
-    expect(html.match(/src="[^\"]*bucha-1.png"/g)).toHaveLength(2);
+    expect(html.match(/src="[^"]*conector-triplo\.webp"/g)).toHaveLength(3);
+    expect(html.match(/src="[^"]*conector-simples\.webp"/g)).toHaveLength(4);
+    expect(html.match(/src="[^"]*bucha-1\.webp"/g)).toHaveLength(2);
     expect(html.match(/class="preparation-name"/g)).toHaveLength(groups[2].length);
     expect(html.replace(/<[^>]+>/g, " ")).toContain("BUCHA 1/2");
     expect(html).not.toContain("TAMANHO: 1");
@@ -189,7 +205,7 @@ describe("tela de separação", () => {
   it.each([true, false])("apresenta o controle de legendas com estado %s", (captionsVisible) => {
     const html = renderToStaticMarkup(
       <GuideScreen
-        active hidden={false} project={PROJECT_DATA.color} mode={1}
+      active hidden={false} project={getProject("color")} mode={1}
         steps={getSteps("color", 1)} stepIndex={1}
         preparation={checklist} canAdvance={false}
         soundEnabled={false} captionsVisible={captionsVisible} rewardVersion={0}

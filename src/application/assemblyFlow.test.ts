@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSteps } from "../data/projects";
+import { CATALOGO, getSteps } from "../data/catalogo";
 import type { Step } from "../domain/models";
 import {
   createPreparationState, getGroupUnitIds, groupPreparationParts, isPreparationGroupComplete,
@@ -18,10 +18,8 @@ const steps: Step[] = [
 ];
 
 describe("confirmação de saída da montagem", () => {
-  it.each([
-    ["color", 1], ["color", 2], ["color", 3],
-    ["excavator", 1], ["excavator", 2], ["excavator", 3],
-  ] as const)("pede confirmação nos encaixes de %s, modo %i, sem confirmar na prévia ou preparação", (projectId, mode) => {
+  it.each(CATALOGO.flatMap(({ id }) => ([1, 2, 3] as const).map((mode) => [id, mode] as const)))(
+    "pede confirmação nos encaixes de %s, modo %i, sem confirmar na prévia ou preparação", (projectId, mode) => {
     const projectSteps = getSteps(projectId, mode);
     projectSteps.forEach((step, index) => {
       expect(shouldConfirmAssemblyExit(projectSteps, index))
@@ -48,10 +46,8 @@ function createContext(overrides: Partial<AssemblyFlowContext> = {}): AssemblyFl
 }
 
 describe("identificação do início da montagem", () => {
-  it.each([
-    ["color", 1], ["color", 2], ["color", 3],
-    ["excavator", 1], ["excavator", 2], ["excavator", 3],
-  ] as const)("mostra o aviso somente no primeiro acesso à montagem de %s, modo %i", (projectId, mode) => {
+  it.each(CATALOGO.flatMap(({ id }) => ([1, 2, 3] as const).map((mode) => [id, mode] as const)))(
+    "mostra o aviso somente no primeiro acesso à montagem de %s, modo %i", (projectId, mode) => {
     const projectSteps = getSteps(projectId, mode);
     const first = projectSteps.findIndex((step) => !step.isPreview && !step.isPreparation);
     expect(shouldShowAssemblyStart(projectSteps, first, false)).toBe(true);
@@ -355,7 +351,6 @@ describe("fluxo com as sequências cadastradas", () => {
 
   it.each([
     ["color", 1, 28], ["color", 2, 26], ["color", 3, 15],
-    ["excavator", 1, 5], ["excavator", 2, 4], ["excavator", 3, 3],
   ] as const)("percorre %s no Modo %i sem exigir marcações para testes", (projectId, mode, expectedRewards) => {
     const projectSteps = getSteps(projectId, mode);
     const groups = groupPreparationParts(projectSteps.find((step) => step.isPreparation)?.preparationParts ?? []);
