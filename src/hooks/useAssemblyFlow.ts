@@ -165,13 +165,11 @@ export function useAssemblyFlow({
     const decision = decideNextStep(flowContext);
     if (decision.type === "blocked") return;
     if (decision.type === "complete") {
-      if (!session || selectionBusy.current) return;
-      selectionBusy.current = true;
-      void storage.finishSession(session.id, "concluida").then(() => {
-        setSession(null);
-        playPositiveFeedback();
-        navigate("complete");
-      }).catch(onStorageError).finally(() => { selectionBusy.current = false; });
+      if (!session) return;
+      setSession(null);
+      playPositiveFeedback();
+      navigate("complete");
+      void storage.finishSession(session.id, "concluida").catch(onStorageError);
       return;
     }
     // A estrela e o som começam na saída do passo atual, sem atrasar o próximo.
