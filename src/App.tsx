@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { DecorativeBricks } from "./components/Decorations";
+import { getProjectsForYear } from "./data/catalogo";
 import { useAssemblyFlow } from "./hooks/useAssemblyFlow";
 import { useGuideKeyboard } from "./hooks/useGuideKeyboard";
 import { useScreenNavigation } from "./hooks/useScreenNavigation";
@@ -79,6 +80,7 @@ function Application({ initialSettings }: { initialSettings: Settings }) {
         active={navigation.isActive("projects")}
         hidden={navigation.isHidden("projects")}
         year={flow.year}
+        projects={getProjectsForYear(flow.year)}
         onBack={() => navigation.navigate("years")}
         onHome={() => navigation.navigate("home")}
         onSelectProject={flow.selectProject}

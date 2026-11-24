@@ -1,6 +1,6 @@
 import type { Session } from "../application/sessionRepository";
 import { calculateStepProgress } from "../domain/progress";
-import { getSteps } from "../data/projects";
+import { getSteps } from "../data/catalogo";
 
 type Props = { session: Session; busy: boolean; onContinue: () => void; onRestart: () => void; onCancel: () => void };
 

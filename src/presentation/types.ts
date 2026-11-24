@@ -1,6 +1,6 @@
 import type {
   Mode, Part as DomainPart, PreparationPart as DomainPreparationPart,
-  Project as DomainProject, ProjectId, Step as DomainStep,
+  Project as DomainProject, Step as DomainStep,
 } from "../domain/models";
 
 // Dados de apresentação: acrescentam imagens e controles aos modelos do domínio.
@@ -51,6 +51,11 @@ export interface IllustratedPart extends DomainPart {
 export interface PreparationPart extends DomainPreparationPart, IllustratedPart {
   // Ajuste exclusivo da separação de peças, sem alterar as imagens dos passos.
   preparationImageScale?: number;
+  preparationBeamColumn?: {
+    label: string;
+    horizontal?: boolean;
+    crop?: DiagramImage["crop"];
+  };
 }
 
 export interface OrientationDemonstration {
@@ -72,21 +77,11 @@ export interface PreparationChecklistModel {
 }
 
 export interface Project extends DomainProject {
-  icon: string;
-  previewPosition: string;
-  previewImage?: string;
-}
-
-export interface ProjectCard {
-  id: ProjectId;
-  artClass: string;
-  enabled: boolean;
+  previewImage: string;
 }
 
 export interface Step extends DomainStep {
   parts: PartSwatch[];
-  stage?: number;
-  hint?: boolean;
   partsImage?: string;
   sizeImage?: string;
   image?: string;

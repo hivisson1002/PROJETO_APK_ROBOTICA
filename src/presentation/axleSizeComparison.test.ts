@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_PREPARATION_PARTS } from "../data/preparationParts";
+import { COLOR_PREPARATION_PARTS } from "../data/montagens/color";
 import { getAxleComparisonRows, getAxleLengthMillimeters, getAxleReferenceWidth, getPhysicalDisplayScale } from "./axleSizeComparison";
 
 const shortAxle = COLOR_PREPARATION_PARTS.find((part) => part.id === "axle-4")!;

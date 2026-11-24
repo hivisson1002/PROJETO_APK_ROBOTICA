@@ -1,8 +1,8 @@
-import type { Mode, ProjectId } from "../domain/models";
+import type { Mode } from "../domain/models";
 
 export interface Session {
   id: number;
-  projectId: ProjectId;
+  projectId: string;
   mode: Mode;
   stepIndex: number;
   groupIndex: number;
@@ -10,8 +10,8 @@ export interface Session {
 }
 
 export interface SessionRepository {
-  findSession(projectId: ProjectId, mode: Mode): Promise<Session | null>;
-  createSession(projectId: ProjectId, mode: Mode): Promise<Session>;
+  findSession(projectId: string, mode: Mode): Promise<Session | null>;
+  createSession(projectId: string, mode: Mode): Promise<Session>;
   restartSession(session: Session): Promise<Session>;
   saveProgress(session: Session): Promise<void>;
   finishSession(id: number, status: "concluida" | "descartada"): Promise<void>;

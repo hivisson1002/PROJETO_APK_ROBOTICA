@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { COLOR_PREPARATION_PARTS } from "../data/preparationParts";
-import { getSteps, PROJECT_DATA } from "../data/projects";
+import { getProject, getSteps } from "../data/catalogo";
+import { COLOR_PREPARATION_PARTS } from "../data/montagens/color";
 import { getGroupUnitIds, groupPreparationParts } from "../domain/preparation";
 import type { Mode } from "../domain/models";
 import type { StepTransitionPhase } from "../presentation/stepTransition";
@@ -17,7 +17,7 @@ function renderGuide(mode: Mode, stepIndex: number, captionsVisible: boolean, st
   } : undefined;
   return renderToStaticMarkup(
     <GuideScreen
-      active hidden={false} project={PROJECT_DATA.color} mode={mode}
+      active hidden={false} project={getProject("color")} mode={mode}
       steps={getSteps("color", mode)} stepIndex={stepIndex}
       preparation={preparation} canAdvance={!preparation}
       soundEnabled={false} captionsVisible={captionsVisible} rewardVersion={rewardVersion}

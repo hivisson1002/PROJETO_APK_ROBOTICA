@@ -8,14 +8,13 @@ type AssemblyStepLayoutProps = {
   step: Step;
   currentAssemblyStep: number;
   mode: Mode;
-  projectIcon: string;
   captionsVisible: boolean;
   active?: boolean;
 };
 
 // Organiza a apresentação sem mudar o conteúdo ou a navegação dos passos.
 export function AssemblyStepLayout({
-  step, currentAssemblyStep, mode, projectIcon, captionsVisible, active = true,
+  step, currentAssemblyStep, mode, captionsVisible, active = true,
 }: AssemblyStepLayoutProps) {
   const showParts = !step.isPreview && !step.isPreparation
     && Boolean(step.requiredParts?.length || step.partsImage || step.sizeImage || step.parts.length);
@@ -25,7 +24,7 @@ export function AssemblyStepLayout({
       && !step.isPreview && !step.isPreparation}
     captionsVisible={captionsVisible}>
     <AssemblyStage
-      step={step} currentAssemblyStep={currentAssemblyStep} mode={mode} projectIcon={projectIcon}
+      step={step} currentAssemblyStep={currentAssemblyStep} mode={mode}
       active={active} captionsVisible={captionsVisible}
     />
   </ZoomableAssembly>;

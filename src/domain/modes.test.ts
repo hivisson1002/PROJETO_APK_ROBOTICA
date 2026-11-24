@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getModeOptions, getSteps } from "../data/projects";
+import { CATALOGO, getModeOptions, getSteps } from "../data/catalogo";
 import { calculateStepProgress } from "./progress";
 
 describe("modos de orientação", () => {
@@ -13,7 +13,7 @@ describe("modos de orientação", () => {
     expect(getSteps("color", 3).some((step) => step.isMicroStep)).toBe(false);
   });
 
-  it.each(["color", "excavator"] as const)(
+  it.each(CATALOGO.map(({ id }) => id))(
     "usa no botão a mesma contagem do progresso de %s",
     (project) => {
       for (const option of getModeOptions(project)) {

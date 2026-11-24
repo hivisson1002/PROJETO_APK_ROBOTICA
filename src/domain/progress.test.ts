@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSteps } from "../data/projects";
+import { getSteps } from "../data/catalogo";
 import type { Mode, Step } from "./models";
 import { calculateStepProgress, countAssemblySteps } from "./progress";
 
@@ -17,18 +17,6 @@ describe("seleção de etapas", () => {
     },
   );
 
-  it.each([
-    [1, 6],
-    [2, 5],
-    [3, 4],
-  ] as const)(
-    "modo %i da Escavadeira possui %i etapas demonstrativas",
-    (mode, expectedTotal) => {
-      expect(countAssemblySteps(getSteps("excavator", mode as Mode))).toBe(
-        expectedTotal,
-      );
-    },
-  );
 });
 
 describe("cálculo do progresso", () => {

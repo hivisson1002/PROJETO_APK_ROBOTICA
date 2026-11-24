@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { IllustratedPart, Step } from "../presentation/types";
+import { getSteps } from "./catalogo";
 import { groupAssemblySteps } from "./groupAssemblySteps";
-import { COLOR_UPDATED_ASSEMBLY_STEPS } from "./colorUpdatedSteps";
 
 const part: IllustratedPart = { id: "pin", name: "PINO", quantity: 1, image: { src: "/pino.png", width: 100, height: 100 } };
 const source: Step[] = [
@@ -28,9 +28,10 @@ describe("agrupamento compartilhado das etapas", () => {
   });
 
   it("só inclui dados para animação quando o modo solicita, sem afetar a versão estática", () => {
+    const detailed = getSteps("color", 1).filter((step) => !step.isPreview && !step.isPreparation);
     const groups = [{ throughSource: "18.png" }, { throughSource: "20-1.png" }, { throughSource: "51.png" }];
-    const staticSteps = groupAssemblySteps(COLOR_UPDATED_ASSEMBLY_STEPS, groups);
-    const animatedSteps = groupAssemblySteps(COLOR_UPDATED_ASSEMBLY_STEPS, groups, { includeOrientationTransitions: true });
+    const staticSteps = groupAssemblySteps(detailed, groups);
+    const animatedSteps = groupAssemblySteps(detailed, groups, { includeOrientationTransitions: true });
     expect(staticSteps.every((step) => !step.orientationTransition)).toBe(true);
     expect(animatedSteps[0].orientationTransition).toBeUndefined();
     expect(animatedSteps[1].orientationTransition?.rotation).toBe("spin");

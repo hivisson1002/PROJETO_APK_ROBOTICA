@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { getSteps } from "../data/projects";
+import { getSteps } from "../data/catalogo";
 import type { Step } from "../presentation/types";
 import { StepThumbnail } from "./StepThumbnail";
 import { StepTimeline } from "./StepTimeline";
 
 function renderTimeline(steps: Step[], stepIndex: number, captionsVisible = true, disabled = false, active = true) {
   return renderToStaticMarkup(<StepTimeline
-    steps={steps} stepIndex={stepIndex} projectIcon="🏗️" active={active} captionsVisible={captionsVisible}
+    steps={steps} stepIndex={stepIndex} active={active} captionsVisible={captionsVisible}
     disabled={disabled} onSelectStep={() => {}}
   />);
 }
@@ -81,21 +81,12 @@ describe("acompanhamento visual da montagem", () => {
     expect(renderTimeline(steps, 1)).toBe("");
   });
 
-  it("reutiliza o desenho demonstrativo sem repetir identificadores de SVG", () => {
-    const html = renderTimeline(getSteps("excavator", 1), 2);
-    expect(html.match(/class="step-timeline-item"/g)).toHaveLength(6);
-    expect(html).toContain("<svg");
-    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const [, id] of html.matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(id);
-    expect(html).not.toContain('class="target-ring"');
-  });
 });
 
 describe("imagem da miniatura", () => {
   it("mantém a imagem de encaixe e as duas setas quando o giro não tem um passo separado", () => {
     const step = getSteps("color", 3).find((item) => item.orientationChanged)!;
-    const html = renderToStaticMarkup(<StepThumbnail step={step} projectIcon="🎨" />);
+    const html = renderToStaticMarkup(<StepThumbnail step={step} />);
     expect(html).toContain(`src="${step.image}"`);
     expect(html).toContain('class="step-thumbnail-turn"');
     expect(html.match(/<path /g)).toHaveLength(2);
@@ -103,7 +94,7 @@ describe("imagem da miniatura", () => {
   });
   it("reutiliza a imagem original com carregamento adiado, sem números minúsculos sobre os furos", () => {
     const step = getSteps("color", 1)[2];
-    const html = renderToStaticMarkup(<StepThumbnail step={step} projectIcon="🎨" />);
+    const html = renderToStaticMarkup(<StepThumbnail step={step} />);
     expect(html).toContain(step.image!);
     expect(html).toContain('loading="lazy"');
     expect(html).not.toContain("beam-hole-number");
@@ -114,7 +105,7 @@ describe("imagem da miniatura", () => {
       title: "ENCAIXE", text: "", parts: [], image: "/encaixe.png",
       imageGuide: { width: 1000, height: 800, crop: [20, 30, 200, 100], holeMarkers: [{ x: 30, y: 40, number: 1 }] },
     };
-    const html = renderToStaticMarkup(<StepThumbnail step={step} projectIcon="🎨" />);
+    const html = renderToStaticMarkup(<StepThumbnail step={step} />);
     expect(html).toContain('viewBox="20 30 200 100"');
     expect(html).toContain('href="/encaixe.png"');
     expect(html).not.toContain("beam-hole-number");
@@ -122,7 +113,7 @@ describe("imagem da miniatura", () => {
 
   it("representa a orientação final do giro horizontal com uma imagem estática espelhada", () => {
     const step = getSteps("color", 1).find((item) => item.orientationDemo?.rotation === "flip")!;
-    const html = renderToStaticMarkup(<StepThumbnail step={step} projectIcon="🎨" />);
+    const html = renderToStaticMarkup(<StepThumbnail step={step} />);
     expect(html).toContain('class="step-thumbnail-image is-mirrored"');
     expect(html).toContain(step.orientationDemo!.after);
     expect(html).toContain('class="step-thumbnail-turn"');

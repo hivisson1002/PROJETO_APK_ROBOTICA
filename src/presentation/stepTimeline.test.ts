@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSteps } from "../data/projects";
+import { getSteps } from "../data/catalogo";
 import { calculateStepProgress, countAssemblySteps } from "../domain/progress";
 import type { Step } from "./types";
 import { getStepTimelineItems, getTimelineScrollLeft, TIMELINE_VISIBLE_ITEMS } from "./stepTimeline";
@@ -22,7 +22,6 @@ describe("sequência de miniaturas", () => {
 
   it.each([
     ["color", 1, 55], ["color", 2, 29], ["color", 3, 16],
-    ["excavator", 1, 6], ["excavator", 2, 5], ["excavator", 3, 4],
   ] as const)("mantém a sequência de %s no Modo %i com %i miniaturas", (project, mode, total) => {
     const steps = getSteps(project, mode);
     const items = getStepTimelineItems(steps);
