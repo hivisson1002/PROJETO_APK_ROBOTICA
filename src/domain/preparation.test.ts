@@ -13,6 +13,15 @@ import {
 const groups = groupPreparationParts(COLOR_PREPARATION_PARTS);
 
 describe("preparação por grupos", () => {
+  it("restaura grupo e unidades válidas sem produzir nova comemoração", () => {
+    const valid = getGroupUnitIds(groups[1])[0];
+    const restored = updatePreparationState(createPreparationState(), {
+      type: "restore", groupIndex: 99, checkedUnitIds: [valid, "peca-inexistente:0"],
+    }, groups, false);
+    expect(restored.groupIndex).toBe(groups.length - 1);
+    expect([...restored.checkedUnitIds]).toEqual([valid]);
+    expect(restored.completionVersion).toBe(0);
+  });
   it("aplica as regras somente com dados do domínio, sem imagens ou controles da tela", () => {
     const part: PreparationPart = { id: "beam", name: "VIGA", family: "VIGAS", quantity: 2 };
     const domainGroups = groupPreparationParts([part]);

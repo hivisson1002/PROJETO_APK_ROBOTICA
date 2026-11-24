@@ -6,8 +6,9 @@ import {
 
 export function useSoundFeedback(
   soundPlayer: SoundPlayer = browserPositiveSoundPlayer,
+  initialEnabled = true,
 ) {
-  const [enabled, setEnabled] = useState(true);
+  const [enabled, setEnabled] = useState(initialEnabled);
 
   const play = useCallback(() => {
     if (enabled) soundPlayer.play();

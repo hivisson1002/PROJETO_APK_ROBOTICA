@@ -10,6 +10,7 @@ export type PreparationAction =
   | { type: "toggle"; unitId: string }
   | { type: "next" }
   | { type: "previous" }
+  | { type: "restore"; groupIndex: number; checkedUnitIds: readonly string[] }
   | { type: "reset" };
 
 export function createPreparationState(): PreparationState {
@@ -83,5 +84,13 @@ export function updatePreparationState(
       return { ...state, groupIndex: Math.max(0, state.groupIndex - 1) };
     case "reset":
       return createPreparationState();
+    case "restore": {
+      const validIds = new Set(groups.flatMap(getGroupUnitIds));
+      return {
+        groupIndex: Math.max(0, Math.min(action.groupIndex, Math.max(0, groups.length - 1))),
+        checkedUnitIds: new Set(action.checkedUnitIds.filter((id) => validIds.has(id))),
+        completionVersion: 0,
+      };
+    }
   }
 }

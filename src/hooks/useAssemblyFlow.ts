@@ -9,21 +9,28 @@ import type { Mode, ProjectId } from "../domain/models";
 import type { ScreenName, Step } from "../presentation/types";
 import { usePreparationChecklist } from "./usePreparationChecklist";
 import { useStepTransition } from "./useStepTransition";
+import { storage, type Session } from "../services/storage";
 
 type AssemblyFlowOptions = {
   guideActive: boolean;
   navigate: (screen: ScreenName) => void;
   playPositiveFeedback: () => void;
+  onStorageError: () => void;
 };
 
 export function useAssemblyFlow({
   guideActive,
   navigate,
   playPositiveFeedback,
+  onStorageError,
 }: AssemblyFlowOptions) {
   const [year, setYear] = useState(3);
   const [projectId, setProjectId] = useState<ProjectId>("excavator");
   const [mode, setMode] = useState<Mode>(1);
+  const [session, setSession] = useState<Session | null>(null);
+  const [resumeSession, setResumeSession] = useState<Session | null>(null);
+  const [loadingSession, setLoadingSession] = useState(false);
+  const selectionBusy = useRef(false);
   const stepTransition = useStepTransition(guideActive);
   const [{ stepIndex, rewardVersion }, dispatchProgress] = useReducer(
     updateAssemblyProgress, undefined, createAssemblyProgress,
@@ -57,6 +64,12 @@ export function useAssemblyFlow({
   }), [steps, stepIndex, mode, preparation.groupIndex, preparation.groupCount, preparation.groupComplete]);
   const { isPreparing, canAdvance } = getAssemblyFlowStatus(flowContext);
 
+  useEffect(() => {
+    if (!session || session.projectId !== projectId || session.mode !== mode) return;
+    void storage.saveProgress({ ...session, stepIndex, groupIndex: preparation.groupIndex,
+      checkedUnitIds: [...preparation.checkedUnitIds] }).catch(onStorageError);
+  }, [session, projectId, mode, stepIndex, preparation.groupIndex, preparation.checkedUnitIds, onStorageError]);
+
   const beginGuide = useCallback((guideSteps: readonly Step[]) => {
     stepTransition.cancel();
     preparation.reset();
@@ -85,6 +98,7 @@ export function useAssemblyFlow({
   const selectProject = useCallback(
     (selectedProject: ProjectId) => {
       stepTransition.cancel();
+      setSession(null);
       preparation.reset();
       assemblyStarted.current = false;
       pendingAssemblyStep.current = null;
@@ -95,13 +109,47 @@ export function useAssemblyFlow({
     [navigate, preparation.reset, stepTransition.cancel],
   );
 
-  const selectMode = useCallback(
-    (selectedMode: Mode) => {
-      setMode(selectedMode);
-      beginGuide(getSteps(projectId, selectedMode));
-    },
-    [beginGuide, projectId],
-  );
+  const openSession = useCallback((next: Session, restore: boolean) => {
+    const guideSteps = getSteps(next.projectId, next.mode);
+    setMode(next.mode);
+    setResumeSession(null);
+    if (restore) {
+      const safeIndex = Math.max(0, Math.min(next.stepIndex, guideSteps.length - 1));
+      stepTransition.cancel();
+      preparation.restore(next.groupIndex, next.checkedUnitIds);
+      dispatchProgress({ type: "select", stepIndex: safeIndex });
+      assemblyStarted.current = !guideSteps[safeIndex].isPreview && !guideSteps[safeIndex].isPreparation;
+      pendingAssemblyStep.current = null;
+      navigate("guide");
+    } else beginGuide(guideSteps);
+    setSession(next);
+  }, [beginGuide, navigate, preparation.restore, stepTransition.cancel]);
+
+  const selectMode = useCallback(async (selectedMode: Mode) => {
+    if (selectionBusy.current) return;
+    selectionBusy.current = true;
+    setLoadingSession(true);
+    try {
+      const existing = await storage.findSession(projectId, selectedMode);
+      if (existing) setResumeSession(existing);
+      else openSession(await storage.createSession(projectId, selectedMode), false);
+    } catch { onStorageError(); }
+    finally { selectionBusy.current = false; setLoadingSession(false); }
+  }, [openSession, onStorageError, projectId]);
+
+  const continueSession = useCallback(() => {
+    if (resumeSession) openSession(resumeSession, true);
+  }, [openSession, resumeSession]);
+
+  const startOver = useCallback(async () => {
+    if (!resumeSession || selectionBusy.current) return;
+    selectionBusy.current = true;
+    setLoadingSession(true);
+    try {
+      openSession(await storage.restartSession(resumeSession), false);
+    } catch { onStorageError(); }
+    finally { selectionBusy.current = false; setLoadingSession(false); }
+  }, [resumeSession, openSession, onStorageError]);
 
   const previousStep = useCallback(() => {
     if (stepIndex === 0) return;
@@ -117,8 +165,13 @@ export function useAssemblyFlow({
     const decision = decideNextStep(flowContext);
     if (decision.type === "blocked") return;
     if (decision.type === "complete") {
-      playPositiveFeedback();
-      navigate("complete");
+      if (!session || selectionBusy.current) return;
+      selectionBusy.current = true;
+      void storage.finishSession(session.id, "concluida").then(() => {
+        setSession(null);
+        playPositiveFeedback();
+        navigate("complete");
+      }).catch(onStorageError).finally(() => { selectionBusy.current = false; });
       return;
     }
     // A estrela e o som começam na saída do passo atual, sem atrasar o próximo.
@@ -127,7 +180,7 @@ export function useAssemblyFlow({
       else enterStep(stepIndex + 1);
     }, celebratePreparation || (decision.type === "advance" && decision.reward) ? showPositiveFeedback : undefined);
   }, [flowContext, guideActive, navigate, playPositiveFeedback, preparation.nextGroup, enterStep, stepIndex,
-    stepTransition.isTransitioning, stepTransition.start, showPositiveFeedback]);
+    stepTransition.isTransitioning, stepTransition.start, showPositiveFeedback, session, onStorageError]);
 
   const nextStep = useCallback(() => advanceStep(false), [advanceStep]);
 
@@ -138,7 +191,7 @@ export function useAssemblyFlow({
     if (justCompleted && isPreparing && preparation.groupComplete) advanceStep(true);
   }, [preparation.completionVersion, preparation.groupComplete, isPreparing, advanceStep]);
 
-  const restartGuide = useCallback(() => beginGuide(steps), [beginGuide, steps]);
+  const restartGuide = useCallback(() => { void selectMode(mode); }, [mode, selectMode]);
 
   const selectStep = useCallback((selectedStepIndex: number) => {
     if (!guideActive || stepTransition.isTransitioning) return;
@@ -187,6 +240,8 @@ export function useAssemblyFlow({
     project,
     modeOptions,
     mode,
+    resumeSession,
+    loadingSession,
     stepIndex,
     steps,
     preparationChecklist: isPreparing ? preparation : undefined,
@@ -197,6 +252,9 @@ export function useAssemblyFlow({
     selectYear,
     selectProject,
     selectMode,
+    continueSession,
+    startOver,
+    cancelResume: () => setResumeSession(null),
     previousStep,
     nextStep,
     selectStep,

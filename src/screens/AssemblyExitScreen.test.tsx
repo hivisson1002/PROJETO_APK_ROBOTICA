@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AssemblyExitScreen } from "./AssemblyExitScreen";
 
 describe("confirmação de saída", () => {
-  it("explica o reinício e prioriza continuar, sem decidir automaticamente", () => {
+  it("explica a retomada e prioriza continuar, sem decidir automaticamente", () => {
     const onContinue = vi.fn();
     const onExit = vi.fn();
     const html = renderToStaticMarkup(<AssemblyExitScreen active hidden={false}
@@ -13,7 +13,7 @@ describe("confirmação de saída", () => {
     expect(html).toContain('aria-labelledby="assembly-exit-title"');
     expect(html).toContain('aria-describedby="assembly-exit-warning"');
     expect(html).toContain("SAIR DA MONTAGEM?");
-    expect(html).toContain("SE SAIR, A ATIVIDADE VAI COMEÇAR DO INÍCIO.");
+    expect(html).toContain("SEU PROGRESSO SERÁ GUARDADO PARA CONTINUAR DEPOIS.");
     const buttons = html.match(/<button[^>]*>[\s\S]*?<\/button>/g)!;
     expect(buttons[0]).toContain('class="primary"');
     expect(buttons[0]).toContain(">CONTINUAR MONTAGEM</button>");

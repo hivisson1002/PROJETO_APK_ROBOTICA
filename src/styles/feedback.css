@@ -83,6 +83,8 @@
   to { opacity: 1; transform: none; }
 }
 .assembly-start-continue { min-width: min(240px, 100%); display: flex; justify-content: center; align-items: center; gap: 12px; }
+.storage-error { position: absolute; z-index: 20; bottom: 0; left: 0; right: 0; padding: 12px; background: #7b1717; color: white; font: 700 16px var(--readable-font); text-align: center; }
+.storage-error button { margin-left: 12px; padding: 8px; }
 .assembly-start-piece { transform: translateY(24px); }
 .assembly-start-arrow { opacity: 0; }
 .assembly-start-screen.active .assembly-start-piece { animation: assemblyStartJoin 2.5s ease-in-out both; }

@@ -39,6 +39,10 @@ export function usePreparationChecklist(
     dispatch({ type: "reset" });
   }, []);
 
+  const restore = useCallback((groupIndex: number, checkedUnitIds: readonly string[]) => {
+    dispatch({ type: "restore", groupIndex, checkedUnitIds });
+  }, []);
+
   return {
     group,
     groupIndex,
@@ -50,5 +54,6 @@ export function usePreparationChecklist(
     nextGroup,
     previousGroup,
     reset,
+    restore,
   };
 }

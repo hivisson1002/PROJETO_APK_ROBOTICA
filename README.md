@@ -20,6 +20,7 @@ Tecnologias configuradas:
 - React;
 - TypeScript;
 - Vite;
+- SQLite com `@capacitor-community/sqlite` e `jeep-sqlite` no navegador;
 - Android Studio e Android SDK;
 - Capacitor 8 para empacotar a interface como aplicativo Android.
 
@@ -56,6 +57,27 @@ http://localhost:5173
 ```
 
 O Vite atualiza a página automaticamente durante o desenvolvimento.
+
+## Dados locais e retomada
+
+O aplicativo guarda, sem cadastro ou identificação do estudante, as preferências
+de som, legendas e navegação e uma sessão em andamento para cada combinação de
+montagem e modo. O passo, o grupo da preparação e as peças marcadas são salvos
+quando mudam. Ao escolher novamente a mesma combinação, é possível continuar ou
+começar de novo; a sessão anterior é marcada como descartada. Ao concluir, ela é
+marcada como concluída. A prévia e a preparação também podem ser retomadas.
+
+O banco SQLite possui três tabelas: `sessoes` (projeto, modo, passo, grupo e
+situação), `pecas_marcadas` (unidades associadas a uma sessão) e
+`configuracoes` (preferências do dispositivo). As gravações da checklist e a
+troca de uma sessão descartada por outra são transacionais. O banco é local:
+no Android fica nos dados do aplicativo; no navegador, o `jeep-sqlite` mantém
+uma cópia no IndexedDB. Limpar os dados do aplicativo ou do navegador pode
+apagá-lo. Não há sincronização entre aparelhos nem perfis de estudantes.
+
+O arquivo `public/assets/sql-wasm.wasm` acompanha a versão de `sql.js` usada
+pelo `jeep-sqlite`; ao atualizar essa dependência, atualize também esse arquivo
+a partir de `node_modules/sql.js/dist/sql-wasm.wasm`.
 
 ## Verificações
 
@@ -231,7 +253,7 @@ recolhidas ficam fora da navegação por toque, teclado e leitor de tela.
 
 O controle com o símbolo de uma mão, dentro das configurações, ativa ou desativa
 os gestos. O padrão continua sendo navegação por botões; o ícone fica amarelo
-quando os gestos estão ativos. A escolha permanece durante a sessão do app.
+quando os gestos estão ativos. A escolha fica salva no dispositivo.
 Com gestos ativados, deslize com um dedo na área central: para a esquerda avança;
 para a direita volta.
 
@@ -342,7 +364,7 @@ mesmo desenho ou tempo será adequado para todas as crianças.
 
 Ao tocar no botão de voltar aos modos durante um passo de montagem, aparece a
 confirmação `SAIR DA MONTAGEM?`, com o passo atual ao fundo e os controles
-bloqueados. O aviso informa que a atividade começará do início ao sair.
+bloqueados. O aviso informa que o progresso será guardado para continuar depois.
 Abrir ou cancelar a confirmação mantém a montagem parada: somente o pop-up
 anima sua entrada, sem executar a transição de saída e retorno do guia.
 `CONTINUAR MONTAGEM`, em amarelo (primeira opção e foco inicial), ou Escape fecham o aviso
@@ -480,7 +502,7 @@ sem usar "unidades" para indicar comprimento. As vigas brancas possuem números
 sobre cada furo e a bucha amarela é identificada como `BUCHA 1/2`.
 O botão `AA`, ao lado do som, mostra ou oculta as legendas em todo o guia:
 títulos da prévia e dos passos, nomes dos grupos, nomes das peças e medidas.
-A mesma preferência é mantida ao navegar entre etapas e modos durante a sessão,
+A mesma preferência é mantida ao navegar entre etapas e modos e ao reabrir o aplicativo,
 sem apagar as confirmações; os números dos furos e as descrições de
 acessibilidade permanecem. Os cartões não usam um fundo branco adicional.
 Os textos visíveis da interface são apresentados em maiúsculas, preservando os
@@ -528,9 +550,9 @@ passos nem altera sua contagem. Voltar ou navegar por miniaturas não o repete;
 reiniciar ou selecionar um modo inicia uma nova execução. O temporizador é
 cancelado ao sair da tela, e botão e prazo compartilham uma única continuação.
 
-Somente os avisos `VAMOS MONTAR!` e `SAIR DA MONTAGEM?` escurecem toda a página
-ao fundo, com opacidade de 65%. A dica de pinça e as transições entre passos
-não aplicam esse escurecimento.
+Os avisos `VAMOS MONTAR!`, `SAIR DA MONTAGEM?` e de retomada escurecem toda a
+página ao fundo, com opacidade de 65%. A dica de pinça e as transições entre
+passos não aplicam esse escurecimento.
 
 Ao confirmar a última unidade do grupo, aparece a estrela de reforço positivo,
 com som conforme a preferência selecionada, e a transição abre automaticamente
@@ -542,9 +564,8 @@ está temporariamente liberado mesmo sem confirmar todas as peças, sem aviso
 adicional na interface. Pular um grupo não dispara a estrela nem o marca como
 concluído. A exigência pode ser restaurada definindo
 `REQUIRE_PREPARATION_CONFIRMATION = true` em `src/config/preparation.ts`.
-Voltar preserva as marcações; escolher
-outro projeto/modo ou reiniciar a montagem limpa a checklist. O estado é mantido
-somente durante a sessão, sem persistência após fechar o aplicativo.
+Voltar preserva as marcações. Ao iniciar uma nova sessão a checklist começa
+vazia; ao retomar uma sessão em andamento, suas marcações são restauradas.
 
 As fotos individuais estão em `public/assets/montagens/o-que-e-cor/pecas/`,
 organizadas por tipo. São cópias transparentes de 640 × 640 pixels, com proporção

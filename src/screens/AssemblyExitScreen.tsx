@@ -31,7 +31,7 @@ export function AssemblyExitScreen({ active, hidden, onContinue, onExit }: Assem
         <circle cx="87" cy="50" r="4" fill="var(--ink)" />
       </svg>
       <h1 id="assembly-exit-title">SAIR DA MONTAGEM?</h1>
-      <p id="assembly-exit-warning">SE SAIR, A ATIVIDADE VAI COMEÇAR DO INÍCIO.</p>
+      <p id="assembly-exit-warning">SEU PROGRESSO SERÁ GUARDADO PARA CONTINUAR DEPOIS.</p>
       <div className="assembly-exit-actions">
         <button className="primary" type="button" disabled={!active || hidden} onClick={onContinue}>
           CONTINUAR MONTAGEM

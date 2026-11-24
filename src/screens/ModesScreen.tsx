@@ -10,6 +10,7 @@ type ModesScreenProps = ScreenVisibilityProps & {
   onBack: () => void;
   onHome: () => void;
   onSelectMode: (mode: Mode) => void;
+  interactionBlocked?: boolean;
 };
 
 const puzzleClasses = {
@@ -26,6 +27,7 @@ export function ModesScreen({
   onBack,
   onHome,
   onSelectMode,
+  interactionBlocked = false,
 }: ModesScreenProps) {
   return (
     <section
@@ -33,6 +35,7 @@ export function ModesScreen({
       data-screen="modes"
       aria-labelledby="modes-title"
       hidden={hidden}
+      inert={interactionBlocked}
     >
       <LegoDecor variant="pastel" />
       <ScreenHeader
