@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 // O adaptador de teste executa o SQL real em SQLite, sem carregar o plugin Android.
 vi.mock("@capacitor/core", () => ({ Capacitor: { getPlatform: () => "android" } }));
 vi.mock("@capacitor-community/sqlite", async () => {
-  // sql.js já é uma dependência do jeep-sqlite e não depende do plugin nativo.
+  // A versão asm.js executa o SQL em memória sem carregar o WASM.
   // @ts-expect-error O pacote sql.js não fornece declarações TypeScript.
   const { default: initSqlJs } = await import("sql.js/dist/sql-asm.js");
   const SQL = await initSqlJs();
