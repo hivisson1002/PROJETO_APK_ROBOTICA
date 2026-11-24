@@ -39,29 +39,29 @@ vi.mock("@capacitor-community/sqlite", async () => {
   };
 });
 
-import { storage } from "./storage";
+import { settingsStorage, sqliteSessionRepository as sessions } from "./storage";
 
 describe("persistência SQLite", () => {
   it("guarda configurações e sessões independentes, restaura peças, reinicia e conclui", async () => {
-    expect(await storage.loadSettings()).toEqual({ sound: true, captions: true, navigation: "buttons" });
-    await storage.saveSettings({ sound: false, captions: false, navigation: "gestures" });
-    expect(await storage.loadSettings()).toEqual({ sound: false, captions: false, navigation: "gestures" });
+    expect(await settingsStorage.loadSettings()).toEqual({ sound: true, captions: true, navigation: "buttons" });
+    await settingsStorage.saveSettings({ sound: false, captions: false, navigation: "gestures" });
+    expect(await settingsStorage.loadSettings()).toEqual({ sound: false, captions: false, navigation: "gestures" });
 
-    const first = await storage.createSession("color", 1);
-    const other = await storage.createSession("color", 2);
-    await expect(storage.createSession("color", 1)).rejects.toThrow();
+    const first = await sessions.createSession("color", 1);
+    const other = await sessions.createSession("color", 2);
+    await expect(sessions.createSession("color", 1)).rejects.toThrow();
     // Uma falha não pode bloquear a fila de gravações posteriores.
-    await storage.saveProgress({ ...first, stepIndex: 8, groupIndex: 2, checkedUnitIds: ["eixo:0", "viga:1"] });
-    expect(await storage.findSession("color", 1)).toEqual({ ...first, stepIndex: 8, groupIndex: 2, checkedUnitIds: ["eixo:0", "viga:1"] });
-    expect(await storage.findSession("color", 2)).toEqual(other);
-    await storage.saveProgress({ ...first, stepIndex: 3, groupIndex: 1, checkedUnitIds: ["viga:1"] });
-    expect((await storage.findSession("color", 1))?.checkedUnitIds).toEqual(["viga:1"]);
+    await sessions.saveProgress({ ...first, stepIndex: 8, groupIndex: 2, checkedUnitIds: ["eixo:0", "viga:1"] });
+    expect(await sessions.findSession("color", 1)).toEqual({ ...first, stepIndex: 8, groupIndex: 2, checkedUnitIds: ["eixo:0", "viga:1"] });
+    expect(await sessions.findSession("color", 2)).toEqual(other);
+    await sessions.saveProgress({ ...first, stepIndex: 3, groupIndex: 1, checkedUnitIds: ["viga:1"] });
+    expect((await sessions.findSession("color", 1))?.checkedUnitIds).toEqual(["viga:1"]);
 
-    const restarted = await storage.restartSession(first);
+    const restarted = await sessions.restartSession(first);
     expect(restarted.id).not.toBe(first.id);
-    expect(await storage.findSession("color", 1)).toEqual(restarted);
-    await storage.finishSession(restarted.id, "concluida");
-    expect(await storage.findSession("color", 1)).toBeNull();
-    expect(await storage.findSession("color", 2)).toEqual(other);
+    expect(await sessions.findSession("color", 1)).toEqual(restarted);
+    await sessions.finishSession(restarted.id, "concluida");
+    expect(await sessions.findSession("color", 1)).toBeNull();
+    expect(await sessions.findSession("color", 2)).toEqual(other);
   });
 });

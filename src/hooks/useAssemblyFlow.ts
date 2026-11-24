@@ -3,15 +3,16 @@ import {
   createAssemblyProgress, decideNextStep, decidePreviousStep, decideSelectStep, decideStartAssembly,
   getAssemblyFlowStatus, shouldConfirmAssemblyExit, shouldShowAssemblyStart, updateAssemblyProgress, type AssemblyFlowContext,
 } from "../application/assemblyFlow";
+import type { Session, SessionRepository } from "../application/sessionRepository";
 import { REQUIRE_PREPARATION_CONFIRMATION } from "../config/preparation";
 import { getModeOptions, getSteps, PROJECT_DATA } from "../data/projects";
 import type { Mode, ProjectId } from "../domain/models";
 import type { ScreenName, Step } from "../presentation/types";
 import { usePreparationChecklist } from "./usePreparationChecklist";
 import { useStepTransition } from "./useStepTransition";
-import { storage, type Session } from "../services/storage";
 
 type AssemblyFlowOptions = {
+  sessionRepository: SessionRepository;
   guideActive: boolean;
   navigate: (screen: ScreenName) => void;
   playPositiveFeedback: () => void;
@@ -19,6 +20,7 @@ type AssemblyFlowOptions = {
 };
 
 export function useAssemblyFlow({
+  sessionRepository,
   guideActive,
   navigate,
   playPositiveFeedback,
@@ -66,9 +68,9 @@ export function useAssemblyFlow({
 
   useEffect(() => {
     if (!session || session.projectId !== projectId || session.mode !== mode) return;
-    void storage.saveProgress({ ...session, stepIndex, groupIndex: preparation.groupIndex,
+    void sessionRepository.saveProgress({ ...session, stepIndex, groupIndex: preparation.groupIndex,
       checkedUnitIds: [...preparation.checkedUnitIds] }).catch(onStorageError);
-  }, [session, projectId, mode, stepIndex, preparation.groupIndex, preparation.checkedUnitIds, onStorageError]);
+  }, [sessionRepository, session, projectId, mode, stepIndex, preparation.groupIndex, preparation.checkedUnitIds, onStorageError]);
 
   const beginGuide = useCallback((guideSteps: readonly Step[]) => {
     stepTransition.cancel();
@@ -130,12 +132,12 @@ export function useAssemblyFlow({
     selectionBusy.current = true;
     setLoadingSession(true);
     try {
-      const existing = await storage.findSession(projectId, selectedMode);
+      const existing = await sessionRepository.findSession(projectId, selectedMode);
       if (existing) setResumeSession(existing);
-      else openSession(await storage.createSession(projectId, selectedMode), false);
+      else openSession(await sessionRepository.createSession(projectId, selectedMode), false);
     } catch { onStorageError(); }
     finally { selectionBusy.current = false; setLoadingSession(false); }
-  }, [openSession, onStorageError, projectId]);
+  }, [sessionRepository, openSession, onStorageError, projectId]);
 
   const continueSession = useCallback(() => {
     if (resumeSession) openSession(resumeSession, true);
@@ -146,10 +148,10 @@ export function useAssemblyFlow({
     selectionBusy.current = true;
     setLoadingSession(true);
     try {
-      openSession(await storage.restartSession(resumeSession), false);
+      openSession(await sessionRepository.restartSession(resumeSession), false);
     } catch { onStorageError(); }
     finally { selectionBusy.current = false; setLoadingSession(false); }
-  }, [resumeSession, openSession, onStorageError]);
+  }, [sessionRepository, resumeSession, openSession, onStorageError]);
 
   const previousStep = useCallback(() => {
     if (stepIndex === 0) return;
@@ -169,7 +171,7 @@ export function useAssemblyFlow({
       setSession(null);
       playPositiveFeedback();
       navigate("complete");
-      void storage.finishSession(session.id, "concluida").catch(onStorageError);
+      void sessionRepository.finishSession(session.id, "concluida").catch(onStorageError);
       return;
     }
     // A estrela e o som começam na saída do passo atual, sem atrasar o próximo.
@@ -178,7 +180,7 @@ export function useAssemblyFlow({
       else enterStep(stepIndex + 1);
     }, celebratePreparation || (decision.type === "advance" && decision.reward) ? showPositiveFeedback : undefined);
   }, [flowContext, guideActive, navigate, playPositiveFeedback, preparation.nextGroup, enterStep, stepIndex,
-    stepTransition.isTransitioning, stepTransition.start, showPositiveFeedback, session, onStorageError]);
+    stepTransition.isTransitioning, stepTransition.start, showPositiveFeedback, sessionRepository, session, onStorageError]);
 
   const nextStep = useCallback(() => advanceStep(false), [advanceStep]);
 

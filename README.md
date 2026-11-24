@@ -608,6 +608,7 @@ src/
     models.ts           Projetos, modos, peças e etapas sem detalhes visuais
   application/
     assemblyFlow.ts     Decisões de avanço, retorno, conclusão e reinício
+    sessionRepository.ts Contrato de persistência das sessões de montagem
   presentation/
     types.ts            Imagens, modelos de tela e propriedades de apresentação
   hooks/                Navegação, fluxo, teclado e feedback
@@ -652,6 +653,10 @@ continua sendo responsabilidade das regras de preparação; navegar não confirm
 peças nem dispara sua celebração.
 `tsconfig.application.json` verifica essa independência de React e do navegador.
 Os componentes e as telas permanecem nas pastas atuais.
+
+O hook recebe as operações de sessão pelo contrato `SessionRepository`, definido
+na camada de aplicação. O `App.tsx` fornece a implementação SQLite, que mantém
+as consultas e gravações em `src/services/storage.ts`.
 
 Na terceira etapa, a configuração `REQUIRE_PREPARATION_CONFIRMATION` foi movida
 para `config/preparation.ts`. O hook `useAssemblyFlow` fornece o mesmo valor ao

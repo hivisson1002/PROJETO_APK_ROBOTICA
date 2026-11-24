@@ -1,21 +1,12 @@
 import { Capacitor } from "@capacitor/core";
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from "@capacitor-community/sqlite";
-import type { Mode, ProjectId } from "../domain/models";
+import type { Session, SessionRepository } from "../application/sessionRepository";
 import type { GuideNavigationMode } from "../presentation/stepSwipe";
 
 export interface Settings {
   sound: boolean;
   captions: boolean;
   navigation: GuideNavigationMode;
-}
-
-export interface Session {
-  id: number;
-  projectId: ProjectId;
-  mode: Mode;
-  stepIndex: number;
-  groupIndex: number;
-  checkedUnitIds: string[];
 }
 
 const databaseName = "montagem_guiada";
@@ -74,7 +65,7 @@ function operation<T>(fn: (db: SQLiteDBConnection) => Promise<T>, write = false)
   return next;
 }
 
-export const storage = {
+export const settingsStorage = {
   loadSettings: () => operation(async (db): Promise<Settings> => {
     const row = (await db.query("SELECT som, legendas, navegacao FROM configuracoes WHERE id = 1")).values?.[0];
     return row ? { sound: row.som === 1, captions: row.legendas === 1, navigation: row.navegacao === "gestures" ? "gestures" : "buttons" }
@@ -84,19 +75,22 @@ export const storage = {
     await db.run("INSERT OR REPLACE INTO configuracoes (id, som, legendas, navegacao) VALUES (1, ?, ?, ?)",
       [Number(settings.sound), Number(settings.captions), settings.navigation]);
   }, true),
-  findSession: (projectId: ProjectId, mode: Mode) => operation(async (db): Promise<Session | null> => {
+};
+
+export const sqliteSessionRepository: SessionRepository = {
+  findSession: (projectId, mode) => operation(async (db): Promise<Session | null> => {
     const row = (await db.query("SELECT id, passo, grupo FROM sessoes WHERE projeto = ? AND modo = ? AND situacao = 'andamento'", [projectId, mode])).values?.[0];
     if (!row) return null;
     const parts = (await db.query("SELECT peca_id FROM pecas_marcadas WHERE sessao_id = ?", [row.id])).values ?? [];
     return { id: row.id, projectId, mode, stepIndex: row.passo, groupIndex: row.grupo, checkedUnitIds: parts.map((part) => part.peca_id) };
   }),
-  createSession: (projectId: ProjectId, mode: Mode) => operation(async (db): Promise<Session> => {
+  createSession: (projectId, mode) => operation(async (db): Promise<Session> => {
     const result = await db.run("INSERT INTO sessoes (projeto, modo, situacao) VALUES (?, ?, 'andamento')", [projectId, mode]);
     const id = result.changes?.lastId;
     if (id === undefined || id < 1) throw new Error("Não foi possível criar a sessão.");
     return { id, projectId, mode, stepIndex: 0, groupIndex: 0, checkedUnitIds: [] };
   }, true),
-  restartSession: (session: Session) => operation(async (db): Promise<Session> => {
+  restartSession: (session) => operation(async (db): Promise<Session> => {
     const result = await db.executeSet([
       { statement: "UPDATE sessoes SET situacao = 'descartada' WHERE id = ? AND situacao = 'andamento'", values: [session.id] },
       { statement: "INSERT INTO sessoes (projeto, modo, situacao) VALUES (?, ?, 'andamento')", values: [session.projectId, session.mode] },
@@ -105,14 +99,14 @@ export const storage = {
     if (id === undefined || id < 1) throw new Error("Não foi possível reiniciar a sessão.");
     return { id, projectId: session.projectId, mode: session.mode, stepIndex: 0, groupIndex: 0, checkedUnitIds: [] };
   }, true),
-  saveProgress: (session: Session) => operation(async (db) => {
+  saveProgress: (session) => operation(async (db) => {
     await db.executeSet([
       { statement: "UPDATE sessoes SET passo = ?, grupo = ? WHERE id = ? AND situacao = 'andamento'", values: [session.stepIndex, session.groupIndex, session.id] },
       { statement: "DELETE FROM pecas_marcadas WHERE sessao_id = ?", values: [session.id] },
       ...session.checkedUnitIds.map((id) => ({ statement: "INSERT INTO pecas_marcadas (sessao_id, peca_id) VALUES (?, ?)", values: [session.id, id] })),
     ], true);
   }, true),
-  finishSession: (id: number, status: "concluida" | "descartada") => operation(async (db) => {
+  finishSession: (id, status) => operation(async (db) => {
     await db.run("UPDATE sessoes SET situacao = ? WHERE id = ? AND situacao = 'andamento'", [status, id]);
   }, true),
 };

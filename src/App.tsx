@@ -14,13 +14,13 @@ import { YearsScreen } from "./screens/YearsScreen";
 import { AssemblyStartScreen } from "./screens/AssemblyStartScreen";
 import { AssemblyExitScreen } from "./screens/AssemblyExitScreen";
 import { ResumeSessionDialog } from "./screens/ResumeSessionDialog";
-import { storage, type Settings } from "./services/storage";
+import { settingsStorage, sqliteSessionRepository, type Settings } from "./services/storage";
 
 export default function App() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    void storage.loadSettings().then(setSettings).catch(() => setFailed(true));
+    void settingsStorage.loadSettings().then(setSettings).catch(() => setFailed(true));
   }, []);
   if (failed) return <main className="tablet"><p role="alert">NÃO FOI POSSÍVEL ABRIR OS DADOS. FECHE E ABRA O APLICATIVO NOVAMENTE.</p></main>;
   if (!settings) return <main className="tablet"><p role="status">CARREGANDO...</p></main>;
@@ -35,9 +35,10 @@ function Application({ initialSettings }: { initialSettings: Settings }) {
   const [storageError, setStorageError] = useState(false);
   const onStorageError = useCallback(() => setStorageError(true), []);
   useEffect(() => {
-    void storage.saveSettings({ sound: sound.enabled, captions: captionsVisible, navigation: guideNavigationMode }).catch(onStorageError);
+    void settingsStorage.saveSettings({ sound: sound.enabled, captions: captionsVisible, navigation: guideNavigationMode }).catch(onStorageError);
   }, [sound.enabled, captionsVisible, guideNavigationMode, onStorageError]);
   const flow = useAssemblyFlow({
+    sessionRepository: sqliteSessionRepository,
     guideActive: navigation.isActive("guide"),
     navigate: navigation.navigate,
     playPositiveFeedback: sound.play,
