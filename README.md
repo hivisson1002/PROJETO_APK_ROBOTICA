@@ -6,11 +6,9 @@ Aplicativo de apoio a estudantes com TEA e TDAH durante atividades de robótica 
 
 O protótipo utiliza React e TypeScript, com integração Android pelo Capacitor. A interface original permanece preservada pela tag `v1.0.0-prototipo`.
 
-Versão estável atual: tag **`estavel-2026-11-18`**, com `main` e `develop`
-sincronizadas após as verificações. A versão interna do aplicativo continua
-**1.1.0**; a tag `v1.1.0` preserva uma base estável anterior.
-Este marco permite continuar o desenvolvimento e os testes na instituição,
-sem indicar que todos os requisitos ou a validação pedagógica foram concluídos.
+A versão interna do aplicativo é **1.1.0**. A tag
+`estavel-2026-11-24-pos-refinamento` preserva a versão estável anterior ao novo
+catálogo de montagens.
 O Disco de Newton possui 55 passos no Modo 1, 29 no Modo 2 e 16 no Modo 3,
 com as imagens atualizadas. O avanço da checklist permanece liberado,
 sem o aviso de testes.
@@ -26,7 +24,7 @@ Tecnologias configuradas:
 
 ## Requisitos do ambiente
 
-- Node.js 22 ou superior;
+- Node.js 22.12+, 24 ou 26+;
 - npm;
 - Git;
 - Android Studio 2025.2.1 ou superior;
@@ -67,17 +65,26 @@ quando mudam. Ao escolher novamente a mesma combinação, é possível continuar
 começar de novo; a sessão anterior é marcada como descartada. Ao concluir, ela é
 marcada como concluída. A prévia e a preparação também podem ser retomadas.
 
-O banco SQLite possui três tabelas: `sessoes` (projeto, modo, passo, grupo e
-situação), `pecas_marcadas` (unidades associadas a uma sessão) e
-`configuracoes` (preferências do dispositivo). As gravações da checklist e a
+Após **50 minutos sem interação**, o app limpa as sessões, as marcações e as
+preferências locais. A tela volta ao início, com som e legendas ligados e
+navegação por botões. Com o app suspenso ou fechado, a limpeza acontece ao
+voltar ou abrir. Ao atualizar um APK que ainda não registrava o último uso,
+o prazo começa no primeiro acesso à versão atualizada.
+
+O banco SQLite possui as tabelas `sessoes` (projeto, modo, passo, grupo e
+situação), `pecas_marcadas` (unidades associadas a uma sessão),
+`configuracoes` (preferências do dispositivo) e `atividade_local` (horário
+do último uso). As gravações da checklist, a limpeza por inatividade e a
 troca de uma sessão descartada por outra são transacionais. O banco é local:
 no Android fica nos dados do aplicativo; no navegador, o `jeep-sqlite` mantém
 uma cópia no IndexedDB. Limpar os dados do aplicativo ou do navegador pode
 apagá-lo. Não há sincronização entre aparelhos nem perfis de estudantes.
+O app funciona sem arquivo `.env`, contas ou serviços externos.
 
-O arquivo `public/assets/sql-wasm.wasm` acompanha a versão de `sql.js` usada
-pelo `jeep-sqlite`; ao atualizar essa dependência, atualize também esse arquivo
-a partir de `node_modules/sql.js/dist/sql-wasm.wasm`.
+O `jeep-sqlite` 2.8.0 inclui o código JavaScript do `sql.js` 1.11.0 e carrega
+o arquivo `public/assets/sql-wasm.wasm` dessa mesma versão. Ao atualizar o
+`jeep-sqlite`, alinhe a versão de `sql.js` e copie o novo arquivo de
+`node_modules/sql.js/dist/sql-wasm.wasm`.
 
 ## Verificações
 
@@ -119,16 +126,16 @@ O aplicativo se chama **Montagem Guiada** e usa o identificador
 `br.com.hivisson.montagemguiada`. O conteúdo de `dist/` é empacotado no APK;
 não é necessário manter o servidor Vite ligado para executá-lo.
 
-Configure o SDK e o JDK no terminal. Neste computador, os caminhos são:
+Configure o SDK e o JDK no terminal, usando os caminhos das suas instalações.
+Em uma instalação padrão no Windows, por exemplo:
 
 ```powershell
-$env:ANDROID_HOME = 'D:\Android\Sdk'
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
 ```
 
-Essas definições valem apenas para o terminal atual. Em outro computador,
-ajuste os caminhos para as instalações locais. No Android Studio, selecione
-também o JDK 21 em **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**.
+Essas definições valem para o terminal atual. No Android Studio, selecione
+o JDK 21 em **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**.
 
 Para gerar um APK de depuração no Windows:
 
@@ -143,15 +150,6 @@ demorar. O arquivo resultante fica em:
 ```text
 android/app/build/outputs/apk/debug/app-debug.apk
 ```
-
-As cópias anteriores identificadas para transferência ficam em
-`apks/montagem-guiada-1.apk`, `apks/montagem-guiada-2.apk` e
-`apks/montagem-guiada-3.apk`. Elas preservam os respectivos momentos de teste;
-para obter o código atual, gere novamente `app-debug.apk` pelo comando acima.
-São arquivos locais ignorados pelo Git,
-fora da saída do Gradle para não serem apagados na próxima compilação.
-Os números diferenciam apenas os arquivos; no tablet, o nome continua
-**Montagem Guiada**, com a versão atualizada instalada sobre a anterior.
 
 O APK de depuração serve para testes; a publicação exige uma compilação
 de distribuição assinada com uma chave própria.
@@ -170,10 +168,6 @@ selecione o dispositivo no Android Studio e clique em **Run**. Também é possí
 ```powershell
 npm.cmd run android:run
 ```
-
-Neste computador, o tablet virtual `AMA_Tablet_API_36` (Android 16) já está
-configurado no Device Manager. Seus dados ficam em `D:\Android\avd`, fora do
-repositório. Inicie-o pelo botão **▶** antes de executar o aplicativo.
 
 É necessário um dispositivo ou emulador para executar o aplicativo, mas não
 para gerar o APK. A configuração Android usa API mínima 24 (Android 7).
@@ -494,7 +488,7 @@ as conferências não solicitam novamente peças já separadas.
 Para preparar novamente os arquivos no Windows, sem modificar os originais:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/import-assembly-step-images.ps1 -MontagemId color -SourceDirectory 'C:\Users\heber\Documents\IFAL\TCC\PASSO A PASSO\PASSOS ATUALIZADO'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/import-assembly-step-images.ps1 -MontagemId color -SourceDirectory 'C:\imagens\passos'
 ```
 
 Durante a montagem, a área de trabalho é dividida em dois painéis: peças do
@@ -597,7 +591,7 @@ preservada e sem as margens vazias dos originais. Para atualizar essas cópias n
 Windows, execute:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/import-preparation-images.ps1 -MontagemId color -SourceDirectory 'D:\IMAGENS'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/import-preparation-images.ps1 -MontagemId color -SourceDirectory 'C:\imagens\pecas'
 ```
 
 A liberação de execução acima vale apenas para esse processo, sem alterar a

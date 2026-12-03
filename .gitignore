@@ -13,12 +13,22 @@ android/build/
 *.aab
 *.jks
 *.keystore
+*.pem
+*.key
+*.p12
+*.pfx
+keystore.properties
+signing.properties
 
 # Testes e ferramentas
 coverage/
 playwright-report/
 test-results/
 .codex-tmp/
+/CONTEXTO_PARA_NOVO_CHAT.txt
+*.sqlite
+*.sqlite3
+*.db
 
 # Sistema e editores
 .idea/
