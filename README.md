@@ -48,13 +48,38 @@ npm run typecheck:application
 npm run build
 ```
 
-## Estrutura do projeto
+## Estrutura principal
 
-- [`src/domain/`](src/domain/) e [`src/application/`](src/application/) contêm as regras e as decisões do fluxo de montagem.
-- [`src/screens/`](src/screens/) e [`src/components/`](src/components/) contêm a interface React.
-- [`src/services/storage.ts`](src/services/storage.ts) implementa a persistência em SQLite pelo contrato [`SessionRepository`](src/application/sessionRepository.ts).
-- [`src/data/catalogo.ts`](src/data/catalogo.ts) lista as montagens e filtra por ano escolar.
+```text
+index.html              Entrada do Vite
+capacitor.config.json   Configuração do Capacitor
+android/                Projeto nativo Android
+src/
+  App.tsx               Integração das telas e dos serviços
+  application/          Fluxo de montagem e contrato SessionRepository
+  components/           Componentes reutilizáveis
+  config/               Configurações do app
+  data/
+    catalogo.ts         Catálogo e filtro por ano escolar
+    montagens/          Descritores das montagens
+  domain/               Modelos e regras de negócio
+  hooks/                Navegação, retomada e interações
+  presentation/         Modelos e lógica de apresentação
+  screens/              Telas do aplicativo
+  services/             SQLite, áudio e integrações com o dispositivo
+  styles/               Estilos da interface
+public/assets/
+  montagens/            Imagens WebP das montagens
+  pecas/                Biblioteca compartilhada de peças
+scripts/                Tratamento das imagens
+```
 
 Para adicionar uma montagem, coloque as imagens WebP em `public/assets/montagens/<id>/`, crie o descritor `src/data/montagens/<id>/index.ts` e inclua o ID em `idsPublicados` no catálogo. Use o [Disco de Newton](src/data/montagens/color/index.ts) como referência e mantenha o ID após publicar, pois ele identifica as sessões salvas.
 
 Ao atualizar o `jeep-sqlite`, mantenha `sql.js` e [`sql-wasm.wasm`](public/assets/sql-wasm.wasm) na versão compatível com o plugin. O `jeep-sqlite` 2.8.0 usa `sql.js` 1.11.0.
+
+## Versionamento
+
+- `main` — versão estável e demonstrável.
+- `develop` — integração das etapas de desenvolvimento.
+- `feature/*` — branches temporárias para cada etapa, criadas a partir de `develop`.
