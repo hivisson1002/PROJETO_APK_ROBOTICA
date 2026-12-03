@@ -9,6 +9,8 @@ export interface Settings {
   navigation: GuideNavigationMode;
 }
 
+export const defaultSettings: Settings = { sound: true, captions: true, navigation: "buttons" };
+const inactivityMs = 50 * 60 * 1000;
 const databaseName = "montagem_guiada";
 const sqlite = new SQLiteConnection(CapacitorSQLite);
 let connection: Promise<SQLiteDBConnection> | undefined;
@@ -47,6 +49,10 @@ async function openDatabase() {
       legendas INTEGER NOT NULL,
       navegacao TEXT NOT NULL CHECK (navegacao IN ('buttons', 'gestures'))
     );
+    CREATE TABLE IF NOT EXISTS atividade_local (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      ultimo_uso INTEGER NOT NULL
+    );
   `);
   if (Capacitor.getPlatform() === "web") await sqlite.saveToStore(databaseName);
   return db;
@@ -69,11 +75,38 @@ export const settingsStorage = {
   loadSettings: () => operation(async (db): Promise<Settings> => {
     const row = (await db.query("SELECT som, legendas, navegacao FROM configuracoes WHERE id = 1")).values?.[0];
     return row ? { sound: row.som === 1, captions: row.legendas === 1, navigation: row.navegacao === "gestures" ? "gestures" : "buttons" }
-      : { sound: true, captions: true, navigation: "buttons" };
+      : defaultSettings;
   }),
   saveSettings: (settings: Settings) => operation(async (db) => {
     await db.run("INSERT OR REPLACE INTO configuracoes (id, som, legendas, navegacao) VALUES (1, ?, ?, ?)",
       [Number(settings.sound), Number(settings.captions), settings.navigation]);
+  }, true),
+};
+
+export const localDataActivity = {
+  check: (now: number, recordActivity: boolean) => operation(async (db) => {
+    const lastActivity: number | undefined = (await db.query(
+      "SELECT ultimo_uso FROM atividade_local WHERE id = 1",
+    )).values?.[0]?.ultimo_uso;
+    const expiresAt = lastActivity === undefined ? null : lastActivity + inactivityMs;
+    const expired = expiresAt !== null && now >= expiresAt;
+    const record = {
+      statement: "INSERT OR REPLACE INTO atividade_local (id, ultimo_uso) VALUES (1, ?)",
+      values: [now],
+    };
+
+    if (expired) {
+      await db.executeSet([
+        { statement: "DELETE FROM pecas_marcadas", values: [] },
+        { statement: "DELETE FROM sessoes", values: [] },
+        { statement: "DELETE FROM configuracoes", values: [] },
+        recordActivity ? record : { statement: "DELETE FROM atividade_local WHERE id = 1", values: [] },
+      ], true);
+    } else if (recordActivity) {
+      await db.run(record.statement, record.values);
+    }
+
+    return { expired, expiresAt: recordActivity ? now + inactivityMs : expired ? null : expiresAt };
   }, true),
 };
 
@@ -103,7 +136,11 @@ export const sqliteSessionRepository: SessionRepository = {
     await db.executeSet([
       { statement: "UPDATE sessoes SET passo = ?, grupo = ? WHERE id = ? AND situacao = 'andamento'", values: [session.stepIndex, session.groupIndex, session.id] },
       { statement: "DELETE FROM pecas_marcadas WHERE sessao_id = ?", values: [session.id] },
-      ...session.checkedUnitIds.map((id) => ({ statement: "INSERT INTO pecas_marcadas (sessao_id, peca_id) VALUES (?, ?)", values: [session.id, id] })),
+      ...session.checkedUnitIds.map((id) => ({
+        statement: `INSERT INTO pecas_marcadas (sessao_id, peca_id)
+          SELECT ?, ? WHERE EXISTS (SELECT 1 FROM sessoes WHERE id = ? AND situacao = 'andamento')`,
+        values: [session.id, id, session.id],
+      })),
     ], true);
   }, true),
   finishSession: (id, status) => operation(async (db) => {

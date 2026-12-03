@@ -3,6 +3,7 @@ import { DecorativeBricks } from "./components/Decorations";
 import { getProjectsForYear } from "./data/catalogo";
 import { useAssemblyFlow } from "./hooks/useAssemblyFlow";
 import { useGuideKeyboard } from "./hooks/useGuideKeyboard";
+import { useLocalData } from "./hooks/useLocalData";
 import { useScreenNavigation } from "./hooks/useScreenNavigation";
 import { useSoundFeedback } from "./hooks/useSoundFeedback";
 import type { GuideNavigationMode } from "./presentation/stepSwipe";
@@ -18,14 +19,10 @@ import { ResumeSessionDialog } from "./screens/ResumeSessionDialog";
 import { settingsStorage, sqliteSessionRepository, type Settings } from "./services/storage";
 
 export default function App() {
-  const [settings, setSettings] = useState<Settings | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    void settingsStorage.loadSettings().then(setSettings).catch(() => setFailed(true));
-  }, []);
+  const { data, failed } = useLocalData();
   if (failed) return <main className="tablet"><p role="alert">NÃO FOI POSSÍVEL ABRIR OS DADOS. FECHE E ABRA O APLICATIVO NOVAMENTE.</p></main>;
-  if (!settings) return <main className="tablet"><p role="status">CARREGANDO...</p></main>;
-  return <Application initialSettings={settings} />;
+  if (!data) return <main className="tablet"><p role="status">CARREGANDO...</p></main>;
+  return <Application key={data.revision} initialSettings={data.settings} />;
 }
 
 function Application({ initialSettings }: { initialSettings: Settings }) {
