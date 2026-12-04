@@ -59,13 +59,6 @@ Em Linux ou macOS, após configurar o JDK e o SDK, execute `npm ci` e `npm run a
 2. No dispositivo, abra **Arquivos → Downloads**, toque em `app-debug.apk` e escolha **Instalar**. Se solicitado, autorize a instalação pelo gerenciador de arquivos. [Guia do Android](https://developer.android.com/distribute/marketing-tools/alternative-distribution#user-opt-in-for-installing-unknown-apps)
 3. Abra **Montagem Guiada** e escolha **3º ano → Disco de Newton → Modo 1** para iniciar o teste.
 
-Se a verificação de desenvolvedor bloquear a instalação pelo gerenciador de arquivos, use o ADB do **Platform-Tools**. Habilite a **Depuração USB** no dispositivo, conecte o cabo e autorize o computador. Com `ANDROID_HOME` configurado na etapa 2, confira se o aparelho aparece como `device` e execute o segundo comando. Se você recebeu o APK, use o caminho do arquivo salvo no computador. A instalação concluída exibe `Success`. [Guia de teste em dispositivo físico](https://developer.android.com/studio/run/device) · [Verificação de desenvolvedor e ADB](https://developer.android.com/developer-verification/guides/faq)
-
-```powershell
-& "$env:ANDROID_HOME\platform-tools\adb.exe" devices
-& "$env:ANDROID_HOME\platform-tools\adb.exe" -d install -r ".\android\app\build\outputs\apk\debug\app-debug.apk"
-```
-
 ### Alternativa pelo Android Studio
 
 Após baixar o código e instalar as dependências, execute os comandos na raiz do projeto.
