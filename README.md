@@ -21,6 +21,18 @@ Abra [localhost:5173](http://localhost:5173). No PowerShell, use `npm.cmd` no lu
 
 ## Executar no Android
 
+O aplicativo requer Android 7.0 ou superior.
+
+### Instalar o APK no celular ou tablet
+
+1. Transfira o `app-debug.apk` gerado no computador para o dispositivo.
+2. Abra o arquivo no gerenciador de arquivos e toque em **Instalar**. Se o Android solicitar, permita a instalação de apps dessa fonte. [Guia do Android](https://developer.android.com/distribute/marketing-tools/alternative-distribution#user-opt-in-for-installing-unknown-apps)
+3. Abra o **Montagem Guiada** na lista de aplicativos.
+
+Se a verificação de desenvolvedor bloquear o APK de teste, instale por USB pelo Android Studio conforme os passos abaixo. [Verificação para instalações no Android](https://developer.android.com/developer-verification/guides/faq)
+
+### Compilar e executar pelo Android Studio
+
 Use o Android Studio 2025.2.1 ou superior com o SDK Platform 36 e os Build-Tools 35.0.0. Selecione o **JDK 21** como Gradle JDK.
 
 ```sh
@@ -28,7 +40,7 @@ npm run android:sync
 npm run android:open
 ```
 
-No Android Studio, selecione um emulador ou um tablet com depuração USB e clique em **Run**. Execute `npm run android:sync` novamente após alterar a interface.
+Para testar por USB, conecte o celular ou tablet com depuração USB habilitada e autorize o computador no dispositivo. No Android Studio, selecione o dispositivo ou um emulador e clique em **Run**. Execute `npm run android:sync` novamente após alterar a interface.
 
 No Windows, `npm run android:apk` gera o APK de teste em `android/app/build/outputs/apk/debug/app-debug.apk`. Para compilar pelo terminal, configure `JAVA_HOME` e `ANDROID_HOME` com os caminhos do JDK e do SDK. Em Linux ou macOS, use `./gradlew assembleDebug` na pasta `android/` após sincronizar.
 
