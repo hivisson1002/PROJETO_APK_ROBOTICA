@@ -29,11 +29,15 @@ describe("escolha da montagem", () => {
     expect(existsSync(new URL("../../public/assets/ilustracoes/modelos-robotica-hd.webp", import.meta.url))).toBe(true);
     expect(cards).toHaveLength(4);
     expect(cards[0]).toContain("Disco de Newton");
-    const unpublishedPreviews = [["Escavadeira", "0 0"], ["Colheitadeira", "100% 0"], ["Transportando", "0 100%"]];
-    for (const [index, [name, position]] of unpublishedPreviews.entries()) {
+    const unpublishedPreviews = [
+      ["Escavadeira", "background-position:0 0"],
+      ["Colheitadeira", "background-position:100% 0;clip-path:inset(0 0 5% 0)"],
+      ["Transportando", "background-position:0 100%;clip-path:inset(5% 0 0 0)"],
+    ];
+    for (const [index, [name, style]] of unpublishedPreviews.entries()) {
       expect(cards[index + 1]).toContain(`<strong>${name}</strong><span>Indisponível</span>`);
       expect(cards[index + 1]).toContain('aria-haspopup="dialog"');
-      expect(cards[index + 1]).toContain(`class="robot-art project-preview-sprite" style="background-position:${position}"`);
+      expect(cards[index + 1]).toContain(`class="robot-art project-preview-sprite" style="${style}"`);
     }
     expect(html).toContain(`id="publication-notice">${publicationNotice}`);
   });

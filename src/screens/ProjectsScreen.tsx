@@ -7,8 +7,8 @@ import type { Project, ScreenVisibilityProps } from "../presentation/types";
 const publicationNotice = "MONTAGENS INDISPONÍVEIS NA VERSÃO PÚBLICA POR QUESTÕES DE DIREITOS AUTORAIS.";
 const unpublishedThirdYearProjects = [
   { name: "Escavadeira", previewPosition: "0 0" },
-  { name: "Colheitadeira", previewPosition: "100% 0" },
-  { name: "Transportando", previewPosition: "0 100%" },
+  { name: "Colheitadeira", previewPosition: "100% 0", previewClip: "inset(0 0 5% 0)" },
+  { name: "Transportando", previewPosition: "0 100%", previewClip: "inset(5% 0 0 0)" },
 ];
 
 type ProjectsScreenProps<Id extends string> = ScreenVisibilityProps & {
@@ -58,7 +58,7 @@ export function ProjectsScreen<Id extends string>({
             <strong>{project.name}</strong>
           </button>
         ))}
-        {unpublishedProjects.map(({ name, previewPosition }) => (
+        {unpublishedProjects.map(({ name, previewPosition, previewClip }) => (
           <button
             key={name}
             className="mock-button project-card"
@@ -66,7 +66,11 @@ export function ProjectsScreen<Id extends string>({
             aria-haspopup="dialog"
             onClick={() => noticeDialog.current?.showModal()}
           >
-            <span className="robot-art project-preview-sprite" style={{ backgroundPosition: previewPosition }} aria-hidden="true" />
+            <span
+              className="robot-art project-preview-sprite"
+              style={{ backgroundPosition: previewPosition, clipPath: previewClip }}
+              aria-hidden="true"
+            />
             <span className="project-card-label">
               <strong>{name}</strong>
               <span>Indisponível</span>
