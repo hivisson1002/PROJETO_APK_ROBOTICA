@@ -2,6 +2,4 @@
 <resources>
     <string name="app_name">Montagem Guiada</string>
     <string name="title_activity_main">Montagem Guiada</string>
-    <string name="package_name">br.com.hivisson.montagemguiada</string>
-    <string name="custom_url_scheme">br.com.hivisson.montagemguiada</string>
 </resources>
