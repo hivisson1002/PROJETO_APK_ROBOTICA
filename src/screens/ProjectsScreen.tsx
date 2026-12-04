@@ -1,7 +1,11 @@
+import { useRef } from "react";
 import { LegoDecor } from "../components/Decorations";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { ProjectPreview } from "../components/ProjectPreview";
 import type { Project, ScreenVisibilityProps } from "../presentation/types";
+
+const publicationNotice = "MONTAGENS INDISPONÍVEIS NA VERSÃO PÚBLICA: SEM AUTORIZAÇÃO PARA PUBLICAÇÃO";
+const unpublishedThirdYearProjects = ["Escavadeira", "Colheitadeira", "Transportando"];
 
 type ProjectsScreenProps<Id extends string> = ScreenVisibilityProps & {
   year: number;
@@ -20,6 +24,9 @@ export function ProjectsScreen<Id extends string>({
   onHome,
   onSelectProject,
 }: ProjectsScreenProps<Id>) {
+  const noticeDialog = useRef<HTMLDialogElement>(null);
+  const unpublishedProjects = year === 3 ? unpublishedThirdYearProjects : [];
+
   return (
     <section
       className={`screen mockup-screen rebuild-projects ${active ? "active" : ""}`}
@@ -35,7 +42,7 @@ export function ProjectsScreen<Id extends string>({
         onBack={onBack}
         onHome={onHome}
       />
-      {projects.length > 0 ? <div className="project-grid rebuilt-grid">
+      {projects.length > 0 || unpublishedProjects.length > 0 ? <div className="project-grid rebuilt-grid">
         {projects.map((project) => (
           <button
             key={project.id}
@@ -47,7 +54,27 @@ export function ProjectsScreen<Id extends string>({
             <strong>{project.name}</strong>
           </button>
         ))}
-      </div> : <p className="projects-empty" role="status">AINDA NÃO HÁ MONTAGENS PARA ESTE ANO</p>}
+        {unpublishedProjects.map((name) => (
+          <button
+            key={name}
+            className="mock-button project-card project-card-unavailable"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => noticeDialog.current?.showModal()}
+          >
+            <strong>{name}</strong>
+            <span>Indisponível</span>
+          </button>
+        ))}
+      </div> : <p className="projects-empty" role="status">{publicationNotice}</p>}
+      {unpublishedProjects.length > 0 && (
+        <dialog ref={noticeDialog} className="project-notice" aria-labelledby="publication-notice">
+          <p id="publication-notice">{publicationNotice}</p>
+          <form method="dialog">
+            <button className="primary" type="submit">FECHAR</button>
+          </form>
+        </dialog>
+      )}
     </section>
   );
 }

@@ -4,7 +4,7 @@ import montagemDeTeste from "../data/__fixtures__/montagem-de-teste";
 import { CATALOGO, criarCatalogo, getProjectsForYear, getSteps } from "../data/catalogo";
 import { ProjectsScreen } from "./ProjectsScreen";
 
-describe("imagem na escolha da montagem", () => {
+describe("escolha da montagem", () => {
   it("reutiliza a imagem do último passo atualizado do Disco de Newton", () => {
     const finalImage = getSteps("color", 1).at(-1)!.image;
     const projects = getProjectsForYear(3);
@@ -19,10 +19,26 @@ describe("imagem na escolha da montagem", () => {
     expect(colorButton).not.toContain("disabled");
   });
 
-  it("informa que não há montagens para um ano sem cadastro", () => {
+  it("mostra primeiro o Disco de Newton e indica as três montagens indisponíveis do 3º ano", () => {
+    const html = renderToStaticMarkup(<ProjectsScreen active hidden={false} year={3}
+      projects={getProjectsForYear(3)} onBack={() => {}} onHome={() => {}} onSelectProject={() => {}} />);
+    const cards = html.match(/<button[^>]*class="mock-button project-card[^\"]*"[\s\S]*?<\/button>/g)!;
+
+    expect(cards).toHaveLength(4);
+    expect(cards[0]).toContain("Disco de Newton");
+    const unpublishedNames = ["Escavadeira", "Colheitadeira", "Transportando"];
+    for (const [index, name] of unpublishedNames.entries()) {
+      expect(cards[index + 1]).toContain(name);
+      expect(cards[index + 1]).toContain('aria-haspopup="dialog"');
+      expect(cards[index + 1]).not.toContain("<img");
+    }
+    expect(html).toContain('id="publication-notice">MONTAGENS INDISPONÍVEIS NA VERSÃO PÚBLICA: SEM AUTORIZAÇÃO PARA PUBLICAÇÃO');
+  });
+
+  it("informa a indisponibilidade para um ano sem montagens publicadas", () => {
     const html = renderToStaticMarkup(<ProjectsScreen active hidden={false} year={1} projects={[]}
       onBack={() => {}} onHome={() => {}} onSelectProject={() => {}} />);
-    expect(html).toContain('role="status">AINDA NÃO HÁ MONTAGENS PARA ESTE ANO');
+    expect(html).toContain('role="status">MONTAGENS INDISPONÍVEIS NA VERSÃO PÚBLICA: SEM AUTORIZAÇÃO PARA PUBLICAÇÃO');
     expect(html).not.toContain('class="mock-button project-card"');
   });
 

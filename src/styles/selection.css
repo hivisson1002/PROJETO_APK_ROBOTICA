@@ -273,6 +273,35 @@
   letter-spacing: -.025em;
 }
 
+.project-card-unavailable {
+  grid-template-columns: minmax(0, 1fr);
+  place-content: center;
+  gap: .4em;
+  padding: 8px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.project-card-unavailable:hover:not(:disabled) { background: #fff1b3; }
+.project-card-unavailable span { font: 700 clamp(12px, 1.55vw, 18px) var(--readable-font); }
+
+.project-notice {
+  width: min(540px, 88vw);
+  padding: clamp(16px, 4vw, 30px);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--ink);
+  text-align: center;
+}
+
+.project-notice::backdrop { background: rgba(23, 22, 15, .65); }
+
+.project-notice p {
+  margin: 0 0 16px;
+  font: 800 clamp(16px, 2.4vw, 26px) var(--readable-font);
+}
+
 .robot-art,
 .mode-robot {
   display: block;
