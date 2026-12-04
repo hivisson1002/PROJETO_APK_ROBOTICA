@@ -4,7 +4,7 @@ Aplicativo de robótica educacional para estudantes com TEA e TDAH. Projetado pa
 
 ## O que testar
 
-Selecione **3º ano → Disco de Newton**. A montagem tem três níveis de suporte. O Modo 1 divide a montagem em 55 passos, o Modo 2 agrupa ações em 29 passos e o Modo 3 usa 16 passos. Os modos 1 e 2 incluem uma etapa de separação de peças antes da montagem.
+Selecione **3º ano → Disco de Newton**. A montagem tem três modosde suporte. O Modo 1 divide a montagem em 55 passos, o Modo 2 agrupa ações em 29 passos e o Modo 3 usa 16 passos. Os modos 1 e 2 incluem uma etapa de separação de peças antes da montagem.
 
 Use os botões ou os gestos para navegar. A engrenagem do guia reúne as preferências de navegação, som e legendas.
 
