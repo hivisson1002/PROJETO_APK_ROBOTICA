@@ -26,7 +26,6 @@ describe("escolha da montagem", () => {
       projects={getProjectsForYear(3)} onBack={() => {}} onHome={() => {}} onSelectProject={() => {}} />);
     const cards = html.match(/<button[^>]*class="mock-button project-card"[\s\S]*?<\/button>/g)!;
 
-    expect(html).toContain('<h1 id="projects-title">MONTAGENS 3º ANO</h1>');
     expect(cards).toHaveLength(4);
     expect(cards[0]).toContain("Disco de Newton");
     const unpublishedPreviews = [

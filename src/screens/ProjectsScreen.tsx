@@ -38,7 +38,7 @@ export function ProjectsScreen<Id extends string>({
       hidden={hidden}
     >
       <ScreenHeader
-        title={`MONTAGENS ${year}º ANO`}
+        title={`Montagens ${year}º ano`}
         titleId="projects-title"
         backLabel="Voltar para a escolha do ano"
         onBack={onBack}
