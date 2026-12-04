@@ -20,11 +20,11 @@ export function YearsScreen({
 }: YearsScreenProps) {
   const yearGrid = useRef<HTMLDivElement>(null);
   const seventhYear = useRef<HTMLButtonElement>(null);
-  const [scrollHint, setScrollHint] = useState<"animated" | "still" | "hidden">("animated");
+  const [showScrollHint, setShowScrollHint] = useState(true);
 
   function updateScrollHint({ currentTarget: grid }: UIEvent<HTMLDivElement>) {
     const hasMoreBelow = grid.scrollTop + grid.clientHeight < grid.scrollHeight - 1;
-    setScrollHint(hasMoreBelow ? "still" : "hidden");
+    setShowScrollHint(hasMoreBelow);
   }
 
   function showMoreYears() {
@@ -62,10 +62,10 @@ export function YearsScreen({
           </button>
         ))}
       </div>
-      {scrollHint !== "hidden" && ["start", "end"].map((side) => (
+      {showScrollHint && ["start", "end"].map((side) => (
         <button
           key={side}
-          className={`year-scroll-cue year-scroll-cue-${side}${scrollHint === "animated" ? " is-animated" : ""}`}
+          className={`year-scroll-cue year-scroll-cue-${side}`}
           type="button"
           aria-label="Ver 7º, 8º e 9º anos"
           aria-controls="year-options"

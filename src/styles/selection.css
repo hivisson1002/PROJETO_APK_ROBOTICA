@@ -243,11 +243,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rebuild-years.active .year-scroll-cue.is-animated span { animation: yearScrollCue .75s ease-in-out 2; }
+  .rebuild-years.active .year-scroll-cue:not(:focus-visible) { animation: yearScrollCue 2.8s ease-in-out infinite; }
 }
 
 @keyframes yearScrollCue {
-  50% { transform: translateY(6px) rotate(45deg); }
+  0% { transform: translateY(calc(var(--app-height) * -.25)); opacity: .3; }
+  20%, 75% { opacity: 1; }
+  75%, 100% { transform: translateY(0); }
+  100% { opacity: .3; }
 }
 
 .year-button {
@@ -323,17 +326,18 @@
   letter-spacing: -.025em;
 }
 
-.project-card-unavailable {
-  grid-template-columns: minmax(0, 1fr);
-  place-content: center;
-  gap: .4em;
-  padding: 8px;
-  background: var(--panel);
-  text-align: center;
+.project-card-label {
+  display: grid;
+  gap: .35em;
 }
 
-.project-card-unavailable:hover:not(:disabled) { background: #fff1b3; }
-.project-card-unavailable span { font: 700 clamp(12px, 1.55vw, 18px) var(--readable-font); }
+.project-card-label span { font: 700 clamp(12px, 1.55vw, 18px) var(--readable-font); }
+
+.project-preview-sprite {
+  background-image: url("/assets/ilustracoes/modelos-robotica-hd.webp");
+  background-repeat: no-repeat;
+  background-size: 200% 200%;
+}
 
 .project-notice {
   width: min(540px, 88vw);
