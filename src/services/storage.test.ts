@@ -45,13 +45,13 @@ vi.mock("@capacitor-community/sqlite", async () => {
   };
 });
 
-import { localDataActivity, settingsStorage, sqliteSessionRepository as sessions } from "./storage";
+import { sqliteLocalDataRepository as localData, sqliteSessionRepository as sessions } from "./storage";
 
 describe("persistência SQLite", () => {
   it("guarda configurações e sessões independentes, restaura peças, reinicia e conclui", async () => {
-    expect(await settingsStorage.loadSettings()).toEqual({ sound: true, captions: true, navigation: "buttons" });
-    await settingsStorage.saveSettings({ sound: false, captions: false, navigation: "gestures" });
-    expect(await settingsStorage.loadSettings()).toEqual({ sound: false, captions: false, navigation: "gestures" });
+    expect(await localData.loadSettings()).toEqual({ sound: true, captions: true, navigation: "buttons" });
+    await localData.saveSettings({ sound: false, captions: false, navigation: "gestures" });
+    expect(await localData.loadSettings()).toEqual({ sound: false, captions: false, navigation: "gestures" });
 
     const first = await sessions.createSession("color", 1);
     const other = await sessions.createSession("color", 2);
@@ -79,32 +79,32 @@ describe("persistência SQLite", () => {
     const session = await sessions.createSession("color", 3);
     const progress = { ...session, stepIndex: 6, groupIndex: 1, checkedUnitIds: ["eixo:0"] };
     await sessions.saveProgress(progress);
-    await settingsStorage.saveSettings({ sound: false, captions: false, navigation: "gestures" });
+    await localData.saveSettings({ sound: false, captions: false, navigation: "gestures" });
 
     // Bancos de versões anteriores ainda não têm horário de último uso.
-    expect(await localDataActivity.check(firstUse, true)).toEqual({ expired: false, expiresAt: firstUse + 50 * minute });
-    expect(await localDataActivity.check(lastUse, true)).toEqual({ expired: false, expiresAt: due });
-    expect(await localDataActivity.check(due - 1, false)).toEqual({ expired: false, expiresAt: due });
+    expect(await localData.checkActivity(firstUse, true)).toEqual({ expired: false, expiresAt: firstUse + 50 * minute });
+    expect(await localData.checkActivity(lastUse, true)).toEqual({ expired: false, expiresAt: due });
+    expect(await localData.checkActivity(due - 1, false)).toEqual({ expired: false, expiresAt: due });
     expect(await sessions.findSession("color", 3)).toEqual(progress);
-    expect(await settingsStorage.loadSettings()).toEqual({ sound: false, captions: false, navigation: "gestures" });
+    expect(await localData.loadSettings()).toEqual({ sound: false, captions: false, navigation: "gestures" });
 
-    expect(await localDataActivity.check(due, false)).toEqual({ expired: true, expiresAt: null });
+    expect(await localData.checkActivity(due, false)).toEqual({ expired: true, expiresAt: null });
     await sessions.saveProgress(progress); // Uma gravação tardia não recria peças órfãs.
     expect(probe.counts()).toEqual([0, 0, 0, 0]);
     expect(await sessions.findSession("color", 3)).toBeNull();
-    expect(await settingsStorage.loadSettings()).toEqual({ sound: true, captions: true, navigation: "buttons" });
+    expect(await localData.loadSettings()).toEqual({ sound: true, captions: true, navigation: "buttons" });
   });
 
   it("descarta dados expirados antes de carregar o app reaberto e inicia um novo prazo", async () => {
     const inactivePeriod = 50 * 60_000;
     const openedAt = 1_800_010_000_000;
-    await localDataActivity.check(openedAt, true);
+    await localData.checkActivity(openedAt, true);
     await sessions.createSession("color", 1);
-    await settingsStorage.saveSettings({ sound: true, captions: false, navigation: "buttons" });
+    await localData.saveSettings({ sound: true, captions: false, navigation: "buttons" });
 
     const reopenedAt = openedAt + inactivePeriod + 1;
-    expect(await localDataActivity.check(reopenedAt, true)).toEqual({ expired: true, expiresAt: reopenedAt + inactivePeriod });
+    expect(await localData.checkActivity(reopenedAt, true)).toEqual({ expired: true, expiresAt: reopenedAt + inactivePeriod });
     expect(await sessions.findSession("color", 1)).toBeNull();
-    expect(await settingsStorage.loadSettings()).toEqual({ sound: true, captions: true, navigation: "buttons" });
+    expect(await localData.loadSettings()).toEqual({ sound: true, captions: true, navigation: "buttons" });
   });
 });

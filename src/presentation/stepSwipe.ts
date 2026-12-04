@@ -1,4 +1,3 @@
-export type GuideNavigationMode = "buttons" | "gestures";
 export type StepSwipePoint = { pointerId: number; x: number; y: number; time: number };
 export type StepSwipeDirection = "next" | "previous";
 

@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { LegoDecor } from "../components/Decorations";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { ProjectPreview } from "../components/ProjectPreview";
 import type { Project, ScreenVisibilityProps } from "../presentation/types";
@@ -38,7 +37,6 @@ export function ProjectsScreen<Id extends string>({
       aria-labelledby="projects-title"
       hidden={hidden}
     >
-      <LegoDecor variant="pastel" />
       <ScreenHeader
         title={`Montagens ${year}º ano`}
         titleId="projects-title"

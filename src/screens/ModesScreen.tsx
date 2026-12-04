@@ -1,4 +1,3 @@
-import { LegoDecor } from "../components/Decorations";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { ProjectPreview } from "../components/ProjectPreview";
 import type { Mode } from "../domain/models";
@@ -37,7 +36,6 @@ export function ModesScreen({
       hidden={hidden}
       inert={interactionBlocked}
     >
-      <LegoDecor variant="pastel" />
       <ScreenHeader
         title={project.name}
         titleId="modes-title"

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import type { GuideNavigationMode, Settings } from "./application/localData";
 import { DecorativeBricks } from "./components/Decorations";
 import { getProjectsForYear } from "./data/catalogo";
 import { useAssemblyFlow } from "./hooks/useAssemblyFlow";
@@ -6,7 +7,6 @@ import { useGuideKeyboard } from "./hooks/useGuideKeyboard";
 import { useLocalData } from "./hooks/useLocalData";
 import { useScreenNavigation } from "./hooks/useScreenNavigation";
 import { useSoundFeedback } from "./hooks/useSoundFeedback";
-import type { GuideNavigationMode } from "./presentation/stepSwipe";
 import { CompleteScreen } from "./screens/CompleteScreen";
 import { GuideScreen } from "./screens/GuideScreen";
 import { HomeScreen } from "./screens/HomeScreen";
@@ -16,10 +16,10 @@ import { YearsScreen } from "./screens/YearsScreen";
 import { AssemblyStartScreen } from "./screens/AssemblyStartScreen";
 import { AssemblyExitScreen } from "./screens/AssemblyExitScreen";
 import { ResumeSessionDialog } from "./screens/ResumeSessionDialog";
-import { settingsStorage, sqliteSessionRepository, type Settings } from "./services/storage";
+import { sqliteLocalDataRepository, sqliteSessionRepository } from "./services/storage";
 
 export default function App() {
-  const { data, failed } = useLocalData();
+  const { data, failed } = useLocalData(sqliteLocalDataRepository);
   if (failed) return <main className="tablet"><p role="alert">NÃO FOI POSSÍVEL ABRIR OS DADOS. FECHE E ABRA O APLICATIVO NOVAMENTE.</p></main>;
   if (!data) return <main className="tablet"><p role="status">CARREGANDO...</p></main>;
   return <Application key={data.revision} initialSettings={data.settings} />;
@@ -33,7 +33,7 @@ function Application({ initialSettings }: { initialSettings: Settings }) {
   const [storageError, setStorageError] = useState(false);
   const onStorageError = useCallback(() => setStorageError(true), []);
   useEffect(() => {
-    void settingsStorage.saveSettings({ sound: sound.enabled, captions: captionsVisible, navigation: guideNavigationMode }).catch(onStorageError);
+    void sqliteLocalDataRepository.saveSettings({ sound: sound.enabled, captions: captionsVisible, navigation: guideNavigationMode }).catch(onStorageError);
   }, [sound.enabled, captionsVisible, guideNavigationMode, onStorageError]);
   const flow = useAssemblyFlow({
     sessionRepository: sqliteSessionRepository,

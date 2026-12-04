@@ -1,9 +1,9 @@
 import type { MontagemDescritor } from "../../descritor";
-import { gruposModo2 } from "./gruposModo2";
-import { gruposModo3 } from "./gruposModo3";
-import { guias } from "./guias";
-import { passosModo1, previa } from "./passos";
-import { COLOR_PREPARATION_PARTS } from "./pecas";
+import { gruposModo2 } from "./gruposModo2.ts";
+import { gruposModo3 } from "./gruposModo3.ts";
+import { guias } from "./guias.ts";
+import { passosModo1, previa } from "./passos.ts";
+import { COLOR_PREPARATION_PARTS } from "./pecas.ts";
 
 export const discoDeNewton = {
   id: "color",
@@ -17,4 +17,4 @@ export const discoDeNewton = {
 } as const satisfies MontagemDescritor;
 
 export default discoDeNewton;
-export { COLOR_PREPARATION_PARTS } from "./pecas";
+export { COLOR_PREPARATION_PARTS };

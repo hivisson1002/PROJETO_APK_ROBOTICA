@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { defaultSettings, localDataActivity, settingsStorage, type Settings } from "../services/storage";
+import { defaultSettings, type LocalDataRepository, type Settings } from "../application/localData";
 
-export function useLocalData() {
+export function useLocalData(repository: LocalDataRepository) {
   const [data, setData] = useState<{ settings: Settings; revision: number } | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -12,7 +12,7 @@ export function useLocalData() {
     let timer: number | undefined;
 
     function refresh(recordActivity: boolean) {
-      void localDataActivity.check(Date.now(), recordActivity).then(async (result) => {
+      void repository.checkActivity(Date.now(), recordActivity).then(async (result) => {
         if (disposed) return;
         expiresAt = result.expiresAt;
         window.clearTimeout(timer);
@@ -25,7 +25,7 @@ export function useLocalData() {
           loaded = true;
           setData((previous) => ({ settings: defaultSettings, revision: (previous?.revision ?? 0) + 1 }));
         } else if (!loaded) {
-          const settings = await settingsStorage.loadSettings();
+          const settings = await repository.loadSettings();
           if (disposed || loaded) return;
           loaded = true;
           setData({ settings, revision: 0 });
@@ -65,7 +65,7 @@ export function useLocalData() {
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", onVisible);
     };
-  }, []);
+  }, [repository]);
 
   return { data, failed };
 }

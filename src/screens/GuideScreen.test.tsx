@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import type { GuideNavigationMode } from "../application/localData";
 import { getProject, getSteps } from "../data/catalogo";
 import { COLOR_PREPARATION_PARTS } from "../data/montagens/color";
 import { getGroupUnitIds, groupPreparationParts } from "../domain/preparation";
 import type { Mode } from "../domain/models";
 import type { StepTransitionPhase } from "../presentation/stepTransition";
-import type { GuideNavigationMode } from "../presentation/stepSwipe";
 import { GuideScreen } from "./GuideScreen";
 
 const groups = groupPreparationParts(COLOR_PREPARATION_PARTS);

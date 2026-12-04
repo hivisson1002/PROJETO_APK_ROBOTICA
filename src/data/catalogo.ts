@@ -2,28 +2,12 @@ import { MODE_DETAILS, MODE_ORDER } from "../domain/modes";
 import type { Mode } from "../domain/models";
 import { countAssemblySteps } from "../domain/progress";
 import type { ModeOption, Project } from "../presentation/types";
+import { CATALOGO } from "./catalogoPublico";
 import type { MontagemDescritor } from "./descritor";
 import { montarSequencias } from "./montarSequencias";
 
-// Para publicar uma montagem, adicione aqui o id da pasta com seu descritor.
-const idsPublicados = [
-  "color",
-] as const;
-
-export type ProjectId = (typeof idsPublicados)[number];
-
-const descritores = import.meta.glob<MontagemDescritor>("./montagens/*/index.ts", {
-  eager: true,
-  import: "default",
-});
-
-export const CATALOGO = idsPublicados.map((id) => {
-  const descritor = descritores[`./montagens/${id}/index.ts`];
-  if (!descritor || descritor.id !== id) {
-    throw new Error(`Descritor ausente ou com id incorreto: ${id}`);
-  }
-  return { ...descritor, id };
-});
+export { CATALOGO };
+export type ProjectId = (typeof CATALOGO)[number]["id"];
 
 export function criarCatalogo<Id extends string>(descritores: readonly (MontagemDescritor & { id: Id })[]) {
   const montagens = descritores.map((descritor) => ({
@@ -58,4 +42,4 @@ export function criarCatalogo<Id extends string>(descritores: readonly (Montagem
 }
 
 export const { getProject, getSteps, getModeOptions, getProjectsForYear } = criarCatalogo(CATALOGO);
-export const defaultProjectId = idsPublicados[0];
+export const defaultProjectId = CATALOGO[0].id;

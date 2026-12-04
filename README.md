@@ -94,7 +94,7 @@ capacitor.config.json   Configuração do Capacitor
 android/                Projeto nativo Android
 src/
   App.tsx               Integração das telas e dos serviços
-  application/          Fluxo de montagem e contrato SessionRepository
+  application/          Fluxo de montagem e contratos de persistência
   components/           Componentes reutilizáveis
   config/               Configurações do app
   data/
@@ -112,7 +112,7 @@ public/assets/
 scripts/                Tratamento das imagens
 ```
 
-Para adicionar uma montagem, coloque as imagens WebP em `public/assets/montagens/<id>/`, crie o descritor `src/data/montagens/<id>/index.ts` e inclua o ID em `idsPublicados` no catálogo. Use o [Disco de Newton](src/data/montagens/color/index.ts) como referência e mantenha o ID após publicar, pois ele identifica as sessões salvas.
+Para publicar uma montagem, coloque as imagens WebP em `public/assets/montagens/<id>/`, crie o descritor `src/data/montagens/<id>/index.ts` e importe e inclua o descritor em `src/data/catalogoPublico.ts`. Mantenha o ID após publicar, pois ele identifica as sessões salvas. Guarde materiais sem autorização fora do repositório público. [Exemplo do Disco de Newton](src/data/montagens/color/index.ts)
 
 Ao atualizar o `jeep-sqlite`, mantenha `sql.js` e [`sql-wasm.wasm`](public/assets/sql-wasm.wasm) na versão compatível com o plugin. O `jeep-sqlite` 2.8.0 usa `sql.js` 1.11.0.
 

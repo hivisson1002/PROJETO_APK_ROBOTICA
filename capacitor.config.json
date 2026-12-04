@@ -1,7 +1,7 @@
 {
   "appId": "br.com.hivisson.montagemguiada",
   "appName": "Montagem Guiada",
-  "webDir": "dist",
+  "webDir": "dist-android",
   "plugins": {
     "SystemBars": {
       "hidden": true,

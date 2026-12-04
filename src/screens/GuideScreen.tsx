@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import type { GuideNavigationMode } from "../application/localData";
 import { AssemblyStepLayout } from "../components/AssemblyStepLayout";
 import { NavigationArrow } from "../components/NavigationArrow";
 import { PreparationChecklist } from "../components/PreparationChecklist";
@@ -8,7 +9,6 @@ import { SwipeGestureHint } from "../components/SwipeGestureHint";
 import { StepNavigationSymbol } from "../components/StepNavigationSymbol";
 import { MODE_DETAILS } from "../domain/modes";
 import { useStepSwipe } from "../hooks/useStepSwipe";
-import type { GuideNavigationMode } from "../presentation/stepSwipe";
 import { isPreparationGroupComplete } from "../domain/preparation";
 import { calculateStepProgress } from "../domain/progress";
 import type { Mode } from "../domain/models";

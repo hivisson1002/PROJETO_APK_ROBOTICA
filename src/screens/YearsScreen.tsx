@@ -1,5 +1,4 @@
 import { useRef, useState, type UIEvent } from "react";
-import { LegoDecor } from "../components/Decorations";
 import { ScreenHeader } from "../components/ScreenHeader";
 import type { ScreenVisibilityProps } from "../presentation/types";
 
@@ -41,7 +40,6 @@ export function YearsScreen({
       aria-labelledby="years-title"
       hidden={hidden}
     >
-      <LegoDecor variant="pastel" />
       <ScreenHeader
         title="De qual ano você é?"
         titleId="years-title"

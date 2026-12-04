@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:domain": "tsc --project tsconfig.domain.json",
     "typecheck:application": "tsc --project tsconfig.application.json",
-    "android:sync": "npm run build && cap sync android",
+    "android:sync": "npm run build -- --mode android && cap sync android",
     "android:open": "cap open android",
     "android:run": "npm run android:sync && cap run android --no-sync",
     "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug"

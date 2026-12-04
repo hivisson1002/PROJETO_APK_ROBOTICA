@@ -1,23 +1,16 @@
 import { Capacitor } from "@capacitor/core";
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from "@capacitor-community/sqlite";
+import { defaultSettings, evaluateLocalDataActivity, type LocalDataRepository, type Settings } from "../application/localData";
 import type { Session, SessionRepository } from "../application/sessionRepository";
-import type { GuideNavigationMode } from "../presentation/stepSwipe";
 
-export interface Settings {
-  sound: boolean;
-  captions: boolean;
-  navigation: GuideNavigationMode;
-}
-
-export const defaultSettings: Settings = { sound: true, captions: true, navigation: "buttons" };
-const inactivityMs = 50 * 60 * 1000;
+const usesWebStore = import.meta.env.MODE !== "android" && Capacitor.getPlatform() === "web";
 const databaseName = "montagem_guiada";
 const sqlite = new SQLiteConnection(CapacitorSQLite);
 let connection: Promise<SQLiteDBConnection> | undefined;
 let queue: Promise<unknown> = Promise.resolve();
 
 async function openDatabase() {
-  if (Capacitor.getPlatform() === "web") {
+  if (usesWebStore) {
     const { defineCustomElements } = await import("jeep-sqlite/loader");
     defineCustomElements(window);
     await customElements.whenDefined("jeep-sqlite");
@@ -54,7 +47,7 @@ async function openDatabase() {
       ultimo_uso INTEGER NOT NULL
     );
   `);
-  if (Capacitor.getPlatform() === "web") await sqlite.saveToStore(databaseName);
+  if (usesWebStore) await sqlite.saveToStore(databaseName);
   return db;
 }
 
@@ -64,14 +57,14 @@ function operation<T>(fn: (db: SQLiteDBConnection) => Promise<T>, write = false)
     connection ??= openDatabase();
     const db = await connection;
     const result = await fn(db);
-    if (write && Capacitor.getPlatform() === "web") await sqlite.saveToStore(databaseName);
+    if (write && usesWebStore) await sqlite.saveToStore(databaseName);
     return result;
   });
   queue = next.catch(() => undefined);
   return next;
 }
 
-export const settingsStorage = {
+export const sqliteLocalDataRepository: LocalDataRepository = {
   loadSettings: () => operation(async (db): Promise<Settings> => {
     const row = (await db.query("SELECT som, legendas, navegacao FROM configuracoes WHERE id = 1")).values?.[0];
     return row ? { sound: row.som === 1, captions: row.legendas === 1, navigation: row.navegacao === "gestures" ? "gestures" : "buttons" }
@@ -81,21 +74,17 @@ export const settingsStorage = {
     await db.run("INSERT OR REPLACE INTO configuracoes (id, som, legendas, navegacao) VALUES (1, ?, ?, ?)",
       [Number(settings.sound), Number(settings.captions), settings.navigation]);
   }, true),
-};
-
-export const localDataActivity = {
-  check: (now: number, recordActivity: boolean) => operation(async (db) => {
+  checkActivity: (now, recordActivity) => operation(async (db) => {
     const lastActivity: number | undefined = (await db.query(
       "SELECT ultimo_uso FROM atividade_local WHERE id = 1",
     )).values?.[0]?.ultimo_uso;
-    const expiresAt = lastActivity === undefined ? null : lastActivity + inactivityMs;
-    const expired = expiresAt !== null && now >= expiresAt;
+    const activity = evaluateLocalDataActivity(lastActivity, now, recordActivity);
     const record = {
       statement: "INSERT OR REPLACE INTO atividade_local (id, ultimo_uso) VALUES (1, ?)",
       values: [now],
     };
 
-    if (expired) {
+    if (activity.expired) {
       await db.executeSet([
         { statement: "DELETE FROM pecas_marcadas", values: [] },
         { statement: "DELETE FROM sessoes", values: [] },
@@ -106,7 +95,7 @@ export const localDataActivity = {
       await db.run(record.statement, record.values);
     }
 
-    return { expired, expiresAt: recordActivity ? now + inactivityMs : expired ? null : expiresAt };
+    return activity;
   }, true),
 };
 

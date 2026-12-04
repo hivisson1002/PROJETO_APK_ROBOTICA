@@ -1,4 +1,3 @@
-import { LegoDecor } from "../components/Decorations";
 import type { ScreenVisibilityProps } from "../presentation/types";
 
 type HomeScreenProps = ScreenVisibilityProps & {
@@ -13,7 +12,6 @@ export function HomeScreen({ active, hidden, onStart }: HomeScreenProps) {
       aria-labelledby="home-title"
       hidden={hidden}
     >
-      <LegoDecor variant="vivid" />
       <h1 className="sr-only" id="home-title">
         Montagem Guiada
       </h1>
