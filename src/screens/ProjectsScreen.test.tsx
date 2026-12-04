@@ -35,8 +35,8 @@ describe("escolha da montagem", () => {
     expect(html).toContain('id="publication-notice">MONTAGENS INDISPONÍVEIS NA VERSÃO PÚBLICA: SEM AUTORIZAÇÃO PARA PUBLICAÇÃO');
   });
 
-  it("informa a indisponibilidade para um ano sem montagens publicadas", () => {
-    const html = renderToStaticMarkup(<ProjectsScreen active hidden={false} year={1} projects={[]}
+  it.each([1, 2, 4, 5, 6, 7, 8, 9])("informa a indisponibilidade para o %iº ano sem montagens publicadas", (year) => {
+    const html = renderToStaticMarkup(<ProjectsScreen active hidden={false} year={year} projects={getProjectsForYear(year)}
       onBack={() => {}} onHome={() => {}} onSelectProject={() => {}} />);
     expect(html).toContain('role="status">MONTAGENS INDISPONÍVEIS NA VERSÃO PÚBLICA: SEM AUTORIZAÇÃO PARA PUBLICAÇÃO');
     expect(html).not.toContain('class="mock-button project-card"');
