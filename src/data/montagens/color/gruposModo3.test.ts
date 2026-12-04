@@ -40,9 +40,6 @@ describe("sequência objetiva do Modo 3", () => {
       expect(step.imageGuide).toBe(source.imageGuide);
       expect(step.orientationDemo).toBe(source.orientationDemo);
       expect(source.isMicroStep).toBe(true);
-      expect(step.partsImage).toBeUndefined();
-      expect(step.sizeImage).toBeUndefined();
-      expect(step.parts).toEqual([]);
     }
   });
 

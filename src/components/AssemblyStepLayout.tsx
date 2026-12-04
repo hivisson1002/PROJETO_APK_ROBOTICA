@@ -16,8 +16,8 @@ type AssemblyStepLayoutProps = {
 export function AssemblyStepLayout({
   step, currentAssemblyStep, mode, captionsVisible, active = true,
 }: AssemblyStepLayoutProps) {
-  const showParts = !step.isPreview && !step.isPreparation
-    && Boolean(step.requiredParts?.length || step.partsImage || step.sizeImage || step.parts.length);
+  const parts = step.requiredParts ?? [];
+  const showParts = !step.isPreview && !step.isPreparation && parts.length > 0;
   const context = step.assemblyContext?.modes.includes(mode) ? step.assemblyContext : undefined;
   const stage = <ZoomableAssembly key={`${mode}:${currentAssemblyStep}:${step.title}`} active={active}
     showGestureHint={(currentAssemblyStep === 1 || Boolean(step.pinchHintModes?.includes(mode)))
@@ -32,7 +32,7 @@ export function AssemblyStepLayout({
   return (
     <div id="assembly-step-layout" className={`assembly-step-layout ${showParts ? "has-parts" : ""}`}>
       {showParts ? <>
-        <PartsPanel step={step} captionsVisible={captionsVisible} />
+        <PartsPanel parts={parts} captionsVisible={captionsVisible} />
         <section className="assembly-result" aria-label="ENCAIXE ESPERADO NESTE PASSO">
           <h3 className="assembly-panel-title" hidden={!captionsVisible}>ENCAIXE</h3>
           {stage}

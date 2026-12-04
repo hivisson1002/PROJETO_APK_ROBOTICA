@@ -41,9 +41,6 @@ describe("sequência intermediária do Modo 2", () => {
       expect(step.image).toBe(source.image);
       expect(step.image).toContain("/passos-atualizados/");
       expect(step.imageGuide).toBe(source.imageGuide);
-      expect(step.partsImage).toBeUndefined();
-      expect(step.sizeImage).toBeUndefined();
-      expect(step.parts).toEqual([]);
       expect(step.title).toBe(step.title.toLocaleUpperCase("pt-BR"));
     }
     expect(steps[0].imageGuide?.holeMarkers).toHaveLength(9);

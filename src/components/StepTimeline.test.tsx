@@ -102,7 +102,7 @@ describe("imagem da miniatura", () => {
 
   it("preserva um recorte do desenho sem repetir as legendas da área principal", () => {
     const step: Step = {
-      title: "ENCAIXE", text: "", parts: [], image: "/encaixe.png",
+      title: "ENCAIXE", text: "", image: "/encaixe.png",
       imageGuide: { width: 1000, height: 800, crop: [20, 30, 200, 100], holeMarkers: [{ x: 30, y: 40, number: 1 }] },
     };
     const html = renderToStaticMarkup(<StepThumbnail step={step} />);

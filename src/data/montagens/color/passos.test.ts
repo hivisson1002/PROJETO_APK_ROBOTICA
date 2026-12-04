@@ -60,7 +60,6 @@ describe("catálogo atualizado compartilhado das montagens", () => {
   it("solicita exatamente o inventário atual, sem contar as peças novamente nas conferências", () => {
     const requested = new Map<string, number>();
     for (const step of steps) {
-      expect(step.partsImage).toBeUndefined();
       for (const part of step.requiredParts ?? []) {
         expect(part.image.src).toContain("/pecas/");
         expect(part.quantity).toBeGreaterThan(0);

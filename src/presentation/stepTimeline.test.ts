@@ -7,10 +7,10 @@ import { getStepTimelineItems, getTimelineScrollLeft, TIMELINE_VISIBLE_ITEMS } f
 describe("sequência de miniaturas", () => {
   it("numera somente a montagem, preservando o índice original e os dados da etapa", () => {
     const steps: Step[] = [
-      { title: "PRÉVIA", text: "", parts: [], isPreview: true },
-      { title: "PEÇAS", text: "", parts: [], isPreparation: true },
-      { title: "ENCAIXE", text: "", parts: [], image: "/encaixe.png" },
-      { title: "CONFIRA", text: "", parts: [] },
+      { title: "PRÉVIA", text: "", isPreview: true },
+      { title: "PEÇAS", text: "", isPreparation: true },
+      { title: "ENCAIXE", text: "", image: "/encaixe.png" },
+      { title: "CONFIRA", text: "" },
     ];
     const items = getStepTimelineItems(steps);
     expect(items.map(({ stepIndex, number }) => ({ stepIndex, number }))).toEqual([

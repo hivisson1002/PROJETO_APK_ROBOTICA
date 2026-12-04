@@ -1,6 +1,6 @@
 import type { Project } from "../presentation/types";
 
-type ProjectPreviewProps = { project: Project; className: string; decorative?: boolean };
+type ProjectPreviewProps = { project: Pick<Project, "name" | "previewImage">; className: string; decorative?: boolean };
 
 // A seleção da montagem e dos modos compartilha a mesma referência visual.
 export function ProjectPreview({ project, className, decorative = false }: ProjectPreviewProps) {

@@ -333,12 +333,6 @@
 
 .project-card-label span { font: 700 clamp(12px, 1.55vw, 18px) var(--readable-font); }
 
-.project-preview-sprite {
-  background-image: url("/assets/ilustracoes/modelos-robotica-hd.webp");
-  background-repeat: no-repeat;
-  background-size: 200% 200%;
-}
-
 .project-notice {
   width: min(540px, 88vw);
   padding: clamp(16px, 4vw, 30px);

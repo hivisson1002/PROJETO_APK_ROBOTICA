@@ -230,20 +230,6 @@
 }
 
 .eyebrow { margin-bottom: 12px; color: var(--muted); font-size: clamp(13px, 1.5vw, 18px); font-weight: 950; letter-spacing: .07em; }
-.parts-list {
-  grid-row: 2;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(8px, 1.4vh, 14px);
-  overflow: auto;
-  padding: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(103, 95, 67, .45) transparent;
-}
 .step-parts {
   grid-row: 2;
   min-width: 0;
@@ -278,52 +264,6 @@
   display: block;
   object-fit: contain;
 }
-
-.parts-reference {
-  width: 100%;
-  height: auto;
-  min-height: 0;
-  max-height: 100%;
-  flex: 0 1 auto;
-  display: block;
-  object-fit: contain;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.size-reference {
-  width: 100%;
-  min-height: 0;
-  height: auto;
-  max-height: clamp(48px, 10vh, 90px);
-  flex: 0 1 auto;
-  display: block;
-  object-fit: contain;
-}
-
-.part-chip {
-  min-width: clamp(60px, 7vw, 84px);
-  min-height: clamp(48px, 8vh, 62px);
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 12px;
-  background: transparent;
-  font-size: clamp(14px, 1.6vw, 19px);
-  font-weight: 850;
-}
-
-.part-count {
-  min-width: 28px;
-  font-family: var(--readable-font);
-  font-size: clamp(15px, 1.8vw, 22px);
-  font-weight: 800;
-}
-
-.piece-swatch { width: 38px; height: 16px; border: 2px solid var(--ink); border-radius: 4px; background: var(--piece-color); box-shadow: inset 0 4px rgba(255,255,255,.35); }
-.piece-round { width: 26px; height: 26px; border-radius: 50%; }
 
 .instruction-card {
   position: relative;

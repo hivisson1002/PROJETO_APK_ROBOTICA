@@ -2,15 +2,21 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { getSteps } from "../data/catalogo";
 import type { Mode } from "../domain/models";
-import type { Step } from "../presentation/types";
+import type { IllustratedPart, Step } from "../presentation/types";
 import { AssemblyStepLayout } from "./AssemblyStepLayout";
+
+const examplePart: IllustratedPart = {
+  id: "viga-de-teste",
+  name: "VIGA DE TESTE",
+  quantity: 1,
+  sizeLabel: "9 FUROS",
+  image: { src: "/viga.webp", width: 100, height: 50 },
+};
 
 const exampleStep: Step = {
   title: "ENCAIXE A VIGA",
   text: "ENCAIXE COMO NA IMAGEM.",
-  parts: [],
-  partsImage: "/pecas.png",
-  sizeImage: "/tamanho.png",
+  requiredParts: [examplePart],
   image: "/encaixe.png",
   imageAlt: "ENCAIXE DESTE PASSO",
 };
@@ -47,11 +53,10 @@ describe("divisão entre peças e encaixe", () => {
     expect(html).toContain('class="assembly-step-layout has-parts"');
     expect(html).toContain('class="parts-panel"');
     expect(html).toContain('class="assembly-result"');
-    expect(html).toContain('src="/pecas.png"');
-    expect(html).toContain('src="/tamanho.png"');
+    expect(html).toContain('src="/viga.webp"');
+    expect(html).toContain('>9 FUROS</p>');
     expect(html).toContain('src="/encaixe.png"');
     expect(html).toContain('aria-label="ENCAIXE DESTE PASSO"');
-    expect(html.indexOf('src="/pecas.png"')).toBeLessThan(html.indexOf('src="/tamanho.png"'));
     expect(html.indexOf('class="parts-panel"')).toBeLessThan(html.indexOf('class="assembly-result"'));
     expect(html.match(/class="assembly-stage/g)).toHaveLength(1);
     expect(html.match(/class="assembly-zoom"/g)).toHaveLength(1);
@@ -63,12 +68,12 @@ describe("divisão entre peças e encaixe", () => {
     expect(html).toContain('<h3 class="assembly-panel-title" hidden="">PEÇAS</h3>');
     expect(html).toContain('<h3 class="assembly-panel-title" hidden="">ENCAIXE</h3>');
     expect(html).toContain('aria-label="PEÇAS NECESSÁRIAS PARA ESTE PASSO"');
-    expect(html).toContain('src="/pecas.png"');
+    expect(html).toContain('src="/viga.webp"');
     expect(html).toContain('src="/encaixe.png"');
   });
 
-  it("aproveita a largura inteira quando não há peças ou referência de tamanho", () => {
-    const html = renderLayout({ ...exampleStep, partsImage: undefined, sizeImage: undefined });
+  it("aproveita a largura inteira quando a etapa não pede peças", () => {
+    const html = renderLayout({ ...exampleStep, requiredParts: undefined });
     expect(html).not.toContain('has-parts');
     expect(html).not.toContain('class="parts-panel"');
     expect(html).not.toContain('class="assembly-result"');
@@ -103,21 +108,21 @@ describe("divisão entre peças e encaixe", () => {
     expect(hintSteps).toEqual(mode === 1 ? [1, 40, 42, 49, 54] : [1]);
   });
 
-  it("aceita uma etapa com somente referência de tamanho", () => {
-    const html = renderLayout({ ...exampleStep, partsImage: undefined });
+  it("mostra a referência de tamanho dos eixos da biblioteca", () => {
+    const step = getSteps("color", 1).find((item) => item.requiredParts?.some((part) => part.axleSizeComparison))!;
+    const html = renderLayout(step);
     expect(html).toContain('has-parts');
-    expect(html).toContain('src="/tamanho.png"');
-    expect(html).not.toContain('src="/pecas.png"');
+    expect(html).toContain('aria-label="TAMANHO DOS EIXOS NECESSÁRIOS"');
+    expect(html).toContain('class="axle-size-diagram"');
   });
 
-  it("preserva as quantidades das peças ilustradas quando não há foto", () => {
+  it("mostra uma imagem para cada unidade da peça solicitada", () => {
     const html = renderLayout({
-      ...exampleStep, partsImage: undefined, sizeImage: undefined,
-      parts: [["3 PINOS AZUIS", "#176dcc", true]],
+      ...exampleStep, requiredParts: [{ ...examplePart, quantity: 3 }],
     });
     expect(html).toContain('has-parts');
-    expect(html).toContain('aria-label="3 PINOS AZUIS"');
-    expect(html).toContain('3×');
+    expect(html).toContain('aria-label="VIGA DE TESTE, 9 FUROS, quantidade: 3"');
+    expect(html.match(/<img[^>]+src="\/viga\.webp"/g)).toHaveLength(3);
   });
 
   it.each([1, 2, 3] as const)("aplica a mesma divisão aos passos de montagem do modo %i", (mode) => {

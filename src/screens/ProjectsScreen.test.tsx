@@ -26,18 +26,19 @@ describe("escolha da montagem", () => {
       projects={getProjectsForYear(3)} onBack={() => {}} onHome={() => {}} onSelectProject={() => {}} />);
     const cards = html.match(/<button[^>]*class="mock-button project-card"[\s\S]*?<\/button>/g)!;
 
-    expect(existsSync(new URL("../../public/assets/ilustracoes/modelos-robotica-hd.webp", import.meta.url))).toBe(true);
     expect(cards).toHaveLength(4);
     expect(cards[0]).toContain("Disco de Newton");
     const unpublishedPreviews = [
-      ["Escavadeira", "background-position:0 0"],
-      ["Colheitadeira", "background-position:100% 0;clip-path:inset(0 0 5% 0)"],
-      ["Transportando", "background-position:0 100%;clip-path:inset(5% 0 0 0)"],
+      ["Escavadeira", "previa-escavadeira.webp"],
+      ["Colheitadeira", "previa-colheitadeira.webp"],
+      ["Transportando", "previa-transportando.webp"],
     ];
-    for (const [index, [name, style]] of unpublishedPreviews.entries()) {
+    for (const [index, [name, file]] of unpublishedPreviews.entries()) {
+      const asset = `assets/ilustracoes/${file}`;
+      expect(existsSync(new URL(`../../public/${asset}`, import.meta.url))).toBe(true);
       expect(cards[index + 1]).toContain(`<strong>${name}</strong><span>Indisponível</span>`);
       expect(cards[index + 1]).toContain('aria-haspopup="dialog"');
-      expect(cards[index + 1]).toContain(`class="robot-art project-preview-sprite" style="${style}"`);
+      expect(cards[index + 1]).toContain(`src="/${asset}"`);
     }
     expect(html).toContain(`id="publication-notice">${publicationNotice}`);
   });

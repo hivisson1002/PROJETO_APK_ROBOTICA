@@ -5,8 +5,8 @@ import { groupAssemblySteps } from "./groupAssemblySteps";
 
 const part: IllustratedPart = { id: "pin", name: "PINO", quantity: 1, image: { src: "/pino.png", width: 100, height: 100 } };
 const source: Step[] = [
-  { sourceFile: "1.png", title: "INÍCIO", text: "", parts: [], image: "/1.png", requiredParts: [part] },
-  { sourceFile: "2.png", title: "FINAL", text: "CONFIRA", parts: [], image: "/2.png", requiredParts: [{ ...part, quantity: 2 }], orientationChanged: true },
+  { sourceFile: "1.png", title: "INÍCIO", text: "", image: "/1.png", requiredParts: [part] },
+  { sourceFile: "2.png", title: "FINAL", text: "CONFIRA", image: "/2.png", requiredParts: [{ ...part, quantity: 2 }], orientationChanged: true },
 ];
 
 describe("agrupamento compartilhado das etapas", () => {

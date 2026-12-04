@@ -17,7 +17,7 @@ function partImages(part: IllustratedPart): string[] {
 
 function stepImages(step: Step): string[] {
   return [
-    step.image, step.partsImage, step.sizeImage, step.assemblyContext?.image,
+    step.image, step.assemblyContext?.image,
     step.orientationDemo?.before, step.orientationDemo?.after,
     step.orientationTransition?.before, step.orientationTransition?.after,
     ...(step.requiredParts?.flatMap(partImages) ?? []),

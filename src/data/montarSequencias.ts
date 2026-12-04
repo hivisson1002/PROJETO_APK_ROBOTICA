@@ -13,7 +13,6 @@ export function montarSequencias(descritor: MontagemDescritor): Record<Mode, Ste
     text: text ?? (passo.orientationDemo
       ? `${passo.title}. NÃO ACRESCENTE PEÇAS NESTA ETAPA.`
       : `${passo.title}. SIGA A IMAGEM ANTES DE CONTINUAR.`),
-    parts: [],
     requiredParts: (pecas ?? []).map(([id, quantity]) => {
       const peca = pecasPorId.get(id);
       if (!peca) throw new Error(`Peça ${id} não cadastrada na montagem ${descritor.id}.`);
@@ -27,7 +26,6 @@ export function montarSequencias(descritor: MontagemDescritor): Record<Mode, Ste
   const previa: Step = {
     title: "Conheça a montagem pronta",
     text: "Observe como a montagem ficará antes de começar.",
-    parts: [],
     image: descritor.previa,
     imageAlt: `Modelo final da montagem ${descritor.nome}`,
     isPreview: true,
@@ -35,7 +33,6 @@ export function montarSequencias(descritor: MontagemDescritor): Record<Mode, Ste
   const separacao: Step = {
     title: "SEPARE AS PEÇAS",
     text: "Localize as peças do grupo e marque cada unidade que encontrou antes de continuar.",
-    parts: [],
     isPreparation: true,
     preparationParts: descritor.pecas,
   };

@@ -236,7 +236,6 @@ export function useAssemblyFlow({
 
   return {
     year,
-    projectId,
     project,
     modeOptions,
     mode,

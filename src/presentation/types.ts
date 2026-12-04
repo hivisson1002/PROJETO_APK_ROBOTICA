@@ -14,8 +14,6 @@ export interface ModeOption {
   stepCount: number;
 }
 
-export type PartSwatch = [label: string, color: string, round?: boolean];
-
 export interface DiagramImage {
   src: string;
   width: number;
@@ -81,9 +79,6 @@ export interface Project extends DomainProject {
 }
 
 export interface Step extends DomainStep {
-  parts: PartSwatch[];
-  partsImage?: string;
-  sizeImage?: string;
   image?: string;
   imageAlt?: string;
   imageGuide?: Omit<DiagramImage, "src">;
